@@ -406,6 +406,9 @@
     }
     .rich-toolbar select { border-color: #E5E7EB; background: #F9FAFB; }
     .rich-toolbar button:hover { background: #F3F4F6; border-color: #D1D5DB; }
+    .rich-sep { width: 1px; height: 20px; background: #E5E7EB; margin: 0 3px; display: inline-block; }
+    .rich-color-wrap { display: inline-flex; align-items: center; gap: 2px; border: 1px solid #E5E7EB; border-radius: 6px; padding: 2px 5px; background: #F9FAFB; font-size: 12px; color: #374151; }
+    .rich-color-wrap input[type="color"] { width: 18px; height: 18px; border: none; background: none; padding: 0; cursor: pointer; }
     .rich-area {
       min-height: 130px;
       padding: 12px 14px;
@@ -1981,39 +1984,97 @@
                 </div>
               </div>
               <div class="rich-toolbar">
-                <select onmousedown="saveRichSelection('${cfg.id}')" onchange="execRichCmd('${cfg.id}', 'formatBlock', this.value)">
+                <select title="Kiểu đoạn" onmousedown="saveRichSelection('${cfg.id}')" onchange="execRichCmd('${cfg.id}', 'formatBlock', this.value)">
                   <option value="P">Đoạn văn</option>
                   <option value="H2">Tiêu đề lớn</option>
                   <option value="H3">Tiêu đề nhỏ</option>
                   <option value="BLOCKQUOTE">Trích dẫn</option>
                 </select>
-                <select onmousedown="saveRichSelection('${cfg.id}')" onchange="execRichCmd('${cfg.id}', 'fontName', this.value)">
+                <select title="Phông chữ" onmousedown="saveRichSelection('${cfg.id}')" onchange="execRichCmd('${cfg.id}', 'fontName', this.value)">
+                  <option value="sans-serif">sans-serif</option>
                   <option value="Inter">Inter</option>
                   <option value="Lora">Lora</option>
                   <option value="Arial">Arial</option>
                   <option value="Georgia">Georgia</option>
+                  <option value="Times New Roman">Times New Roman</option>
+                  <option value="Courier New">Courier New</option>
                 </select>
-                <select onmousedown="saveRichSelection('${cfg.id}')" onchange="execRichCmd('${cfg.id}', 'fontSize', this.value)">
-                  <option value="3">12pt</option>
-                  <option value="2">10pt</option>
-                  <option value="4">14pt</option>
-                  <option value="5">18pt</option>
+                <select title="Cỡ chữ" onmousedown="saveRichSelection('${cfg.id}')" onchange="setRichFontSizePx('${cfg.id}', this.value)">
+                  <option value="">Cỡ chữ</option>
+                  <option value="11px">11px</option>
+                  <option value="12px">12px</option>
+                  <option value="13px">13px</option>
+                  <option value="14px">14px</option>
+                  <option value="16px">16px</option>
+                  <option value="18px">18px</option>
+                  <option value="20px">20px</option>
+                  <option value="24px">24px</option>
+                  <option value="28px">28px</option>
+                  <option value="32px">32px</option>
+                  <option value="36px">36px</option>
                 </select>
+                <button type="button" title="Tăng cỡ chữ" onmousedown="event.preventDefault()" onclick="adjustRichFontSize('${cfg.id}', 2)">A⁺</button>
+                <button type="button" title="Giảm cỡ chữ" onmousedown="event.preventDefault()" onclick="adjustRichFontSize('${cfg.id}', -2)">A⁻</button>
+                <select title="Đổi kiểu chữ Hoa/Thường" onmousedown="saveRichSelection('${cfg.id}')" onchange="transformRichCase('${cfg.id}', this.value); this.value='';">
+                  <option value="">Aa</option>
+                  <option value="upper">CHỮ HOA (ABC)</option>
+                  <option value="lower">chữ thường (abc)</option>
+                  <option value="title">Viết Hoa Đầu Từ</option>
+                  <option value="sentence">Viết hoa đầu câu</option>
+                </select>
+                <button type="button" title="Xóa định dạng" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'removeFormat')">⌫</button>
+                <span class="rich-sep"></span>
                 <button type="button" title="In đậm" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'bold')"><b>B</b></button>
                 <button type="button" title="In nghiêng" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'italic')"><i>I</i></button>
                 <button type="button" title="Gạch chân" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'underline')"><u>U</u></button>
-                <input type="color" title="Màu chữ" onmousedown="saveRichSelection('${cfg.id}')" onchange="execRichCmd('${cfg.id}', 'foreColor', this.value)" style="width:24px;height:24px;border:none;background:none;cursor:pointer;" />
+                <button type="button" title="Gạch ngang chữ" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'strikeThrough')"><s>S</s></button>
+                <button type="button" title="Chỉ số dưới (X₂)" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'subscript')">X<sub>2</sub></button>
+                <button type="button" title="Chỉ số trên (X²)" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'superscript')">X<sup>2</sup></button>
+                <label class="rich-color-wrap" title="Màu chữ">
+                  <span><b>A</b></span>
+                  <input type="color" value="#1E293B" onmousedown="saveRichSelection('${cfg.id}')" onchange="execRichCmd('${cfg.id}', 'foreColor', this.value)" />
+                </label>
+                <label class="rich-color-wrap" title="Màu nền chữ (Highlight)">
+                  <span>🖍️</span>
+                  <input type="color" value="#FEF08A" onmousedown="saveRichSelection('${cfg.id}')" onchange="execRichCmd('${cfg.id}', 'hiliteColor', this.value)" />
+                </label>
+                <span class="rich-sep"></span>
                 <button type="button" title="Danh sách chấm" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'insertUnorderedList')">• List</button>
                 <button type="button" title="Danh sách số" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'insertOrderedList')">1. List</button>
+                <button type="button" title="Giảm thụt lề" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'outdent')">⇤</button>
+                <button type="button" title="Tăng thụt lề" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'indent')">⇥</button>
                 <button type="button" title="Căn trái" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'justifyLeft')">⬅</button>
                 <button type="button" title="Căn giữa" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'justifyCenter')">↔</button>
                 <button type="button" title="Căn phải" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'justifyRight')">➡</button>
+                <button type="button" title="Căn đều 2 bên" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'justifyFull')">☰</button>
+                <select title="Giãn cách dòng" onmousedown="saveRichSelection('${cfg.id}')" onchange="setRichBlockStyle('${cfg.id}', 'lineHeight', this.value); this.value='';">
+                  <option value="">↕ Dòng</option>
+                  <option value="1.15">1.15</option>
+                  <option value="1.5">1.5</option>
+                  <option value="1.8">1.8</option>
+                  <option value="2.0">2.0</option>
+                  <option value="2.5">2.5</option>
+                </select>
+                <select title="Giãn cách chữ" onmousedown="saveRichSelection('${cfg.id}')" onchange="setRichInlineOrBlockSpacing('${cfg.id}', this.value); this.value='';">
+                  <option value="">↔ Chữ</option>
+                  <option value="normal">Mặc định</option>
+                  <option value="0.5px">+0.5px</option>
+                  <option value="1px">+1px</option>
+                  <option value="2px">+2px</option>
+                  <option value="4px">+4px</option>
+                </select>
+                <label class="rich-color-wrap" title="Màu nền đoạn văn">
+                  <span>🪣</span>
+                  <input type="color" value="#F3F0F7" onmousedown="saveRichSelection('${cfg.id}')" onchange="setRichBlockStyle('${cfg.id}', 'backgroundColor', this.value, true)" />
+                </label>
+                <button type="button" title="Đóng khung viền đoạn văn" onmousedown="event.preventDefault()" onclick="toggleRichBlockBorder('${cfg.id}')">▢</button>
+                <span class="rich-sep"></span>
                 <button type="button" title="Chèn hình ảnh" onmousedown="event.preventDefault()" onclick="insertRichImageFile('${cfg.id}')">🖼️</button>
                 <button type="button" title="Tạo nút nhấn dẫn link" onmousedown="event.preventDefault()" onclick="openRichButtonModal('${cfg.id}')" style="background:#F3F0F7;border-color:#D8CFE2;color:#4A3F55;font-weight:700;">🔘 Nút</button>
                 <button type="button" title="Chèn liên kết" onmousedown="event.preventDefault()" onclick="insertRichLink('${cfg.id}')">🔗</button>
                 <button type="button" title="Chèn bảng" onmousedown="event.preventDefault()" onclick="insertRichTable('${cfg.id}')">田</button>
                 <button type="button" title="Hoàn tác" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'undo')">↩</button>
-                <button type="button" title="Xóa định dạng" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'removeFormat')">✕</button>
+                <button type="button" title="Làm lại" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'redo')">↪</button>
               </div>
             </div>
             <input id="${cfg.id}-img-input" type="file" accept="image/*" class="hidden" onchange="handleRichImageFile(event, '${cfg.id}')" />
@@ -2027,6 +2088,98 @@
       closeAllRichMenus();
       restoreRichSelection(editorId);
       document.execCommand(cmd, false, val);
+      saveRichSelection(editorId);
+    };
+
+    window.setRichFontSizePx = (editorId, pxVal) => {
+      if (!pxVal) return;
+      restoreRichSelection(editorId);
+      const area = document.getElementById(`${editorId}-area`);
+      if (!area) return;
+      document.execCommand('fontSize', false, '7');
+      area.querySelectorAll('font[size="7"]').forEach(el => {
+        const span = document.createElement('span');
+        span.style.fontSize = pxVal;
+        span.innerHTML = el.innerHTML;
+        el.replaceWith(span);
+      });
+      saveRichSelection(editorId);
+    };
+
+    window.adjustRichFontSize = (editorId, delta) => {
+      restoreRichSelection(editorId);
+      const sel = window.getSelection();
+      let cur = 14;
+      if (sel && sel.anchorNode) {
+        const el = sel.anchorNode.nodeType === 3 ? sel.anchorNode.parentElement : sel.anchorNode;
+        if (el) cur = parseFloat(window.getComputedStyle(el).fontSize) || 14;
+      }
+      const next = Math.max(10, Math.min(48, Math.round(cur + delta)));
+      window.setRichFontSizePx(editorId, `${next}px`);
+    };
+
+    window.transformRichCase = (editorId, mode) => {
+      if (!mode) return;
+      restoreRichSelection(editorId);
+      const sel = window.getSelection();
+      const text = sel ? sel.toString() : '';
+      if (!text) return;
+      let out = text;
+      if (mode === 'upper') out = text.toUpperCase();
+      else if (mode === 'lower') out = text.toLowerCase();
+      else if (mode === 'title') out = text.toLowerCase().replace(/(^|\s)\S/g, m => m.toUpperCase());
+      else if (mode === 'sentence') out = text.toLowerCase().replace(/(^\s*\w|[.!?]\s+\w)/g, m => m.toUpperCase());
+      document.execCommand('insertText', false, out);
+      saveRichSelection(editorId);
+    };
+
+    function getRichBlockTarget(editorId) {
+      const area = document.getElementById(`${editorId}-area`);
+      const sel = window.getSelection();
+      if (!area || !sel || sel.rangeCount === 0) return null;
+      let node = sel.anchorNode;
+      while (node && node !== area) {
+        if (node.nodeType === 1 && /^(P|DIV|H1|H2|H3|H4|BLOCKQUOTE|LI)$/i.test(node.tagName)) {
+          return node;
+        }
+        node = node.parentNode;
+      }
+      return area;
+    }
+
+    window.setRichBlockStyle = (editorId, prop, val, withPadding = false) => {
+      if (!val) return;
+      restoreRichSelection(editorId);
+      const target = getRichBlockTarget(editorId);
+      if (target) {
+        target.style[prop] = val;
+        if (withPadding && target.id !== `${editorId}-area`) {
+          target.style.padding = '10px 14px';
+          target.style.borderRadius = '8px';
+        }
+      }
+      saveRichSelection(editorId);
+    };
+
+    window.setRichInlineOrBlockSpacing = (editorId, val) => {
+      if (!val) return;
+      window.setRichBlockStyle(editorId, 'letterSpacing', val);
+    };
+
+    window.toggleRichBlockBorder = (editorId) => {
+      restoreRichSelection(editorId);
+      const target = getRichBlockTarget(editorId);
+      if (target && target.id !== `${editorId}-area`) {
+        if (target.style.border) {
+          target.style.border = '';
+          target.style.padding = '';
+          target.style.borderRadius = '';
+        } else {
+          target.style.border = '1px solid #CBD5E1';
+          target.style.padding = '10px 14px';
+          target.style.borderRadius = '8px';
+        }
+      }
       saveRichSelection(editorId);
     };
 
