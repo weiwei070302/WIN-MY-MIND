@@ -8135,10 +8135,51 @@
       showAdminNotice('Đã khôi phục cấu hình 4 Mini-Game về mặc định (gamesConfig.json)!');
     };
 
+    const MG_ZH_PRESETS = {
+      word_snap: {
+        badge: '语言与直觉',
+        durationLabel: '~45 秒 · 5 轮',
+        title: '5–6 词快拼',
+        shortDesc: '快速按直觉顺序点击 5–6 个零散词语，在倒计时结束前拼成一句你的专属表达。'
+      },
+      icon_cipher: {
+        badge: '隐喻与直觉',
+        durationLabel: '~50 秒 · 5 轮',
+        title: '符号密码',
+        shortDesc: '跟随倒计时节奏选择唤起共鸣的符号组合，解锁贴近生活的心理隐喻。'
+      },
+      first_glance: {
+        badge: '视觉与第一印象',
+        durationLabel: '~45 秒 · 5 轮',
+        title: '瞬目所见',
+        shortDesc: '在约 1 秒的瞬间观察多层图形，捕捉大脑最先注意到的第一印象。'
+      },
+      snap_frame_phrase: {
+        badge: '画面与语言',
+        durationLabel: '~50 秒 · 5 轮',
+        title: '图词配对 5–6 词',
+        shortDesc: '闪现一幅画面后，迅速选出 2–3 个最符合你此刻感受的关键词。'
+      }
+    };
+
+    function getMgField(g, field) {
+      if (!g) return '';
+      if (currentLang === 'zh') {
+        const preset = MG_ZH_PRESETS[g.id];
+        return g[field + 'Zh'] || (preset && preset[field]) || g[field] || '';
+      }
+      return g[field] || '';
+    }
+
     window.initMiniGamesTab = async () => {
       clearMgTimers();
       syncMgTimeScaleSelect();
       const isZh = currentLang === 'zh';
+      const soundBtn = document.getElementById('mg-sound-toggle');
+      if (soundBtn) soundBtn.textContent = isZh ? (mgSoundEnabled ? '声音：开' : '声音：关') : (mgSoundEnabled ? 'Âm thanh: Bật' : 'Âm thanh: Tắt');
+      const exitBtn = document.querySelector('#mg-stage button[onclick="exitMiniGame()"]');
+      if (exitBtn) exitBtn.textContent = isZh ? '✕ 退出' : '✕ Thoát';
+
       const launcher = document.getElementById('mg-launcher-grid');
       const stage = document.getElementById('mg-stage');
       const report = document.getElementById('mg-report');
@@ -8153,35 +8194,22 @@
         if (launcher) launcher.innerHTML = `<div class="card" style="grid-column:1/-1;color:#B91C1C;">${isZh ? '无法加载 <code>gamesConfig.json</code>，请检查网络连接。' : 'Không thể tải <code>gamesConfig.json</code>. Vui lòng kiểm tra kết nối.'}</div>`;
         return;
       }
-      const renderCards = () => {
-        const useZh = currentLang === 'zh';
-        launcher.innerHTML = cfg.games.map(g => `
-          <div class="card space-y-3" style="display:flex;flex-direction:column;justify-content:space-between;">
-            <div>
-              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-                <span class="text-xs font-bold" style="background:var(--bg-soft);color:var(--accent);padding:4px 10px;border-radius:999px;">${useZh ? (g.badgeZh || g.badge) : g.badge}</span>
-                <span class="text-xs text-subtle font-semibold">${useZh ? (g.durationLabelZh || g.durationLabel) : g.durationLabel}</span>
-              </div>
-              <h3 class="font-serif text-xl font-bold mt-3">${useZh ? (g.titleZh || g.title) : g.title}</h3>
-              <p class="text-sm text-muted mt-2" style="line-height:1.6;">${useZh ? (g.shortDescZh || g.shortDesc) : g.shortDesc}</p>
+      const useZh = currentLang === 'zh';
+      launcher.innerHTML = cfg.games.map(g => `
+        <div class="card space-y-3" style="display:flex;flex-direction:column;justify-content:space-between;">
+          <div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+              <span class="text-xs font-bold" style="background:var(--bg-soft);color:var(--accent);padding:4px 10px;border-radius:999px;">${getMgField(g, 'badge')}</span>
+              <span class="text-xs text-subtle font-semibold">${getMgField(g, 'durationLabel')}</span>
             </div>
-            <div class="pt-2">
-              <button type="button" class="btn-primary" style="width:100%;" onclick="startMiniGame('${g.id}')">${useZh ? '立即开始 →' : 'Chơi ngay →'}</button>
-            </div>
+            <h3 class="font-serif text-xl font-bold mt-3">${getMgField(g, 'title')}</h3>
+            <p class="text-sm text-muted mt-2" style="line-height:1.6;">${getMgField(g, 'shortDesc')}</p>
           </div>
-        `).join('');
-      };
-      renderCards();
-      if (isZh) {
-        let updated = false;
-        await Promise.all(cfg.games.map(async (g) => {
-          if (!g.badgeZh && g.badge) { g.badgeZh = await autoTranslateViToZh(g.badge); updated = true; }
-          if (!g.durationLabelZh && g.durationLabel) { g.durationLabelZh = await autoTranslateViToZh(g.durationLabel); updated = true; }
-          if (!g.titleZh && g.title) { g.titleZh = await autoTranslateViToZh(g.title); updated = true; }
-          if (!g.shortDescZh && g.shortDesc) { g.shortDescZh = await autoTranslateViToZh(g.shortDesc); updated = true; }
-        }));
-        if (updated && currentLang === 'zh') renderCards();
-      }
+          <div class="pt-2">
+            <button type="button" class="btn-primary" style="width:100%;" onclick="startMiniGame('${g.id}')">${useZh ? '立即开始 →' : 'Chơi ngay →'}</button>
+          </div>
+        </div>
+      `).join('');
     };
 
     window.exitMiniGame = () => {
@@ -8195,34 +8223,46 @@
       const g = cfg.games.find(x => x.id === gameId);
       if (!g) return;
       clearMgTimers();
+      const isZh = currentLang === 'zh';
       mgSession.gameId = gameId;
       mgSession.gameObj = g;
       mgSession.roundIdx = 0;
       mgSession.telemetry = [];
       mgSession.canInteract = false;
 
+      const exitBtn = document.querySelector('#mg-stage button[onclick="exitMiniGame()"]');
+      if (exitBtn) exitBtn.textContent = isZh ? '✕ 退出' : '✕ Thoát';
+
       document.getElementById('mg-launcher-grid')?.classList.add('hidden');
       document.getElementById('mg-report')?.classList.add('hidden');
       document.getElementById('mg-stage')?.classList.remove('hidden');
-      document.getElementById('mg-stage-title').textContent = g.title;
-      document.getElementById('mg-stage-round').textContent = `Sẵn sàng · ${g.rounds.length} vòng`;
-      document.getElementById('mg-stage-hint').textContent = g.shortDesc || 'Nhấn Bắt đầu khi bạn đã sẵn sàng!';
+      const gTitle = getMgField(g, 'title');
+      const gDesc = getMgField(g, 'shortDesc');
+      const gBadge = getMgField(g, 'badge');
+      const gDur = getMgField(g, 'durationLabel');
+      document.getElementById('mg-stage-title').textContent = gTitle;
+      document.getElementById('mg-stage-round').textContent = isZh
+        ? `准备就绪 · ${g.rounds.length} 轮`
+        : `Sẵn sàng · ${g.rounds.length} vòng`;
+      document.getElementById('mg-stage-hint').textContent = gDesc || (isZh ? '准备好后点击开始！' : 'Nhấn Bắt đầu khi bạn đã sẵn sàng!');
       const fill = document.getElementById('mg-timer-fill');
       const txt = document.getElementById('mg-timer-text');
       if (fill) fill.style.width = '100%';
-      if (txt) txt.textContent = g.durationLabel || '5 vòng';
+      if (txt) txt.textContent = gDur || (isZh ? `${g.rounds.length} 轮` : '5 vòng');
 
       const area = document.getElementById('mg-play-area');
       if (area) {
         area.innerHTML = `
           <div style="text-align:center;padding:24px 16px;background:var(--bg-soft);border:1px solid var(--border-soft);border-radius:16px;" class="space-y-4">
-            <div class="text-xs font-bold text-subtle" style="letter-spacing:0.1em;">${g.badge.toUpperCase()}</div>
-            <div class="font-serif text-xl font-bold" style="color:#3B2B42;">Bạn đã sẵn sàng bắt đầu ${g.title}?</div>
+            <div class="text-xs font-bold text-subtle" style="letter-spacing:0.1em;">${gBadge.toUpperCase()}</div>
+            <div class="font-serif text-xl font-bold" style="color:#3B2B42;">${isZh ? `准备好开始「${gTitle}」了吗？` : `Bạn đã sẵn sàng bắt đầu ${gTitle}?`}</div>
             <p class="text-sm text-muted" style="max-width:460px;margin:0 auto;line-height:1.6;">
-              Trò chơi gồm <b>${g.rounds.length} vòng ngắn</b>, không có đáp án đúng hay sai tuyệt đối. Hãy thao tác theo trực giác đầu tiên của bạn.
+              ${isZh
+                ? `本游戏共有 <b>${g.rounds.length} 轮短体验</b>，没有绝对的对错，请顺着你的第一直觉操作。`
+                : `Trò chơi gồm <b>${g.rounds.length} vòng ngắn</b>, không có đáp án đúng hay sai tuyệt đối. Hãy thao tác theo trực giác đầu tiên của bạn.`}
             </p>
             <div class="pt-2">
-              <button type="button" class="mg-lock-btn" style="padding:12px 32px;font-size:15px;" onclick="beginMiniGamePlay()">Bắt đầu chơi →</button>
+              <button type="button" class="mg-lock-btn" style="padding:12px 32px;font-size:15px;" onclick="beginMiniGamePlay()">${isZh ? '开始游戏 →' : 'Bắt đầu chơi →'}</button>
             </div>
           </div>
         `;
@@ -8263,6 +8303,7 @@
       if (!mgSession.canInteract && !timeoutFlag) return;
       clearMgTimers();
       mgSession.canInteract = false;
+      const isZh = currentLang === 'zh';
       const rCfg = mgSession.gameObj.rounds[mgSession.roundIdx];
       mgSession.telemetry.push({
         round_index: mgSession.roundIdx + 1,
@@ -8278,7 +8319,9 @@
       const lockBtn = document.getElementById('mg-lock-btn');
       if (lockBtn) {
         lockBtn.classList.add('locked');
-        lockBtn.textContent = timeoutFlag ? 'Hết giờ — Đã chốt' : '✓ Đã chốt!';
+        lockBtn.textContent = isZh
+          ? (timeoutFlag ? '时间到 — 已锁定' : '✓ 已锁定！')
+          : (timeoutFlag ? 'Hết giờ — Đã chốt' : '✓ Đã chốt!');
       }
 
       const area = document.getElementById('mg-play-area');
@@ -8290,10 +8333,14 @@
         banner.className = 'mg-lock-banner';
         if (timeoutFlag) {
           banner.style.cssText = 'background:#FEF3C7;border:1px solid #FDE68A;color:#92400E;';
-          banner.textContent = `Hết giờ vòng ${mgSession.roundIdx + 1} — Hệ thống đã tự động chốt lựa chọn!`;
+          banner.textContent = isZh
+            ? `第 ${mgSession.roundIdx + 1} 轮时间到 — 系统已自动锁定选择！`
+            : `Hết giờ vòng ${mgSession.roundIdx + 1} — Hệ thống đã tự động chốt lựa chọn!`;
         } else {
           banner.style.cssText = 'background:#ECFDF5;border:1px solid #A7F3D0;color:#065F46;';
-          banner.textContent = `✓ Đã chốt vòng ${mgSession.roundIdx + 1}! Đang chuyển tiếp...`;
+          banner.textContent = isZh
+            ? `✓ 已锁定第 ${mgSession.roundIdx + 1} 轮！正在进入下一轮…`
+            : `✓ Đã chốt vòng ${mgSession.roundIdx + 1}! Đang chuyển tiếp...`;
         }
         area.prepend(banner);
       }
@@ -8315,10 +8362,45 @@
       }, 550);
     }
 
+    async function translateRoundContentToZh(r, gameId, idx) {
+      if (currentLang !== 'zh' || !r) return;
+      const tasks = [];
+      if (!r.hintZh && r.hint) {
+        tasks.push(autoTranslateViToZh(r.hint).then(v => {
+          r.hintZh = v;
+          if (mgSession.roundIdx === idx && currentLang === 'zh') {
+            const hEl = document.getElementById('mg-stage-hint');
+            if (hEl) hEl.textContent = v;
+          }
+        }));
+      }
+      if (gameId === 'word_snap' && Array.isArray(r.words)) {
+        r.words.forEach(w => {
+          if (!w.textZh && w.text) {
+            tasks.push(autoTranslateViToZh(w.text).then(v => { w.textZh = v; }));
+          }
+        });
+      }
+      if (Array.isArray(r.choices)) {
+        r.choices.forEach(c => {
+          if (!c.labelZh && c.label) {
+            tasks.push(autoTranslateViToZh(c.label).then(v => { c.labelZh = v; }));
+          }
+        });
+      }
+      if (tasks.length) {
+        await Promise.all(tasks);
+        if (mgSession.roundIdx === idx && currentLang === 'zh' && mgSession.canInteract && gameId === 'word_snap') {
+          renderWordSnapRound(r);
+        }
+      }
+    }
+
     function startMiniGameRound(idx) {
       clearMgTimers();
       const g = mgSession.gameObj;
       const r = g.rounds[idx];
+      const isZh = currentLang === 'zh';
       mgSession.selectedValues = [];
       mgSession.selectionOrder = [];
       mgSession.reactionTimesMs = [];
@@ -8327,8 +8409,11 @@
       mgSession.lastTapTs = mgSession.roundStartTs;
       mgSession.canInteract = true;
 
-      document.getElementById('mg-stage-round').textContent = `Vòng ${idx + 1} / ${g.rounds.length}`;
-      document.getElementById('mg-stage-hint').textContent = r.hint || '';
+      document.getElementById('mg-stage-round').textContent = isZh
+        ? `第 ${idx + 1} / ${g.rounds.length} 轮`
+        : `Vòng ${idx + 1} / ${g.rounds.length}`;
+      document.getElementById('mg-stage-hint').textContent = (isZh ? (r.hintZh || r.hint) : r.hint) || '';
+      if (isZh) translateRoundContentToZh(r, g.id, idx);
 
       const area = document.getElementById('mg-play-area');
       if (!area) return;
@@ -8398,9 +8483,10 @@
     function renderWordSnapRound(r) {
       const area = document.getElementById('mg-play-area');
       if (!area) return;
+      const isZh = currentLang === 'zh';
       const preview = mgSession.selectedValues.length
-        ? mgSession.selectedValues.map(w => `<span style="background:#6E5A7A;color:#fff;padding:5px 11px;border-radius:999px;font-size:13.5px;font-weight:600;">${w.text}</span>`).join(' ')
-        : '<span class="text-xs text-subtle">Chạm các từ bên dưới theo thứ tự bạn muốn...</span>';
+        ? mgSession.selectedValues.map(w => `<span style="background:#6E5A7A;color:#fff;padding:5px 11px;border-radius:999px;font-size:13.5px;font-weight:600;">${isZh ? (w.textZh || w.text) : w.text}</span>`).join(' ')
+        : `<span class="text-xs text-subtle">${isZh ? '请按你喜欢的顺序轻触下方词语…' : 'Chạm các từ bên dưới theo thứ tự bạn muốn...'}</span>`;
       area.innerHTML = `
         <div style="min-height:52px;padding:10px 14px;border:1.5px dashed #CBD5E1;border-radius:14px;background:#FAF8FB;display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
           ${preview}
@@ -8409,12 +8495,13 @@
           ${mgSession.currentWordsOrder.map((w, wi) => {
             const isSel = mgSession.selectedValues.some(s => s.text === w.text);
             const cls = w.type === 'noise' ? 'mg-chip noise' : `mg-chip${isSel ? ' selected' : ''}`;
-            return `<button type="button" class="${cls}" onclick="tapWordSnapChip(${wi})">${w.label || w.text}</button>`;
+            const lbl = isZh ? (w.labelZh || w.textZh || w.label || w.text) : (w.label || w.text);
+            return `<button type="button" class="${cls}" onclick="tapWordSnapChip(${wi})">${lbl}</button>`;
           }).join('')}
         </div>
         <div class="flex flex-wrap justify-between gap-2 pt-2">
-          <button type="button" class="btn-soft" onclick="undoWordSnap()" style="font-size:13px;">↩ Làm lại</button>
-          <button type="button" id="mg-lock-btn" class="mg-lock-btn" onclick="finishMiniGameRound(false)">✓ Chốt câu</button>
+          <button type="button" class="btn-soft" onclick="undoWordSnap()" style="font-size:13px;">${isZh ? '↩ 重选' : '↩ Làm lại'}</button>
+          <button type="button" id="mg-lock-btn" class="mg-lock-btn" onclick="finishMiniGameRound(false)">${isZh ? '✓ 确认' : '✓ Chốt câu'}</button>
         </div>
       `;
     }

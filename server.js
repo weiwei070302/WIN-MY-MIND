@@ -491,7 +491,12 @@ const server = http.createServer(async (req, res) => {
           return;
         }
         const gUrl = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=vi&tl=zh-CN&dt=t&q=${encodeURIComponent(q)}`;
-        const gReq = https.get(gUrl, { timeout: 6000 }, (gResp) => {
+        const gReq = https.get(gUrl, {
+          timeout: 6000,
+          headers: {
+            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36'
+          }
+        }, (gResp) => {
           let raw = '';
           gResp.setEncoding('utf8');
           gResp.on('data', c => { raw += c; });
