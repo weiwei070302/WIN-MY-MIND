@@ -272,6 +272,99 @@
     .flex { display: flex; }
     .flex-wrap { flex-wrap: wrap; }
     .items-center { align-items: center; }
+    .items-start { align-items: flex-start; }
+
+    /* Subtle Scientific & Editorial Motion */
+    @keyframes editorialRise {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes pfcPulseRing {
+      0% { transform: scale(0.95); opacity: 0.75; }
+      70% { transform: scale(1.85); opacity: 0; }
+      100% { transform: scale(1.85); opacity: 0; }
+    }
+    @keyframes pfcBarShimmer {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(220%); }
+    }
+    @keyframes pfcAmbientFloat {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      50% { transform: translate3d(-6px, 5px, 0); }
+    }
+    #tab-home > * {
+      animation: editorialRise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    #tab-home > *:nth-child(2) { animation-delay: 0.06s; }
+    #tab-home > *:nth-child(3) { animation-delay: 0.12s; }
+    #tab-home > *:nth-child(4) { animation-delay: 0.18s; }
+    #tab-home > *:nth-child(5) { animation-delay: 0.24s; }
+    .pfc-live-dot {
+      position: relative;
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #6E5A7A;
+      flex-shrink: 0;
+    }
+    .pfc-live-dot::after {
+      content: "";
+      position: absolute;
+      inset: -2px;
+      border-radius: 999px;
+      border: 1.5px solid #8C6A82;
+      animation: pfcPulseRing 2.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
+    .pfc-progress-fill {
+      position: relative;
+      overflow: hidden;
+      transition: width 0.75s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    }
+    .pfc-progress-fill::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 45%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.48), transparent);
+      animation: pfcBarShimmer 2.8s ease-in-out infinite;
+    }
+    .pfc-home-cta {
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, filter 0.22s ease !important;
+    }
+    .pfc-home-cta:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(110, 90, 122, 0.28) !important;
+      filter: brightness(1.03);
+    }
+    .pfc-home-cta:active {
+      transform: translateY(0) scale(0.985);
+    }
+    .sci-index-row {
+      transition: transform 0.2s ease, padding-left 0.2s ease;
+    }
+    .sci-index-row:hover {
+      padding-left: 4px;
+    }
+    .pfc-level-pip {
+      width: 10px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(110, 90, 122, 0.16);
+      transition: background 0.3s ease, transform 0.3s ease;
+    }
+    .pfc-level-pip.unlocked {
+      background: #6E5A7A;
+    }
+    .pfc-level-pip.current {
+      background: #C08497;
+      width: 16px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #tab-home > *, .pfc-live-dot::after, .pfc-progress-fill::after { animation: none !important; }
+    }
     .justify-between { justify-content: space-between; }
     .justify-center { justify-content: center; }
     .gap-2 { gap: 8px; }
@@ -916,32 +1009,55 @@
     <!-- ==================== TAB 1: HOME ==================== -->
     <section id="tab-home" class="space-y-6">
       <!-- Dynamic Greeting + Home PFC Snail Level Overview at Top -->
-      <div class="snail-banner" id="home-pfc-overview" style="background:linear-gradient(135deg, #FFF8F4 0%, #F9EFF4 55%, #F2EAF6 100%);color:var(--text-main);border:1px solid #EADBE3;border-radius:20px;padding:28px 30px;box-shadow:0 10px 30px rgba(110, 90, 122, 0.08);">
-        <div class="flex flex-wrap items-start justify-between gap-3" style="padding-bottom:16px;margin-bottom:16px;border-bottom:1px solid rgba(110, 90, 122, 0.12);">
-          <div>
-            <div id="home-greeting-line" class="font-serif text-xl font-bold" style="color:#3B2B42;">Chào buổi sáng, bạn!</div>
-            <div id="home-caring-note" class="text-sm mt-1" style="color:#6B5872;line-height:1.6;">Hôm nay bạn thế nào? Hãy dành vài phút nhẹ nhàng lắng nghe và chăm sóc tâm trí mình nhé.</div>
+      <div class="snail-banner" id="home-pfc-overview" style="position:relative;overflow:hidden;background:linear-gradient(135deg, #FFF8F4 0%, #F9EFF4 55%, #F2EAF6 100%);color:var(--text-main);border:1px solid #EADBE3;border-radius:20px;padding:28px 32px;box-shadow:0 10px 30px rgba(110, 90, 122, 0.08);">
+        <!-- Subtle Ambient Floating Glow (same palette, pointer-events none) -->
+        <div aria-hidden="true" style="position:absolute;top:-55px;right:-40px;width:210px;height:210px;border-radius:999px;background:radial-gradient(circle, rgba(192,132,151,0.14) 0%, rgba(110,90,122,0) 70%);pointer-events:none;animation:pfcAmbientFloat 7s ease-in-out infinite;"></div>
+
+        <div class="flex flex-wrap items-start justify-between gap-4" style="position:relative;padding-bottom:18px;margin-bottom:18px;border-bottom:1px solid rgba(110, 90, 122, 0.12);">
+          <div style="flex:1;min-width:240px;">
+            <div class="flex items-center gap-2">
+              <span class="pfc-live-dot" aria-hidden="true"></span>
+              <div id="home-greeting-line" class="font-serif text-xl font-bold" style="color:#3B2B42;">Chào buổi sáng, bạn!</div>
+            </div>
+            <div id="home-caring-note" class="text-sm mt-2" style="color:#6B5872;line-height:1.65;max-width:680px;">Hôm nay bạn thế nào? Hãy dành vài phút nhẹ nhàng lắng nghe và chăm sóc tâm trí mình nhé.</div>
           </div>
-          <div style="background:#FFFFFF;border:1px solid #E5D4DE;color:#6E5A7A;padding:6px 14px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:0.03em;box-shadow:0 2px 8px rgba(110,90,122,0.06);">
-            <span data-i18n="pfc_unlocked_lbl">Đã mở:</span> Level <span id="home-pfc-max-lvl">1</span> / 10
+
+          <div style="align-self:flex-start;background:#FFFFFF;border:1px solid #E5D4DE;color:#6E5A7A;padding:10px 16px;border-radius:14px;box-shadow:0 3px 12px rgba(110,90,122,0.06);min-width:176px;">
+            <div class="flex items-center justify-between gap-3" style="font-size:12px;font-weight:700;letter-spacing:0.03em;">
+              <span><span data-i18n="pfc_unlocked_lbl">Đã mở:</span> Level <span id="home-pfc-max-lvl">1</span> / 10</span>
+            </div>
+            <div id="home-pfc-pips" class="flex items-center gap-1 mt-2" aria-hidden="true" style="gap:4px;">
+              <span class="pfc-level-pip current"></span>
+              <span class="pfc-level-pip"></span>
+              <span class="pfc-level-pip"></span>
+              <span class="pfc-level-pip"></span>
+              <span class="pfc-level-pip"></span>
+              <span class="pfc-level-pip"></span>
+              <span class="pfc-level-pip"></span>
+              <span class="pfc-level-pip"></span>
+              <span class="pfc-level-pip"></span>
+              <span class="pfc-level-pip"></span>
+            </div>
           </div>
         </div>
 
-        <div class="flex flex-wrap items-center justify-between gap-4">
+        <div class="flex flex-wrap items-center justify-between gap-4" style="position:relative;">
           <div>
-            <div class="text-xs font-bold" style="letter-spacing:0.12em;color:#8D6E7F;" data-i18n="pfc_kicker">HÀNH TRÌNH RÈN LUYỆN VỎ NÃO TRƯỚC TRÁN</div>
-            <h2 id="home-pfc-level-heading" class="font-serif text-2xl font-bold mt-1" style="color:#2F2136;">Đang luyện tập: Level 1</h2>
-            <div class="text-xs mt-1" style="color:#7A667E;" data-i18n="home_pfc_encouragement">Mỗi bước nhỏ đều đáng quý — không cần vội vàng, cứ đi theo nhịp của riêng bạn.</div>
+            <div class="text-xs font-bold" style="letter-spacing:0.14em;color:#8D6E7F;text-transform:uppercase;" data-i18n="pfc_kicker">HÀNH TRÌNH RÈN LUYỆN VỎ NÃO TRƯỚC TRÁN</div>
+            <h2 id="home-pfc-level-heading" class="font-serif text-2xl font-bold mt-1" style="color:#2F2136;line-height:1.25;">Đang luyện tập: Level 1</h2>
+            <div class="text-xs mt-1" style="color:#7A667E;line-height:1.55;" data-i18n="home_pfc_encouragement">Mỗi bước nhỏ đều đáng quý — không cần vội vàng, cứ đi theo nhịp của riêng bạn.</div>
           </div>
-          <button type="button" class="btn-primary" style="padding:11px 24px;border-radius:999px;background:linear-gradient(135deg, #6E5A7A 0%, #8C6A82 100%);color:#FFFFFF;border:none;font-weight:700;letter-spacing:0.02em;box-shadow:0 6px 18px rgba(110, 90, 122, 0.22);" onclick="switchTab('pfc')" data-i18n="home_pfc_enter">CHƠI NGAY !</button>
+          <button type="button" class="btn-primary pfc-home-cta" style="padding:12px 26px;border-radius:999px;background:linear-gradient(135deg, #6E5A7A 0%, #8C6A82 100%);color:#FFFFFF;border:none;font-weight:700;letter-spacing:0.025em;box-shadow:0 6px 18px rgba(110, 90, 122, 0.22);" onclick="switchTab('pfc')" data-i18n="home_pfc_enter">CHƠI NGAY !</button>
         </div>
-        <div class="mt-5">
+
+        <div class="mt-5" style="position:relative;">
           <div class="flex flex-wrap justify-between gap-2 text-xs font-semibold" style="color:#6E5A7A;">
             <span id="home-pfc-threshold-label">Mốc mở khóa cấp tiếp theo: 90% (54 / 60 điểm)</span>
             <span id="home-pfc-total-score-label">0 / 60 (Cần 54)</span>
           </div>
-          <div style="height:8px;background:rgba(110, 90, 122, 0.12);border-radius:999px;overflow:hidden;margin-top:8px;">
-            <div id="home-pfc-progress-bar" style="height:100%;width:0%;background:linear-gradient(90deg, #E8998D 0%, #C08497 55%, #7F638F 100%);border-radius:999px;transition:width 0.35s ease;"></div>
+          <div style="position:relative;height:9px;background:rgba(110, 90, 122, 0.12);border-radius:999px;overflow:hidden;margin-top:9px;">
+            <div id="home-pfc-progress-bar" class="pfc-progress-fill" style="height:100%;width:0%;background:linear-gradient(90deg, #E8998D 0%, #C08497 55%, #7F638F 100%);border-radius:999px;"></div>
+            <div aria-hidden="true" title="90%" style="position:absolute;top:0;bottom:0;left:90%;width:1.5px;background:rgba(110, 90, 122, 0.35);"></div>
           </div>
         </div>
       </div>
@@ -6112,6 +6228,14 @@
       if (maxEl) maxEl.textContent = maxU;
       const homeMaxEl = document.getElementById('home-pfc-max-lvl');
       if (homeMaxEl) homeMaxEl.textContent = maxU;
+      const homePips = document.getElementById('home-pfc-pips');
+      if (homePips) {
+        homePips.querySelectorAll('.pfc-level-pip').forEach((pip, idx) => {
+          const step = idx + 1;
+          pip.classList.toggle('current', step === lvl);
+          pip.classList.toggle('unlocked', step <= maxU && step !== lvl);
+        });
+      }
 
       const kittenSvg = `<img src="data:image/webp;base64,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" alt="Mèo Maine Coon" style="width:62px;height:62px;object-fit:contain;display:block;" />`;
 
