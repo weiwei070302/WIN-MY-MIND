@@ -1736,6 +1736,33 @@
           <label class="text-xs font-bold text-main">Nội dung bài viết đầy đủ</label>
           <div id="editor-art-body" class="mt-1"></div>
         </div>
+
+        <!-- Chinese Version Fields (Optional) -->
+        <div style="background:var(--bg-soft);border:1px solid var(--border-soft);border-radius:12px;padding:16px;" class="space-y-3">
+          <div>
+            <div class="text-xs font-bold text-subtle" style="letter-spacing:0.06em;">PHIÊN BẢN TIẾNG TRUNG (中文 — TÙY CHỌN)</div>
+            <p class="text-xs text-muted mt-1">Tự nhập nội dung tiếng Trung chuẩn xác cho bài viết. Nếu để trống ô nào, hệ thống sẽ tự động dịch khi người dùng chuyển sang 中文.</p>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label class="text-xs font-bold text-main">Tiêu đề bài viết (Tiếng Trung 中文)</label>
+              <input id="art-title-zh" type="text" class="input-field mt-1" placeholder="文章标题（中文）..." />
+            </div>
+            <div>
+              <label class="text-xs font-bold text-main">Chuyên mục (Tiếng Trung 中文)</label>
+              <input id="art-cat-zh" type="text" class="input-field mt-1" placeholder="专栏分类（如：认知神经科学）..." />
+            </div>
+          </div>
+          <div>
+            <label class="text-xs font-bold text-main">Tóm tắt ngắn gọn (Tiếng Trung 中文)</label>
+            <div id="editor-art-summary-zh" class="mt-1"></div>
+          </div>
+          <div>
+            <label class="text-xs font-bold text-main">Nội dung bài viết đầy đủ (Tiếng Trung 中文)</label>
+            <div id="editor-art-body-zh" class="mt-1"></div>
+          </div>
+        </div>
+
         <button type="button" id="art-save-btn" class="btn-primary" style="background:#0284C7;" onclick="saveNewArticle()">Đăng bài viết lên Trang chính</button>
 
         <div class="mt-6 space-y-2">
@@ -2523,6 +2550,8 @@
         { id: 'editor-mission-zh', initial: siteConfig.missionBodyZh },
         { id: 'editor-art-summary', initial: '' },
         { id: 'editor-art-body', initial: '' },
+        { id: 'editor-art-summary-zh', initial: '' },
+        { id: 'editor-art-body-zh', initial: '' },
         { id: 'editor-prod-desc', initial: '' },
         { id: 'editor-payment-text', initial: siteConfig.paymentInstructions || '' }
       ];
@@ -4690,10 +4719,10 @@
       try {
         const tasks = [];
         let changed = false;
-        if (!a.catZh && a.cat) tasks.push(autoTranslateViToZh(a.cat).then(v => { a.catZh = v; changed = true; }));
-        if (!a.titleZh && a.title) tasks.push(autoTranslateViToZh(a.title).then(v => { a.titleZh = v; changed = true; }));
-        if (!a.summaryZh && a.summary) tasks.push(translateHtmlViToZh(a.summary).then(v => { a.summaryZh = v; changed = true; }));
-        if (!a.bodyZh && a.body) tasks.push(translateHtmlViToZh(a.body).then(v => { a.bodyZh = v; changed = true; }));
+        if ((!a.catZh || a.catZh === a.cat) && a.cat) tasks.push(autoTranslateViToZh(a.cat).then(v => { a.catZh = v; changed = true; }));
+        if ((!a.titleZh || a.titleZh === a.title) && a.title) tasks.push(autoTranslateViToZh(a.title).then(v => { a.titleZh = v; changed = true; }));
+        if ((!a.summaryZh || a.summaryZh === a.summary) && a.summary) tasks.push(translateHtmlViToZh(a.summary).then(v => { a.summaryZh = v; changed = true; }));
+        if ((!a.bodyZh || a.bodyZh === a.body) && a.body) tasks.push(translateHtmlViToZh(a.body).then(v => { a.bodyZh = v; changed = true; }));
         await Promise.all(tasks);
         if (changed && currentLang === 'zh') {
           if (currentTab === 'blog-post' && activeBlogIdx === idx) renderActiveBlogPost();
@@ -6200,6 +6229,10 @@
       document.getElementById('art-meta-desc').value = '';
       document.getElementById('editor-art-summary-area').innerHTML = '';
       document.getElementById('editor-art-body-area').innerHTML = '';
+      const tz = document.getElementById('art-title-zh'); if (tz) tz.value = '';
+      const cz = document.getElementById('art-cat-zh'); if (cz) cz.value = '';
+      const sz = document.getElementById('editor-art-summary-zh-area'); if (sz) sz.innerHTML = '';
+      const bz = document.getElementById('editor-art-body-zh-area'); if (bz) bz.innerHTML = '';
       updateArticleSlugPreview('');
       const h = document.getElementById('art-form-heading');
       if (h) h.textContent = 'Đăng Bài viết Tâm lý Học thuật Mới';
@@ -6224,6 +6257,10 @@
       document.getElementById('art-meta-desc').value = art.metaDesc || '';
       document.getElementById('editor-art-summary-area').innerHTML = art.summary || '';
       document.getElementById('editor-art-body-area').innerHTML = art.body || '';
+      const tz = document.getElementById('art-title-zh'); if (tz) tz.value = (art.titleZh && art.titleZh !== art.title) ? art.titleZh : '';
+      const cz = document.getElementById('art-cat-zh'); if (cz) cz.value = (art.catZh && art.catZh !== art.cat) ? art.catZh : '';
+      const sz = document.getElementById('editor-art-summary-zh-area'); if (sz) sz.innerHTML = (art.summaryZh && art.summaryZh !== art.summary) ? art.summaryZh : '';
+      const bz = document.getElementById('editor-art-body-zh-area'); if (bz) bz.innerHTML = (art.bodyZh && art.bodyZh !== art.body) ? art.bodyZh : '';
       const h = document.getElementById('art-form-heading');
       if (h) h.textContent = `Chỉnh sửa bài viết: ${art.title}`;
       const btn = document.getElementById('art-save-btn');
@@ -6242,6 +6279,12 @@
       const rawMetaDesc = document.getElementById('art-meta-desc').value.trim();
       const summary = document.getElementById('editor-art-summary-area').innerHTML;
       const body = document.getElementById('editor-art-body-area').innerHTML;
+      const catZh = (document.getElementById('art-cat-zh')?.value || '').trim();
+      const titleZh = (document.getElementById('art-title-zh')?.value || '').trim();
+      const rawSummaryZh = document.getElementById('editor-art-summary-zh-area')?.innerHTML || '';
+      const rawBodyZh = document.getElementById('editor-art-body-zh-area')?.innerHTML || '';
+      const summaryZh = stripHtmlText(rawSummaryZh) ? rawSummaryZh : '';
+      const bodyZh = stripHtmlText(rawBodyZh) ? rawBodyZh : '';
       if (!title) return showAdminNotice('Vui lòng nhập tiêu đề bài viết!');
 
       const slug = getUniqueArticleSlug(rawSlug || title, editingArticleIdx);
@@ -6250,17 +6293,17 @@
 
       const newObj = {
         cat,
-        catZh: cat,
+        catZh,
         title,
-        titleZh: title,
+        titleZh,
         slug,
         keywords,
         metaTitle,
         metaDesc,
         summary,
-        summaryZh: summary,
+        summaryZh,
         body,
-        bodyZh: body
+        bodyZh
       };
 
       if (editingArticleIdx >= 0 && editingArticleIdx < articlesList.length) {
