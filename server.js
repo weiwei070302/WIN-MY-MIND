@@ -447,8 +447,13 @@ function injectServerSEO(html, pathname, hostHeader, matchedArticle = null) {
 }
 
 const server = http.createServer(async (req, res) => {
-  const reqUrl = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`);
-  const pathname = decodeURIComponent(reqUrl.pathname);
+  let pathname = '/';
+  try {
+    const reqUrl = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`);
+    pathname = decodeURIComponent(reqUrl.pathname);
+  } catch (e) {
+    pathname = (req.url || '/').split('?')[0] || '/';
+  }
 
   if (pathname === '/health') {
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
