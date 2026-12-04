@@ -2218,7 +2218,7 @@
                   <option value="Times New Roman">Times New Roman</option>
                   <option value="Courier New">Courier New</option>
                 </select>
-                <select title="Cỡ chữ" onmousedown="saveRichSelection('${cfg.id}')" onchange="setRichFontSizePx('${cfg.id}', this.value)">
+                <select title="Cỡ chữ" onmousedown="saveRichSelection('${cfg.id}')" onchange="setRichFontSizePx('${cfg.id}', this.value); this.value='';">
                   <option value="">Cỡ chữ</option>
                   <option value="11px">11px</option>
                   <option value="12px">12px</option>
@@ -2231,6 +2231,7 @@
                   <option value="28px">28px</option>
                   <option value="32px">32px</option>
                   <option value="36px">36px</option>
+                  <option value="__custom__">Tùy chỉnh (px)...</option>
                 </select>
                 <button type="button" title="Tăng cỡ chữ" onmousedown="event.preventDefault()" onclick="adjustRichFontSize('${cfg.id}', 2)">A⁺</button>
                 <button type="button" title="Giảm cỡ chữ" onmousedown="event.preventDefault()" onclick="adjustRichFontSize('${cfg.id}', -2)">A⁻</button>
@@ -2334,28 +2335,72 @@
 
     window.setRichFontSizePx = (editorId, pxVal) => {
       if (!pxVal) return;
-      restoreRichSelection(editorId);
+      if (pxVal === '__custom__') {
+        const raw = prompt('Nhập cỡ chữ tùy chỉnh (px, từ 8 đến 96):', '16');
+        if (!raw) return;
+        const num = parseFloat(raw);
+        if (Number.isNaN(num) || num < 8 || num > 96) {
+          alert('Vui lòng nhập số hợp lệ từ 8 đến 96.');
+          return;
+        }
+        pxVal = `${Math.round(num)}px`;
+      }
       const area = document.getElementById(`${editorId}-area`);
       if (!area) return;
-      document.execCommand('fontSize', false, '7');
-      area.querySelectorAll('font[size="7"]').forEach(el => {
-        const span = document.createElement('span');
-        span.style.fontSize = pxVal;
-        span.innerHTML = el.innerHTML;
-        el.replaceWith(span);
-      });
-      saveRichSelection(editorId);
+
+      const sel = window.getSelection();
+      let range = richSavedRanges[editorId];
+      if (!range || !area.contains(range.commonAncestorContainer)) {
+        if (sel && sel.rangeCount > 0 && area.contains(sel.getRangeAt(0).commonAncestorContainer)) {
+          range = sel.getRangeAt(0).cloneRange();
+        }
+      }
+      if (!range) {
+        area.focus();
+        return;
+      }
+
+      area.focus();
+      sel.removeAllRanges();
+      sel.addRange(range);
+
+      const span = document.createElement('span');
+      span.style.fontSize = pxVal;
+
+      if (!range.collapsed) {
+        const frag = range.extractContents();
+        frag.querySelectorAll('[style]').forEach(el => { el.style.fontSize = ''; });
+        frag.querySelectorAll('font[size]').forEach(el => { el.removeAttribute('size'); });
+        span.appendChild(frag);
+        range.insertNode(span);
+        const newRange = document.createRange();
+        newRange.selectNodeContents(span);
+        sel.removeAllRanges();
+        sel.addRange(newRange);
+        richSavedRanges[editorId] = newRange.cloneRange();
+      } else {
+        span.innerHTML = '&#8203;';
+        range.insertNode(span);
+        const newRange = document.createRange();
+        newRange.setStart(span.firstChild, 1);
+        newRange.collapse(true);
+        sel.removeAllRanges();
+        sel.addRange(newRange);
+        richSavedRanges[editorId] = newRange.cloneRange();
+      }
     };
 
     window.adjustRichFontSize = (editorId, delta) => {
-      restoreRichSelection(editorId);
-      const sel = window.getSelection();
+      const area = document.getElementById(`${editorId}-area`);
+      if (!area) return;
+      const range = richSavedRanges[editorId];
       let cur = 14;
-      if (sel && sel.anchorNode) {
-        const el = sel.anchorNode.nodeType === 3 ? sel.anchorNode.parentElement : sel.anchorNode;
+      if (range && area.contains(range.commonAncestorContainer)) {
+        const node = range.startContainer;
+        const el = node.nodeType === 3 ? node.parentElement : node;
         if (el) cur = parseFloat(window.getComputedStyle(el).fontSize) || 14;
       }
-      const next = Math.max(10, Math.min(48, Math.round(cur + delta)));
+      const next = Math.max(8, Math.min(96, Math.round(cur + delta)));
       window.setRichFontSizePx(editorId, `${next}px`);
     };
 
