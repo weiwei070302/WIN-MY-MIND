@@ -282,6 +282,7 @@
     .blog-prose h3 { font-family: 'Lora', 'Noto Serif SC', Georgia, serif; font-size: 20px; font-weight: 700; margin: 22px 0 8px; color: var(--text-main); }
     .blog-prose blockquote { border-left: 3px solid var(--gold-accent); padding: 12px 18px; background: var(--bg-soft); border-radius: 0 6px 6px 0; margin: 18px 0; font-style: italic; color: var(--text-muted); }
     .blog-prose ul, .blog-prose ol { margin: 12px 0 18px 22px; line-height: 1.85; }
+    .blog-prose img, .rich-area img { max-width: 100%; height: auto; border-radius: 12px; margin: 16px auto; display: block; object-fit: contain; }
 
     /* Form Inputs & Rich Editor */
     .input-field {
@@ -1920,6 +1921,8 @@
               <div class="rich-menu-item">
                 <button type="button" class="rich-menu-btn" onmousedown="event.preventDefault()" onclick="toggleRichMenu(event, '${cfg.id}', 'insert')">Chèn ▾</button>
                 <div id="${cfg.id}-menu-insert" class="rich-menu-dropdown">
+                  <button type="button" onmousedown="event.preventDefault()" onclick="insertRichImageFile('${cfg.id}')">🖼️ Chèn hình ảnh (từ máy)</button>
+                  <button type="button" onmousedown="event.preventDefault()" onclick="insertRichImageUrl('${cfg.id}')">🌐 Chèn ảnh từ URL</button>
                   <button type="button" onmousedown="event.preventDefault()" onclick="insertRichLink('${cfg.id}')">🔗 Chèn liên kết</button>
                   <button type="button" onmousedown="event.preventDefault()" onclick="insertRichTable('${cfg.id}')">田 Chèn bảng 2×2</button>
                   <button type="button" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'insertHorizontalRule')">➖ Đường kẻ ngang</button>
@@ -1978,12 +1981,14 @@
               <button type="button" title="Căn trái" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'justifyLeft')">⬅</button>
               <button type="button" title="Căn giữa" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'justifyCenter')">↔</button>
               <button type="button" title="Căn phải" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'justifyRight')">➡</button>
+              <button type="button" title="Chèn hình ảnh" onmousedown="event.preventDefault()" onclick="insertRichImageFile('${cfg.id}')">🖼️</button>
               <button type="button" title="Chèn liên kết" onmousedown="event.preventDefault()" onclick="insertRichLink('${cfg.id}')">🔗</button>
               <button type="button" title="Chèn bảng" onmousedown="event.preventDefault()" onclick="insertRichTable('${cfg.id}')">田</button>
               <button type="button" title="Hoàn tác" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'undo')">↩</button>
               <button type="button" title="Xóa định dạng" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'removeFormat')">✕</button>
             </div>
-            <div id="${cfg.id}-area" class="rich-area" contenteditable="true" onkeyup="saveRichSelection('${cfg.id}')" onmouseup="saveRichSelection('${cfg.id}')" onblur="saveRichSelection('${cfg.id}')">${cfg.initial || ''}</div>
+            <input id="${cfg.id}-img-input" type="file" accept="image/*" class="hidden" onchange="handleRichImageFile(event, '${cfg.id}')" />
+            <div id="${cfg.id}-area" class="rich-area" contenteditable="true" onkeyup="saveRichSelection('${cfg.id}')" onmouseup="saveRichSelection('${cfg.id}')" onblur="saveRichSelection('${cfg.id}')" onpaste="handleRichPaste(event, '${cfg.id}')">${cfg.initial || ''}</div>
           </div>
         `;
       });
@@ -2004,6 +2009,72 @@
         restoreRichSelection(editorId);
         document.execCommand('createLink', false, url.trim());
         saveRichSelection(editorId);
+      }
+    };
+
+    function insertImageHtmlIntoEditor(editorId, src) {
+      restoreRichSelection(editorId);
+      const html = `<p><img src="${src}" alt="Hình minh họa" style="max-width:100%;height:auto;border-radius:12px;margin:14px auto;display:block;" /></p>`;
+      document.execCommand('insertHTML', false, html);
+      saveRichSelection(editorId);
+    }
+
+    function compressAndInsertRichImage(editorId, file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 900;
+          const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+          const c = document.createElement('canvas');
+          c.width = Math.max(1, Math.round(img.width * scale));
+          c.height = Math.max(1, Math.round(img.height * scale));
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          const compressed = c.toDataURL('image/jpeg', 0.82);
+          insertImageHtmlIntoEditor(editorId, compressed);
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    window.insertRichImageFile = (editorId) => {
+      closeAllRichMenus();
+      saveRichSelection(editorId);
+      const inp = document.getElementById(`${editorId}-img-input`);
+      if (inp) {
+        inp.value = '';
+        inp.click();
+      }
+    };
+
+    window.handleRichImageFile = (e, editorId) => {
+      const file = e.target.files?.[0];
+      if (file) compressAndInsertRichImage(editorId, file);
+    };
+
+    window.insertRichImageUrl = (editorId) => {
+      closeAllRichMenus();
+      saveRichSelection(editorId);
+      const url = prompt("Nhập đường dẫn hình ảnh (URL):", "https://");
+      if (url && url.trim()) {
+        insertImageHtmlIntoEditor(editorId, url.trim().replace(/"/g, '&quot;'));
+      }
+    };
+
+    window.handleRichPaste = (e, editorId) => {
+      const items = e.clipboardData?.items || [];
+      for (const item of items) {
+        if (item.type && item.type.startsWith('image/')) {
+          e.preventDefault();
+          const file = item.getAsFile();
+          if (file) {
+            saveRichSelection(editorId);
+            compressAndInsertRichImage(editorId, file);
+          }
+          return;
+        }
       }
     };
 
@@ -3329,6 +3400,19 @@
     };
 
     // ==================== ARTICLES & FULL BLOG PAGE ====================
+    function truncateArticleSummary(html, isZh, maxWords = 85) {
+      const tmp = document.createElement('div');
+      tmp.innerHTML = html || '';
+      const plain = (tmp.textContent || tmp.innerText || '').replace(/\s+/g, ' ').trim();
+      if (!plain) return '';
+      if (isZh && !plain.includes(' ')) {
+        return plain.length > 140 ? plain.slice(0, 140).trim() + '…' : plain;
+      }
+      const words = plain.split(/\s+/);
+      if (words.length <= maxWords) return plain;
+      return words.slice(0, maxWords).join(' ') + '…';
+    }
+
     function renderArticles() {
       const isZh = currentLang === 'zh';
       const buildCards = (container, itemsWithIdx) => {
@@ -3338,11 +3422,13 @@
           const card = document.createElement('article');
           card.className = 'card';
           card.style.cssText = 'cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;';
+          const rawSummary = isZh ? (art.summaryZh || art.summary) : art.summary;
+          const shortSummary = truncateArticleSummary(rawSummary, isZh, 85);
           card.innerHTML = `
             <div>
               <div class="text-xs font-bold text-subtle">${isZh ? (art.catZh || art.cat) : art.cat}</div>
               <h3 class="font-serif text-xl font-bold mt-2">${isZh ? (art.titleZh || art.title) : art.title}</h3>
-              <div class="text-sm text-muted mt-2">${isZh ? (art.summaryZh || art.summary) : art.summary}</div>
+              <div class="text-sm text-muted mt-2" style="line-height:1.65;">${shortSummary}</div>
             </div>
             <div class="mt-4 text-xs font-bold text-accent">${isZh ? '阅读完整博客 →' : 'Đọc bài viết hoàn chỉnh →'}</div>
           `;
