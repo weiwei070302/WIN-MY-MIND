@@ -283,6 +283,44 @@
     .blog-prose blockquote { border-left: 3px solid var(--gold-accent); padding: 12px 18px; background: var(--bg-soft); border-radius: 0 6px 6px 0; margin: 18px 0; font-style: italic; color: var(--text-muted); }
     .blog-prose ul, .blog-prose ol { margin: 12px 0 18px 22px; line-height: 1.85; }
     .blog-prose img, .rich-area img { max-width: 100%; height: auto; border-radius: 12px; margin: 16px auto; display: block; object-fit: contain; }
+    .blog-prose::after, .rich-area::after { content: ""; display: table; clear: both; }
+    .rich-area img { cursor: pointer; }
+    .rich-area img.rich-img-selected { outline: 2.5px solid #6E5A7A; outline-offset: 2px; }
+    .rich-img-popover {
+      position: fixed;
+      z-index: 60;
+      width: 286px;
+      background: #fff;
+      border: 1px solid #D8DCE3;
+      border-radius: 14px;
+      box-shadow: 0 14px 36px rgba(36, 28, 41, 0.18);
+      padding: 12px 14px;
+      font-size: 12.5px;
+      color: var(--text-main);
+    }
+    .rich-layout-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .rich-layout-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 7px 4px;
+      border: 1px solid #E5E7EB;
+      border-radius: 8px;
+      background: #F9FAFB;
+      cursor: pointer;
+      font-size: 11px;
+      color: #374151;
+      transition: all 0.14s ease;
+    }
+    .rich-layout-btn:hover { background: #F3F0F7; border-color: #6E5A7A; }
+    .rich-layout-btn.active { background: #EDE9F2; border-color: #6E5A7A; color: #4A3F55; font-weight: 700; }
 
     /* Form Inputs & Rich Editor */
     .input-field {
@@ -2297,11 +2335,180 @@
       saveRichSelection(activeBtnEditorId);
     };
 
+    let activeRichImg = null;
+    function getOrCreateImgPopover() {
+      let pop = document.getElementById('rich-img-popover');
+      if (!pop) {
+        pop = document.createElement('div');
+        pop.id = 'rich-img-popover';
+        pop.className = 'rich-img-popover hidden';
+        pop.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <span style="font-weight:700;color:#4A3F55;">🖼️ Layout &amp; Kích thước ảnh</span>
+            <button type="button" onclick="closeRichImgPopover()" style="background:none;border:none;font-size:16px;cursor:pointer;color:#6B7280;padding:0 4px;">✕</button>
+          </div>
+          <div style="background:#F8F9FA;padding:8px 10px;border-radius:10px;margin-bottom:10px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+              <span style="font-weight:600;font-size:12px;">Kích thước: <span id="rich-img-pct-lbl">100%</span></span>
+              <div style="display:flex;gap:4px;">
+                <button type="button" onclick="setRichImgWidth(25)" style="padding:2px 6px;border-radius:5px;border:1px solid #D1D5DB;background:#fff;font-size:11px;cursor:pointer;">25%</button>
+                <button type="button" onclick="setRichImgWidth(50)" style="padding:2px 6px;border-radius:5px;border:1px solid #D1D5DB;background:#fff;font-size:11px;cursor:pointer;">50%</button>
+                <button type="button" onclick="setRichImgWidth(75)" style="padding:2px 6px;border-radius:5px;border:1px solid #D1D5DB;background:#fff;font-size:11px;cursor:pointer;">75%</button>
+                <button type="button" onclick="setRichImgWidth(100)" style="padding:2px 6px;border-radius:5px;border:1px solid #D1D5DB;background:#fff;font-size:11px;cursor:pointer;">100%</button>
+              </div>
+            </div>
+            <input id="rich-img-slider" type="range" min="15" max="100" value="100" oninput="setRichImgWidth(this.value)" style="width:100%;accent-color:#6E5A7A;cursor:pointer;" />
+          </div>
+          <div style="font-size:11px;font-weight:700;color:#6B7280;margin-bottom:2px;">In Line with Text (Cùng dòng chữ)</div>
+          <div class="rich-layout-grid" style="grid-template-columns:1fr;margin-bottom:8px;">
+            <button type="button" class="rich-layout-btn" data-layout="inline" onclick="setRichImgLayout('inline')">
+              <span>▤ Cùng dòng với văn bản</span>
+            </button>
+          </div>
+          <div style="font-size:11px;font-weight:700;color:#6B7280;margin-bottom:2px;">Wrap Text &amp; Vị trí (Căn lề / Chữ bao quanh)</div>
+          <div class="rich-layout-grid">
+            <button type="button" class="rich-layout-btn" data-layout="wrap-left" onclick="setRichImgLayout('wrap-left')">
+              <span>◧</span><span>Trái + Chữ</span>
+            </button>
+            <button type="button" class="rich-layout-btn" data-layout="block-center" onclick="setRichImgLayout('block-center')">
+              <span>▣</span><span>Giữa (Tách)</span>
+            </button>
+            <button type="button" class="rich-layout-btn" data-layout="wrap-right" onclick="setRichImgLayout('wrap-right')">
+              <span>◨</span><span>Phải + Chữ</span>
+            </button>
+            <button type="button" class="rich-layout-btn" data-layout="block-left" onclick="setRichImgLayout('block-left')">
+              <span>⬅</span><span>Căn trái</span>
+            </button>
+            <button type="button" class="rich-layout-btn" data-layout="block-right" onclick="setRichImgLayout('block-right')">
+              <span>➡</span><span>Căn phải</span>
+            </button>
+            <button type="button" class="rich-layout-btn" onclick="deleteActiveRichImg()" style="color:#DC2626;border-color:#FECACA;background:#FEF2F2;">
+              <span>🗑️</span><span>Xóa ảnh</span>
+            </button>
+          </div>
+        `;
+        document.body.appendChild(pop);
+      }
+      return pop;
+    }
+
+    window.closeRichImgPopover = () => {
+      if (activeRichImg) activeRichImg.classList.remove('rich-img-selected');
+      activeRichImg = null;
+      const pop = document.getElementById('rich-img-popover');
+      if (pop) pop.classList.add('hidden');
+    };
+
+    window.setRichImgWidth = (pct) => {
+      if (!activeRichImg) return;
+      const val = Math.max(15, Math.min(100, Number(pct) || 100));
+      activeRichImg.style.width = `${val}%`;
+      activeRichImg.style.height = 'auto';
+      const lbl = document.getElementById('rich-img-pct-lbl');
+      const sld = document.getElementById('rich-img-slider');
+      if (lbl) lbl.textContent = `${val}%`;
+      if (sld) sld.value = val;
+    };
+
+    window.setRichImgLayout = (mode) => {
+      if (!activeRichImg) return;
+      activeRichImg.setAttribute('data-layout', mode);
+      if (mode === 'inline') {
+        activeRichImg.style.display = 'inline-block';
+        activeRichImg.style.float = 'none';
+        activeRichImg.style.verticalAlign = 'middle';
+        activeRichImg.style.margin = '4px 8px';
+      } else if (mode === 'wrap-left') {
+        activeRichImg.style.display = 'block';
+        activeRichImg.style.float = 'left';
+        activeRichImg.style.verticalAlign = '';
+        activeRichImg.style.margin = '6px 18px 10px 0';
+      } else if (mode === 'wrap-right') {
+        activeRichImg.style.display = 'block';
+        activeRichImg.style.float = 'right';
+        activeRichImg.style.verticalAlign = '';
+        activeRichImg.style.margin = '6px 0 10px 18px';
+      } else if (mode === 'block-left') {
+        activeRichImg.style.display = 'block';
+        activeRichImg.style.float = 'none';
+        activeRichImg.style.verticalAlign = '';
+        activeRichImg.style.margin = '14px auto 14px 0';
+      } else if (mode === 'block-right') {
+        activeRichImg.style.display = 'block';
+        activeRichImg.style.float = 'none';
+        activeRichImg.style.verticalAlign = '';
+        activeRichImg.style.margin = '14px 0 14px auto';
+      } else {
+        activeRichImg.style.display = 'block';
+        activeRichImg.style.float = 'none';
+        activeRichImg.style.verticalAlign = '';
+        activeRichImg.style.margin = '14px auto';
+      }
+      document.querySelectorAll('#rich-img-popover .rich-layout-btn[data-layout]').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-layout') === mode);
+      });
+    };
+
+    window.deleteActiveRichImg = () => {
+      if (activeRichImg) {
+        activeRichImg.remove();
+        window.closeRichImgPopover();
+      }
+    };
+
+    function openRichImgPopoverFor(imgEl) {
+      if (!imgEl) return;
+      if (activeRichImg && activeRichImg !== imgEl) activeRichImg.classList.remove('rich-img-selected');
+      activeRichImg = imgEl;
+      activeRichImg.classList.add('rich-img-selected');
+      const pop = getOrCreateImgPopover();
+      pop.classList.remove('hidden');
+
+      const wStr = imgEl.style.width || '';
+      const pct = wStr.endsWith('%') ? parseInt(wStr, 10) : 100;
+      const lbl = document.getElementById('rich-img-pct-lbl');
+      const sld = document.getElementById('rich-img-slider');
+      if (lbl) lbl.textContent = `${pct}%`;
+      if (sld) sld.value = pct;
+
+      const curLayout = imgEl.getAttribute('data-layout') || 'block-center';
+      document.querySelectorAll('#rich-img-popover .rich-layout-btn[data-layout]').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-layout') === curLayout);
+      });
+
+      const rect = imgEl.getBoundingClientRect();
+      const popW = 286;
+      const popH = pop.offsetHeight || 270;
+      let left = Math.min(window.innerWidth - popW - 12, Math.max(12, rect.left + (rect.width - popW) / 2));
+      let top = rect.bottom + 8;
+      if (top + popH > window.innerHeight - 12) {
+        top = Math.max(76, rect.top - popH - 8);
+      }
+      pop.style.left = `${left}px`;
+      pop.style.top = `${top}px`;
+    }
+
+    document.addEventListener('click', (e) => {
+      const clickedImg = e.target.closest('.rich-area img');
+      if (clickedImg) {
+        openRichImgPopoverFor(clickedImg);
+        return;
+      }
+      if (!e.target.closest('#rich-img-popover')) {
+        window.closeRichImgPopover();
+      }
+    });
+
     function insertImageHtmlIntoEditor(editorId, src) {
       restoreRichSelection(editorId);
-      const html = `<p><img src="${src}" alt="Hình minh họa" style="max-width:100%;height:auto;border-radius:12px;margin:14px auto;display:block;" /></p>`;
+      const html = `<p><img src="${src}" alt="Hình minh họa" data-layout="block-center" style="width:100%;max-width:100%;height:auto;border-radius:12px;margin:14px auto;display:block;" /></p>`;
       document.execCommand('insertHTML', false, html);
       saveRichSelection(editorId);
+      const area = document.getElementById(`${editorId}-area`);
+      if (area) {
+        const imgs = area.querySelectorAll('img');
+        if (imgs.length) openRichImgPopoverFor(imgs[imgs.length - 1]);
+      }
     }
 
     function compressAndInsertRichImage(editorId, file) {
