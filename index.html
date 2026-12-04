@@ -1194,6 +1194,7 @@
         <button type="button" class="nav-btn active admin-sub-btn" style="border:1px solid var(--border-soft);" data-sub="cms" onclick="switchAdminSubTab('cms')">Giao diện &amp; Nội dung (CMS)</button>
         <button type="button" class="nav-btn admin-sub-btn" style="border:1px solid var(--border-soft);" data-sub="articles" onclick="switchAdminSubTab('articles')">Bài viết Học thuật</button>
         <button type="button" class="nav-btn admin-sub-btn" style="border:1px solid var(--border-soft);" data-sub="scales" onclick="switchAdminSubTab('scales')">Thang đo &amp; Báo cáo Kết quả</button>
+        <button type="button" class="nav-btn admin-sub-btn" style="border:1px solid var(--border-soft);" data-sub="minigames" onclick="switchAdminSubTab('minigames')">🎮 Mini-Game Tâm Lý</button>
         <button type="button" class="nav-btn admin-sub-btn" style="border:1px solid var(--border-soft);" data-sub="products" onclick="switchAdminSubTab('products')">Cửa hàng &amp; Thanh toán QR</button>
         <button type="button" class="nav-btn admin-sub-btn" style="border:1px solid var(--border-soft);" data-sub="security" onclick="switchAdminSubTab('security')">Bảo mật &amp; AI Key</button>
       </div>
@@ -1454,6 +1455,22 @@
           <button type="button" class="btn-primary" onclick="saveNewProduct()">Lưu sản phẩm mới</button>
           <div id="admin-products-list" class="space-y-2 mt-4"></div>
         </div>
+      </div>
+
+      <!-- Admin Sub 3B: Mini-Games Config Editor -->
+      <div id="admin-sub-minigames" class="hidden card space-y-5">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 class="font-serif text-xl font-bold">🎮 Quản lý 4 Mini-Game Khám Phá Tâm Lý</h2>
+            <p class="text-xs text-muted mt-1">Chỉnh sửa tên game, mô tả, thời gian từng vòng, danh sách từ/biểu tượng, câu gợi ý và ý nghĩa ẩn dụ tham khảo — lưu đồng bộ trực tiếp lên Cloud Firestore.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" class="btn-soft" onclick="resetAdminMiniGamesToDefault()" style="font-size:12.5px;">↺ Khôi phục mặc định (gamesConfig.json)</button>
+            <button type="button" class="btn-primary" onclick="saveAdminMiniGames()">Lưu &amp; Đồng bộ Mini-Game</button>
+          </div>
+        </div>
+        <div id="admin-minigames-tabs" class="flex flex-wrap gap-2"></div>
+        <div id="admin-minigames-editor" class="space-y-4"></div>
       </div>
 
       <!-- Admin Sub 4: Security & AI Key -->
@@ -4860,13 +4877,16 @@
     };
 
     window.switchAdminSubTab = (sub) => {
-      ['cms', 'articles', 'scales', 'products', 'security'].forEach(s => {
+      ['cms', 'articles', 'scales', 'minigames', 'products', 'security'].forEach(s => {
         const el = document.getElementById(`admin-sub-${s}`);
         if (el) el.classList.toggle('hidden', s !== sub);
       });
       document.querySelectorAll('.admin-sub-btn').forEach(b => {
         b.classList.toggle('active', b.dataset.sub === sub);
       });
+      if (sub === 'minigames' && typeof renderAdminMiniGamesEditor === 'function') {
+        renderAdminMiniGamesEditor();
+      }
     };
 
     // ==================== ADMIN 16 MBTI CAT SLOTS & SCALES EDITOR ====================
@@ -6970,8 +6990,12 @@
       if (mgAuxTimeout) { clearTimeout(mgAuxTimeout); mgAuxTimeout = null; }
     }
 
-    async function loadGamesConfig() {
-      if (mgConfigData) return mgConfigData;
+    async function loadGamesConfig(forceFetchDefault = false) {
+      if (!forceFetchDefault && siteConfig.customGamesConfig && Array.isArray(siteConfig.customGamesConfig.games)) {
+        mgConfigData = siteConfig.customGamesConfig;
+        return mgConfigData;
+      }
+      if (!forceFetchDefault && mgConfigData) return mgConfigData;
       try {
         const res = await fetch('/gamesConfig.json', { cache: 'no-cache' });
         if (res.ok) {
@@ -6981,6 +7005,232 @@
       } catch (e) {}
       return null;
     }
+
+    let adminActiveMiniGameId = 'word_snap';
+    let adminDraftGamesCfg = null;
+
+    window.selectAdminMiniGame = (gameId) => {
+      collectCurrentAdminMiniGameEdits();
+      adminActiveMiniGameId = gameId;
+      renderAdminMiniGamesEditor();
+    };
+
+    function collectCurrentAdminMiniGameEdits() {
+      if (!adminDraftGamesCfg) return;
+      const g = adminDraftGamesCfg.games.find(x => x.id === adminActiveMiniGameId);
+      if (!g) return;
+      const tEl = document.getElementById('mg-adm-title');
+      const bEl = document.getElementById('mg-adm-badge');
+      const iEl = document.getElementById('mg-adm-icon');
+      const dEl = document.getElementById('mg-adm-dur');
+      const sEl = document.getElementById('mg-adm-desc');
+      if (tEl) g.title = tEl.value.trim() || g.title;
+      if (bEl) g.badge = bEl.value.trim() || g.badge;
+      if (iEl) g.icon = iEl.value.trim() || g.icon;
+      if (dEl) g.durationLabel = dEl.value.trim() || g.durationLabel;
+      if (sEl) g.shortDesc = sEl.value.trim() || g.shortDesc;
+
+      g.rounds.forEach((r, idx) => {
+        const hEl = document.getElementById(`mg-adm-r${idx}-hint`);
+        if (hEl) r.hint = hEl.value.trim();
+        const secEl = document.getElementById(`mg-adm-r${idx}-sec`);
+        if (secEl && r.durationSec !== undefined) r.durationSec = Math.max(2, Number(secEl.value) || r.durationSec);
+        const viewEl = document.getElementById(`mg-adm-r${idx}-viewms`);
+        if (viewEl && r.viewMs !== undefined) r.viewMs = Math.max(400, Number(viewEl.value) || r.viewMs);
+        const ansEl = document.getElementById(`mg-adm-r${idx}-anssec`);
+        if (ansEl && r.answerSec !== undefined) r.answerSec = Math.max(2, Number(ansEl.value) || r.answerSec);
+
+        const wordsEl = document.getElementById(`mg-adm-r${idx}-words`);
+        if (wordsEl && Array.isArray(r.words)) {
+          const oldMap = {};
+          r.words.forEach(w => { oldMap[w.text] = w; });
+          const parsed = wordsEl.value.split(',').map(x => x.trim()).filter(Boolean);
+          if (parsed.length) {
+            r.words = parsed.map(txt => oldMap[txt] || (g.id === 'word_snap' ? { text: txt, type: 'neutral' } : { text: txt, tone: 'emotion' }));
+          }
+        }
+        const iconsEl = document.getElementById(`mg-adm-r${idx}-icons`);
+        if (iconsEl && Array.isArray(r.icons)) {
+          const parsedIco = iconsEl.value.split(/[\s,]+/).map(x => x.trim()).filter(Boolean);
+          if (parsedIco.length) r.icons = parsedIco;
+        }
+        const svgEl = document.getElementById(`mg-adm-r${idx}-svg`);
+        if (svgEl && r.svg !== undefined) r.svg = svgEl.value.trim() || r.svg;
+        if (Array.isArray(r.choices)) {
+          r.choices.forEach((c, ci) => {
+            const cEl = document.getElementById(`mg-adm-r${idx}-choice-${ci}`);
+            if (cEl) c.label = cEl.value.trim() || c.label;
+          });
+        }
+      });
+
+      if (g.id === 'icon_cipher' && g.meanings) {
+        Object.keys(g.meanings).forEach((ico, mi) => {
+          const nEl = document.getElementById(`mg-adm-mname-${mi}`);
+          const dscEl = document.getElementById(`mg-adm-mdesc-${mi}`);
+          if (nEl) g.meanings[ico].name = nEl.value.trim() || g.meanings[ico].name;
+          if (dscEl) g.meanings[ico].metaphor = dscEl.value.trim() || g.meanings[ico].metaphor;
+        });
+      }
+    }
+
+    async function renderAdminMiniGamesEditor() {
+      const tabsHost = document.getElementById('admin-minigames-tabs');
+      const edHost = document.getElementById('admin-minigames-editor');
+      if (!tabsHost || !edHost) return;
+      if (!adminDraftGamesCfg) {
+        const base = await loadGamesConfig();
+        if (!base) {
+          edHost.innerHTML = '<div class="text-sm text-muted">Không thể tải cấu hình Mini-Game.</div>';
+          return;
+        }
+        adminDraftGamesCfg = JSON.parse(JSON.stringify(base));
+      }
+
+      tabsHost.innerHTML = adminDraftGamesCfg.games.map(g => `
+        <button type="button" class="nav-btn ${g.id === adminActiveMiniGameId ? 'active' : ''}" style="border:1px solid var(--border-soft);" onclick="selectAdminMiniGame('${g.id}')">${g.icon} ${g.title}</button>
+      `).join('');
+
+      const g = adminDraftGamesCfg.games.find(x => x.id === adminActiveMiniGameId) || adminDraftGamesCfg.games[0];
+      if (!g) return;
+
+      const roundsHtml = g.rounds.map((r, idx) => {
+        let specificHtml = '';
+        if (Array.isArray(r.words)) {
+          specificHtml += `
+            <div>
+              <label class="text-xs font-bold text-main">Danh sách từ (cách nhau bởi dấu phẩy)</label>
+              <input id="mg-adm-r${idx}-words" type="text" class="input-field mt-1" value="${r.words.map(w => w.text).join(', ').replace(/"/g, '&quot;')}" />
+            </div>
+          `;
+        }
+        if (Array.isArray(r.icons)) {
+          specificHtml += `
+            <div>
+              <label class="text-xs font-bold text-main">Danh sách biểu tượng (cách nhau bởi dấu cách hoặc dấu phẩy)</label>
+              <input id="mg-adm-r${idx}-icons" type="text" class="input-field mt-1" value="${r.icons.join(' ')}" />
+            </div>
+          `;
+        }
+        if (r.svg !== undefined) {
+          specificHtml += `
+            <div>
+              <label class="text-xs font-bold text-main">Hình minh họa (SVG)</label>
+              <div style="display:flex;gap:10px;align-items:center;margin-top:4px;">
+                <div style="width:120px;flex-shrink:0;border:1px solid var(--border-soft);border-radius:10px;padding:4px;background:#fff;">${r.svg}</div>
+                <textarea id="mg-adm-r${idx}-svg" rows="3" class="input-field" style="font-family:monospace;font-size:11.5px;">${r.svg.replace(/</g, '&lt;')}</textarea>
+              </div>
+            </div>
+          `;
+        }
+        if (Array.isArray(r.choices)) {
+          specificHtml += `
+            <div class="space-y-1">
+              <label class="text-xs font-bold text-main">Các nút lựa chọn</label>
+              <div class="grid-2">
+                ${r.choices.map((c, ci) => `<input id="mg-adm-r${idx}-choice-${ci}" type="text" class="input-field" value="${(c.label || '').replace(/"/g, '&quot;')}" />`).join('')}
+              </div>
+            </div>
+          `;
+        }
+
+        const timeInputs = [];
+        if (r.durationSec !== undefined) {
+          timeInputs.push(`<div><label class="text-xs font-bold text-main">Thời gian (giây)</label><input id="mg-adm-r${idx}-sec" type="number" min="2" max="60" class="input-field mt-1" value="${r.durationSec}" /></div>`);
+        }
+        if (r.viewMs !== undefined) {
+          timeInputs.push(`<div><label class="text-xs font-bold text-main">Thời gian chớp hình (ms)</label><input id="mg-adm-r${idx}-viewms" type="number" min="400" max="5000" step="100" class="input-field mt-1" value="${r.viewMs}" /></div>`);
+        }
+        if (r.answerSec !== undefined) {
+          timeInputs.push(`<div><label class="text-xs font-bold text-main">Thời gian chọn đáp án (giây)</label><input id="mg-adm-r${idx}-anssec" type="number" min="2" max="60" class="input-field mt-1" value="${r.answerSec}" /></div>`);
+        }
+
+        return `
+          <div style="background:var(--bg-soft);border:1px solid var(--border-soft);border-radius:14px;padding:14px;" class="space-y-3">
+            <div class="text-sm font-bold" style="color:var(--accent);">Vòng ${r.round || idx + 1}</div>
+            <div class="grid-2">
+              <div>
+                <label class="text-xs font-bold text-main">Gợi ý / Hướng dẫn vòng</label>
+                <input id="mg-adm-r${idx}-hint" type="text" class="input-field mt-1" value="${(r.hint || '').replace(/"/g, '&quot;')}" />
+              </div>
+              <div class="grid-2">${timeInputs.join('')}</div>
+            </div>
+            ${specificHtml}
+          </div>
+        `;
+      }).join('');
+
+      let meaningsHtml = '';
+      if (g.id === 'icon_cipher' && g.meanings) {
+        meaningsHtml = `
+          <div style="border-top:1px solid var(--border-soft);padding-top:16px;" class="space-y-3">
+            <h3 class="font-serif text-lg font-bold">Kho Ý Nghĩa Ẩn Dụ Tham Khảo (Mật mã Biểu tượng)</h3>
+            <div class="grid-2">
+              ${Object.entries(g.meanings).map(([ico, m], mi) => `
+                <div style="background:var(--bg-soft);border:1px solid var(--border-soft);border-radius:12px;padding:10px;" class="space-y-2">
+                  <div class="flex items-center gap-2">
+                    <span style="font-size:22px;">${ico}</span>
+                    <input id="mg-adm-mname-${mi}" type="text" class="input-field" value="${(m.name || '').replace(/"/g, '&quot;')}" style="padding:5px 8px;font-size:12.5px;" />
+                  </div>
+                  <input id="mg-adm-mdesc-${mi}" type="text" class="input-field" value="${(m.metaphor || '').replace(/"/g, '&quot;')}" style="padding:5px 8px;font-size:12px;" />
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      edHost.innerHTML = `
+        <div style="background:#FAF8FB;border:1px solid #EAE2EE;border-radius:14px;padding:14px;" class="space-y-3">
+          <div class="grid-3">
+            <div>
+              <label class="text-xs font-bold text-main">Tên Mini-Game</label>
+              <input id="mg-adm-title" type="text" class="input-field mt-1" value="${(g.title || '').replace(/"/g, '&quot;')}" />
+            </div>
+            <div>
+              <label class="text-xs font-bold text-main">Nhãn phân loại (Badge)</label>
+              <input id="mg-adm-badge" type="text" class="input-field mt-1" value="${(g.badge || '').replace(/"/g, '&quot;')}" />
+            </div>
+            <div class="grid-2">
+              <div>
+                <label class="text-xs font-bold text-main">Icon</label>
+                <input id="mg-adm-icon" type="text" class="input-field mt-1" value="${(g.icon || '').replace(/"/g, '&quot;')}" />
+              </div>
+              <div>
+                <label class="text-xs font-bold text-main">Nhãn thời lượng</label>
+                <input id="mg-adm-dur" type="text" class="input-field mt-1" value="${(g.durationLabel || '').replace(/"/g, '&quot;')}" />
+              </div>
+            </div>
+          </div>
+          <div>
+            <label class="text-xs font-bold text-main">Mô tả ngắn</label>
+            <input id="mg-adm-desc" type="text" class="input-field mt-1" value="${(g.shortDesc || '').replace(/"/g, '&quot;')}" />
+          </div>
+        </div>
+        <div class="space-y-3">${roundsHtml}</div>
+        ${meaningsHtml}
+      `;
+    }
+
+    window.saveAdminMiniGames = async () => {
+      collectCurrentAdminMiniGameEdits();
+      if (!adminDraftGamesCfg) return;
+      siteConfig.customGamesConfig = JSON.parse(JSON.stringify(adminDraftGamesCfg));
+      mgConfigData = siteConfig.customGamesConfig;
+      await syncPublicDataToFirestore();
+      if (currentTab === 'minigames') initMiniGamesTab();
+      showAdminNotice('Đã lưu & đồng bộ cấu hình 4 Mini-Game lên Trang chính và Firestore!');
+    };
+
+    window.resetAdminMiniGamesToDefault = async () => {
+      delete siteConfig.customGamesConfig;
+      mgConfigData = null;
+      adminDraftGamesCfg = null;
+      await loadGamesConfig(true);
+      await syncPublicDataToFirestore();
+      await renderAdminMiniGamesEditor();
+      showAdminNotice('Đã khôi phục cấu hình 4 Mini-Game về mặc định (gamesConfig.json)!');
+    };
 
     window.initMiniGamesTab = async () => {
       clearMgTimers();
