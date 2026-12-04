@@ -8,21 +8,37 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Win My Mind — Trung tâm Tâm lý Học &amp; Luyện tập Vỏ não Trước trán (PFC)</title>
   <meta name="description" content="Win My Mind (winmymind.com) — Hệ thống Thang đo Tâm lý Chuẩn hóa, Bài viết Chuyên sâu &amp; Phòng lab Rèn luyện Vỏ não Trước trán (PFC) 10 Cấp độ." />
+  <meta name="google-site-verification" content="" id="gsc-meta-tag" />
   <meta name="keywords" content="Win My Mind, winmymind, WinhMy's Mind, tâm lý học, thang đo tâm lý, luyện tập vỏ não trước trán, PFC, MBTI, DASS-21, GAD-7" />
   <meta property="og:site_name" content="Win My Mind" />
   <meta property="og:title" content="Win My Mind — Trung tâm Tâm lý Học &amp; Luyện tập PFC" />
   <meta property="og:description" content="Khám phá hệ thống thang đo tâm lý chuẩn hóa và rèn luyện 4 trụ cột vỏ não trước trán (PFC) 10 cấp độ cùng WinhMy's AI." />
-  <meta property="og:url" content="https://winmymind.com" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <meta property="og:image" content="https://winmymind.com/og-logo.png" />
+  <meta property="og:url" content="https://winmymind.com/" />
   <meta property="og:type" content="website" />
-  <link rel="canonical" href="https://winmymind.com" />
+  <link rel="canonical" href="https://winmymind.com/" />
 
   <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "name": "Win My Mind",
+    "url": "https://winmymind.com/",
+    "logo": "https://winmymind.com/og-logo.png"
+  }
+  </script>
+
+  <script type="application/ld+json" id="dynamic-ld-json">
   {
     "@context": "https://schema.org",
     "@type": "WebSite",
     "name": "Win My Mind",
     "alternateName": ["WinhMy's Mind", "winmymind.com"],
-    "url": "https://winmymind.com"
+    "url": "https://winmymind.com/"
   }
   </script>
 
@@ -842,7 +858,7 @@
       <article id="blog-post-container" class="card" style="padding:36px;max-width:860px;margin:0 auto;"></article>
 
       <div style="max-width:860px;margin:24px auto 0;" class="space-y-4">
-        <h3 class="font-serif text-2xl font-bold" data-i18n="blog_related">Bài viết Chuyên đề Khác</h3>
+        <h2 class="font-serif text-2xl font-bold" data-i18n="blog_related">Bài viết Chuyên đề Khác</h2>
         <div id="blog-related-grid" class="grid-2"></div>
       </div>
     </section>
@@ -914,9 +930,12 @@
       <!-- Sub-games pills + Physiological Sigh -->
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div id="pfc-subgame-pills" class="flex flex-wrap gap-2"></div>
-        <button type="button" class="btn-soft" style="background:#E0F2FE;border-color:#BAE6FD;color:#0369A1;" onclick="openBreathingModal()" data-i18n="btn_cooldown">
-          🌬️ Góc Hạ nhiệt PFC (Hít thở sinh lý)
-        </button>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" id="share-pfc-btn" class="btn-soft" onclick="shareActivePFCGame()">🔗 Chia sẻ bài tập này</button>
+          <button type="button" class="btn-soft" style="background:#E0F2FE;border-color:#BAE6FD;color:#0369A1;" onclick="openBreathingModal()" data-i18n="btn_cooldown">
+            🌬️ Góc Hạ nhiệt PFC (Hít thở sinh lý)
+          </button>
+        </div>
       </div>
 
       <!-- Feedback Banner -->
@@ -1154,15 +1173,40 @@
 
       <!-- Admin Sub 2: Articles -->
       <div id="admin-sub-articles" class="hidden card space-y-4">
-        <h2 class="font-serif text-xl font-bold">Đăng Bài viết Tâm lý Học thuật Mới</h2>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 id="art-form-heading" class="font-serif text-xl font-bold">Đăng Bài viết Tâm lý Học thuật Mới</h2>
+          <button type="button" id="art-cancel-edit-btn" class="btn-soft hidden" onclick="cancelEditArticle()">Hủy chỉnh sửa</button>
+        </div>
         <div class="grid-2">
           <div>
             <label class="text-xs font-bold text-main">Tiêu đề bài viết</label>
-            <input id="art-title" type="text" class="input-field mt-1" placeholder="Tiêu đề bài viết..." />
+            <input id="art-title" type="text" class="input-field mt-1" placeholder="Tiêu đề bài viết..." oninput="onArticleTitleInput(this.value)" />
           </div>
           <div>
             <label class="text-xs font-bold text-main">Chuyên mục</label>
             <input id="art-cat" type="text" class="input-field mt-1" placeholder="Chuyên mục (VD: Thần kinh nhận thức)..." />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label class="text-xs font-bold text-main">Đường dẫn URL (Slug — tự tạo từ tiêu đề, có thể sửa tay)</label>
+            <input id="art-slug" type="text" class="input-field mt-1" placeholder="vd: co-che-sinh-ly-cua-cac-roi-loan" oninput="onArticleSlugInput(this.value)" />
+            <div class="text-xs text-subtle mt-1">Link bài viết: <span id="art-slug-preview" style="font-family:monospace;">https://winmymind.com/bai-viet/...</span></div>
+          </div>
+          <div>
+            <label class="text-xs font-bold text-main">Từ khóa SEO (cách nhau bởi dấu phẩy)</label>
+            <input id="art-keywords" type="text" class="input-field mt-1" placeholder="VD: vỏ não trước trán, điều hòa cảm xúc, tâm lý học..." />
+          </div>
+        </div>
+        <div style="background:var(--bg-page);border:1px solid var(--border-soft);border-radius:10px;padding:14px;" class="space-y-3">
+          <div class="text-xs font-bold text-subtle" style="letter-spacing:0.06em;">CẤU HÌNH SEO HIỂN THỊ TRÊN GOOGLE &amp; MẠNG XÃ HỘI</div>
+          <div>
+            <label class="text-xs font-bold text-main">Meta Title (Tiêu đề SEO — để trống sẽ tự lấy theo Tiêu đề bài viết)</label>
+            <input id="art-meta-title" type="text" class="input-field mt-1" placeholder="Tiêu đề hiển thị trên kết quả tìm kiếm Google (khuyên dùng 50–60 ký tự)..." />
+          </div>
+          <div>
+            <label class="text-xs font-bold text-main">Meta Description (Mô tả SEO — để trống sẽ tự lấy theo tóm tắt/đoạn đầu)</label>
+            <textarea id="art-meta-desc" rows="2" class="input-field mt-1" placeholder="Mô tả ngắn gọn hiển thị dưới tiêu đề trên Google (khuyên dùng 140–160 ký tự)..."></textarea>
           </div>
         </div>
         <div>
@@ -1173,7 +1217,7 @@
           <label class="text-xs font-bold text-main">Nội dung bài viết đầy đủ</label>
           <div id="editor-art-body" class="mt-1"></div>
         </div>
-        <button type="button" class="btn-primary" style="background:#0284C7;" onclick="saveNewArticle()">Đăng bài viết lên Trang chính</button>
+        <button type="button" id="art-save-btn" class="btn-primary" style="background:#0284C7;" onclick="saveNewArticle()">Đăng bài viết lên Trang chính</button>
 
         <div class="mt-6 space-y-2">
           <h3 class="font-bold text-sm">Danh sách Bài viết hiện có</h3>
@@ -1278,6 +1322,20 @@
             <input id="sec-firebase-key" type="password" class="input-field mt-1" placeholder="AIzaSy..." />
           </div>
           <button type="button" class="btn-primary" style="background:#0284C7;" onclick="saveGeminiApiKey()">Lưu &amp; Kích hoạt Gemini AI</button>
+        </div>
+
+        <div style="padding-top:18px;border-top:1px solid var(--border-soft);" class="space-y-3">
+          <h2 class="font-serif text-xl font-bold">Google Search Console &amp; Sitemap SEO</h2>
+          <p class="text-xs text-muted">Nhập mã xác minh thẻ HTML của Google Search Console (chỉ phần <code>content="..."</code>) hoặc đặt biến môi trường <code>GSC_VERIFICATION</code> trên Railway để Google xác minh và lập chỉ mục tự động.</p>
+          <div>
+            <label class="text-xs font-bold text-main">Mã xác minh Google Search Console (google-site-verification)</label>
+            <input id="sec-gsc-code" type="text" class="input-field mt-1" placeholder="VD: google123456789abcdef hoặc chuỗi content từ Google Search Console..." />
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" class="btn-primary" onclick="saveGscVerification()">Lưu Mã xác minh GSC</button>
+            <a href="/sitemap.xml" target="_blank" class="btn-soft">🗺️ Mở Sitemap.xml</a>
+            <a href="/robots.txt" target="_blank" class="btn-soft">🤖 Mở Robots.txt</a>
+          </div>
         </div>
       </div>
     </section>
@@ -1424,6 +1482,7 @@
     if (!siteConfig.firebaseApiKey || siteConfig.firebaseApiKey === 'AIzaSyDummyKeyReplaceIfNeeded') {
       siteConfig.firebaseApiKey = defaultFirebaseKey;
     }
+    if (siteConfig.gscVerification === undefined) siteConfig.gscVerification = '';
     if (!siteConfig.bgColor || ['#FBF4F6', '#F9F8F6'].includes(siteConfig.bgColor.toUpperCase())) {
       siteConfig.bgColor = '#FAF7F8';
     }
@@ -1432,6 +1491,83 @@
     }
     if (!siteConfig.highlightColor || ['#0284C7', '#9A7B4F'].includes(siteConfig.highlightColor.toUpperCase())) {
       siteConfig.highlightColor = '#3AA6E0';
+    }
+
+    function slugifyVi(str) {
+      return String(str || '')
+        .replace(/[đĐ]/g, 'd')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '') || 'bai-viet';
+    }
+
+    function stripHtmlText(html) {
+      return String(html || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+    }
+
+    function getArticleSlug(art, idx) {
+      if (!art) return `bai-viet-${idx || 0}`;
+      if (art.slug && String(art.slug).trim()) return slugifyVi(art.slug);
+      return slugifyVi(art.title || `bai-viet-${idx || 0}`);
+    }
+
+    function getUniqueArticleSlug(rawSlug, excludeIdx = -1) {
+      const base = slugifyVi(rawSlug);
+      let candidate = base;
+      let counter = 2;
+      while (articlesList.some((a, i) => i !== excludeIdx && getArticleSlug(a, i) === candidate)) {
+        candidate = `${base}-${counter++}`;
+      }
+      return candidate;
+    }
+
+    function updatePageSEO({ title, description, keywords, path, type = 'website', schema = null }) {
+      const baseOrigin = window.location.origin.startsWith('http') ? window.location.origin : 'https://winmymind.com';
+      const cleanPath = path ? (path.startsWith('/') ? path : `/${path}`) : '/';
+      const fullUrl = `${baseOrigin}${cleanPath}`;
+      const finalTitle = title ? `${title} | Win My Mind` : 'Win My Mind — Trung tâm Tâm lý Học & Luyện tập Vỏ não Trước trán (PFC)';
+      const finalDesc = (description || 'Win My Mind (winmymind.com) — Hệ thống Thang đo Tâm lý Chuẩn hóa, Bài viết Chuyên sâu & Phòng lab Rèn luyện Vỏ não Trước trán (PFC) 10 Cấp độ.').slice(0, 165);
+      const finalKw = keywords || 'Win My Mind, winmymind, tâm lý học, thang đo tâm lý, luyện tập vỏ não trước trán, PFC';
+
+      document.title = finalTitle;
+      const setMeta = (selector, attr, val) => {
+        const el = document.querySelector(selector);
+        if (el) el.setAttribute(attr, val);
+      };
+      setMeta('meta[name="description"]', 'content', finalDesc);
+      setMeta('meta[name="keywords"]', 'content', finalKw);
+      setMeta('meta[property="og:title"]', 'content', finalTitle);
+      setMeta('meta[property="og:description"]', 'content', finalDesc);
+      setMeta('meta[property="og:url"]', 'content', fullUrl);
+      setMeta('meta[property="og:type"]', 'content', type);
+      setMeta('link[rel="canonical"]', 'href', fullUrl);
+
+      const ldEl = document.getElementById('dynamic-ld-json');
+      if (ldEl) {
+        const ldObj = schema || {
+          "@context": "https://schema.org",
+          "@type": "WebPage",
+          "name": finalTitle,
+          "description": finalDesc,
+          "url": fullUrl,
+          "isPartOf": {
+            "@type": "WebSite",
+            "name": "Win My Mind",
+            "url": baseOrigin + "/"
+          }
+        };
+        ldEl.textContent = JSON.stringify(ldObj);
+      }
+    }
+
+    function pushCleanUrl(path, skipUrlUpdate = false) {
+      if (skipUrlUpdate) return;
+      const cleanPath = path.startsWith('/') ? path : `/${path}`;
+      if (window.location.pathname !== cleanPath || window.location.hash) {
+        try { history.pushState(null, '', cleanPath); } catch (e) {}
+      }
     }
 
     const defaultArticles = [
@@ -2841,8 +2977,10 @@
     }
 
     window.openScalePage = (id, skipUrlUpdate = false) => {
-      const found = scalesData.find(s => s.id === id);
+      const normalizedId = String(id || '').replace(/-/g, '_');
+      const found = scalesData.find(s => s.id === id || s.id === normalizedId);
       activeScaleId = found ? found.id : scalesData[0].id;
+      const sc = scalesData.find(s => s.id === activeScaleId) || scalesData[0];
       currentTab = 'scale-detail';
       ['home', 'library', 'blog-post', 'scale-detail', 'pfc', 'store', 'profile', 'admin'].forEach(t => {
         const sec = document.getElementById(`tab-${t}`);
@@ -2852,9 +2990,15 @@
         btn.classList.toggle('active', btn.dataset.tab === 'library');
       });
       renderActiveScaleWorkspace();
-      if (!skipUrlUpdate) {
-        try { history.replaceState(null, '', `#scale-${activeScaleId}`); } catch (e) {}
-      }
+      const scPath = `/thang-do/${sc.id}`;
+      pushCleanUrl(scPath, skipUrlUpdate);
+      updatePageSEO({
+        title: `${sc.nameVi} (${sc.id.toUpperCase()})`,
+        description: `Thực hiện thang đo tâm lý chuẩn hóa ${sc.nameVi} (${sc.questionsVi.length} câu hỏi, tác giả ${sc.author}) và nhận báo cáo phân tích tại Win My Mind.`,
+        keywords: `${sc.nameVi}, ${sc.id}, thang đo tâm lý, ${sc.groupVi}, Win My Mind`,
+        path: scPath,
+        type: 'article'
+      });
       window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
@@ -2870,8 +3014,9 @@
     window.shareActiveScale = async () => {
       const sc = scalesData.find(x => x.id === activeScaleId) || scalesData[0];
       const title = sc ? (currentLang === 'zh' ? sc.nameZh : sc.nameVi) : 'Win My Mind';
-      const shareUrl = `${window.location.origin}${window.location.pathname}#scale-${sc.id}`;
-      try { history.replaceState(null, '', `#scale-${sc.id}`); } catch (e) {}
+      const scPath = `/thang-do/${sc.id}`;
+      const shareUrl = `${window.location.origin}${scPath}`;
+      pushCleanUrl(scPath, false);
       if (navigator.share) {
         try {
           await navigator.share({ title, url: shareUrl });
@@ -2918,8 +3063,11 @@
     };
 
     window.evaluateCurrentScale = () => {
-      const sc = scalesData.find(x => x.id === activeScaleId);
+      const sc = scalesData.find(x => x.id === activeScaleId) || scalesData[0];
+      if (!sc) return;
       const isZh = currentLang === 'zh';
+      const maxVal = sc.maxPerQ !== undefined ? sc.maxPerQ : 4;
+      const minVal = sc.minVal !== undefined ? sc.minVal : (sc.isMBTI ? 1 : 0);
       const vals = scaleAnswers[sc.id] || [];
       const resBox = document.getElementById('scale-result-box');
       if (!resBox) return;
@@ -3166,6 +3314,7 @@
           </div>
         </div>
       `;
+      resBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     };
 
     window.askGeminiAboutScale = () => {
@@ -3281,13 +3430,36 @@
         btn.classList.toggle('active', btn.dataset.tab === 'library');
       });
       renderActiveBlogPost();
-      if (!skipUrlUpdate) {
-        try { history.replaceState(null, '', `#post-${safeIdx}`); } catch (e) {}
+      const artSlug = getArticleSlug(art, safeIdx);
+      const artPath = `/bai-viet/${artSlug}`;
+      pushCleanUrl(artPath, skipUrlUpdate);
+      if (art) {
+        const metaTitle = (art.metaTitle || '').trim() || art.title;
+        const metaDesc = (art.metaDesc || '').trim() || stripHtmlText(art.summary) || stripHtmlText(art.body);
+        const metaKw = (art.keywords || '').trim() || `${art.cat}, ${art.title}, Win My Mind`;
+        const baseOrigin = window.location.origin.startsWith('http') ? window.location.origin : 'https://winmymind.com';
+        updatePageSEO({
+          title: metaTitle,
+          description: metaDesc,
+          keywords: metaKw,
+          path: artPath,
+          type: 'article',
+          schema: {
+            "@context": "https://schema.org",
+            "@type": "Article",
+            "headline": metaTitle,
+            "description": metaDesc.slice(0, 165),
+            "articleSection": art.cat || "Tâm lý học",
+            "author": { "@type": "Organization", "name": "Win My Mind" },
+            "publisher": { "@type": "Organization", "name": "Win My Mind", "url": baseOrigin + "/" },
+            "mainEntityOfPage": `${baseOrigin}${artPath}`
+          }
+        });
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
-    window.switchLibraryMode = (mode) => {
+    window.switchLibraryMode = (mode, skipUrlUpdate = false) => {
       libraryMode = mode;
       const scBtn = document.getElementById('lib-mode-scales-btn');
       const arBtn = document.getElementById('lib-mode-articles-btn');
@@ -3298,6 +3470,17 @@
       if (scView) scView.classList.toggle('hidden', mode !== 'scales');
       if (arView) arView.classList.toggle('hidden', mode !== 'articles');
       if (mode === 'scales') renderScalesSection();
+      if (currentTab === 'library') {
+        const libPath = mode === 'scales' ? '/thang-do' : '/bai-viet';
+        pushCleanUrl(libPath, skipUrlUpdate);
+        updatePageSEO({
+          title: mode === 'scales' ? 'Hệ thống Thang đo Tâm lý Chuẩn hóa' : 'Thư viện Bài viết Tâm lý & Khoa học Thần kinh',
+          description: mode === 'scales'
+            ? 'Khám phá 17 thang đo tâm lý chuẩn hóa (MBTI, Big Five, GAD-7, PHQ-9, DASS, Gắn bó, Tự trắc ẩn) tại Win My Mind.'
+            : 'Đọc các bài viết chuyên sâu về khoa học thần kinh, vỏ não trước trán (PFC), gắn bó và điều hòa cảm xúc tại Win My Mind.',
+          path: libPath
+        });
+      }
     };
 
     window.goBackFromBlog = () => {
@@ -3327,8 +3510,10 @@
     window.shareActiveBlogPost = async () => {
       const art = articlesList[activeBlogIdx] || articlesList[0];
       const title = art ? (currentLang === 'zh' ? (art.titleZh || art.title) : art.title) : 'Win My Mind';
-      const shareUrl = `${window.location.origin}${window.location.pathname}#post-${activeBlogIdx}`;
-      try { history.replaceState(null, '', `#post-${activeBlogIdx}`); } catch (e) {}
+      const artSlug = getArticleSlug(art, activeBlogIdx);
+      const artPath = `/bai-viet/${artSlug}`;
+      const shareUrl = `${window.location.origin}${artPath}`;
+      pushCleanUrl(artPath, false);
       if (navigator.share) {
         try {
           await navigator.share({ title, url: shareUrl });
@@ -3453,7 +3638,23 @@
       box.scrollTop = box.scrollHeight;
     };
 
-    // ==================== NAVIGATION, LANGUAGE & ADMIN ====================
+    function getPFCGameSlug(subId) {
+      return String(subId || 'wm_nback').replace(/_/g, '-');
+    }
+
+    function updatePFCSEO(subId, pathOverride) {
+      const subObj = (pfcPillars[activePillar]?.subs || []).find(x => x.id === subId) || pfcPillars.wm.subs[0];
+      const gameName = subObj ? subObj.nameVi : 'Phòng lab PFC';
+      const lvl = pfcProgress?.currentLevel || 1;
+      const gPath = pathOverride || `/phong-lab-pfc/${getPFCGameSlug(subId || activeSubGame)}`;
+      updatePageSEO({
+        title: `${gameName} (Level ${lvl}) — Phòng lab PFC`,
+        description: `Luyện tập vỏ não trước trán (PFC) với bài tập ${gameName} cấp độ ${lvl}/10 tại Win My Mind.`,
+        keywords: `${gameName}, phòng lab PFC, luyện tập vỏ não trước trán, rèn luyện trí nhớ, Win My Mind`,
+        path: gPath
+      });
+    }
+
     window.switchTab = (tabName, skipUrlUpdate = false) => {
       currentTab = tabName;
       ['home', 'library', 'blog-post', 'scale-detail', 'pfc', 'store', 'profile', 'admin'].forEach(t => {
@@ -3476,8 +3677,43 @@
       if (tabName === 'profile') {
         renderProfileHistory();
       }
-      if (!skipUrlUpdate && tabName !== 'blog-post' && tabName !== 'scale-detail') {
-        try { history.replaceState(null, '', `#${tabName}`); } catch (e) {}
+      if (tabName === 'home') {
+        pushCleanUrl('/', skipUrlUpdate);
+        updatePageSEO({
+          title: '',
+          description: 'Win My Mind (winmymind.com) — Hệ thống Thang đo Tâm lý Chuẩn hóa, Bài viết Chuyên sâu & Phòng lab Rèn luyện Vỏ não Trước trán (PFC) 10 Cấp độ.',
+          path: '/'
+        });
+      } else if (tabName === 'library') {
+        const libPath = libraryMode === 'scales' ? '/thang-do' : '/bai-viet';
+        pushCleanUrl(libPath, skipUrlUpdate);
+        updatePageSEO({
+          title: libraryMode === 'scales' ? 'Hệ thống Thang đo Tâm lý Chuẩn hóa' : 'Thư viện Bài viết Tâm lý & Khoa học Thần kinh',
+          description: libraryMode === 'scales'
+            ? 'Khám phá 17 thang đo tâm lý chuẩn hóa (MBTI, Big Five, GAD-7, PHQ-9, DASS, Gắn bó, Tự trắc ẩn) tại Win My Mind.'
+            : 'Đọc các bài viết chuyên sâu về khoa học thần kinh, vỏ não trước trán (PFC), gắn bó và điều hòa cảm xúc tại Win My Mind.',
+          path: libPath
+        });
+      } else if (tabName === 'pfc') {
+        const pfcPath = `/phong-lab-pfc/${getPFCGameSlug(activeSubGame)}`;
+        pushCleanUrl(pfcPath, skipUrlUpdate);
+        updatePFCSEO(activeSubGame, pfcPath);
+      } else if (tabName === 'store') {
+        pushCleanUrl('/cua-hang', skipUrlUpdate);
+        updatePageSEO({
+          title: 'Cửa hàng Công cụ Thực hành & Sổ tay Tâm lý',
+          description: 'Khám phá sổ tay theo dõi cảm xúc, thẻ bài nhận diện nhu cầu tâm lý và cẩm nang thực hành tại Win My Mind.',
+          path: '/cua-hang'
+        });
+      } else if (tabName === 'profile') {
+        pushCleanUrl('/ho-so', skipUrlUpdate);
+        updatePageSEO({
+          title: 'Hồ sơ Cá nhân & Lịch sử Luyện tập',
+          description: 'Theo dõi lịch sử làm thang đo tâm lý và tiến độ rèn luyện vỏ não trước trán (PFC) của bạn trên Win My Mind.',
+          path: '/ho-so'
+        });
+      } else if (tabName === 'admin') {
+        pushCleanUrl('/admin', skipUrlUpdate);
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     };
@@ -3616,6 +3852,12 @@
       if (secGemini) secGemini.value = siteConfig.geminiApiKey || '';
       const secFb = document.getElementById('sec-firebase-key');
       if (secFb) secFb.value = siteConfig.firebaseApiKey || '';
+      const secGsc = document.getElementById('sec-gsc-code');
+      if (secGsc) secGsc.value = siteConfig.gscVerification || '';
+      const gscMeta = document.getElementById('gsc-meta-tag');
+      if (gscMeta && siteConfig.gscVerification) {
+        gscMeta.setAttribute('content', siteConfig.gscVerification);
+      }
       const refInp = document.getElementById('admin-clinical-referral-input');
       if (refInp) refInp.value = siteConfig.clinicalReferralText || '';
       const brgInp = document.getElementById('admin-pfc-bridge-input');
@@ -3745,16 +3987,24 @@
     };
 
     async function syncPublicDataToFirestore() {
+      try {
+        localStorage.setItem('wmm_site_config', JSON.stringify(siteConfig));
+        localStorage.setItem('wmm_articles', JSON.stringify(articlesList));
+        localStorage.setItem('wmm_products', JSON.stringify(productsList));
+      } catch (e) {}
       if (!db || !fbFirestoreMod) return;
       const statusEl = document.getElementById('cloud-sync-status');
       try {
         const { doc, setDoc } = fbFirestoreMod;
-        await setDoc(doc(db, 'public_site', 'main_config'), {
-          siteConfig,
-          articlesList,
-          productsList,
-          updatedAt: Date.now()
-        }, { merge: true });
+        await Promise.race([
+          setDoc(doc(db, 'public_site', 'main_config'), {
+            siteConfig,
+            articlesList,
+            productsList,
+            updatedAt: Date.now()
+          }, { merge: true }),
+          new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 3500))
+        ]);
         if (statusEl) {
           statusEl.style.color = '#6EE7B7';
           statusEl.textContent = 'Cloud Firestore: Đã đồng bộ dữ liệu lên máy tính & điện thoại.';
@@ -3988,12 +4238,28 @@
       showAdminNotice('Đã lưu cấu hình Thang đo & Báo cáo Phân tích lên trang chính!');
     };
 
+    let adminToastTimer = null;
     function showAdminNotice(msg) {
       const statusEl = document.getElementById('cloud-sync-status');
       if (statusEl) {
         statusEl.style.color = '#6EE7B7';
         statusEl.textContent = msg;
       }
+      let toast = document.getElementById('admin-toast-banner');
+      if (!toast) {
+        toast = document.createElement('div');
+        toast.id = 'admin-toast-banner';
+        toast.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:9999;background:#065F46;color:#FFFFFF;padding:12px 22px;border-radius:999px;font-size:13.5px;font-weight:700;box-shadow:0 10px 28px rgba(0,0,0,0.22);display:flex;align-items:center;gap:8px;max-width:92vw;text-align:center;transition:opacity 0.25s;';
+        document.body.appendChild(toast);
+      }
+      toast.textContent = `✓ ${msg}`;
+      toast.style.opacity = '1';
+      toast.style.display = 'flex';
+      if (adminToastTimer) clearTimeout(adminToastTimer);
+      adminToastTimer = setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => { toast.style.display = 'none'; }, 250);
+      }, 3600);
     }
 
     // ==================== INTERACTIVE IMAGE CROPPER ====================
@@ -4327,21 +4593,129 @@
       showAdminNotice('Đã lưu Mã QR & Hướng dẫn thanh toán!');
     };
 
+    let editingArticleIdx = -1;
+    let articleSlugManuallyEdited = false;
+
+    function updateArticleSlugPreview(slugVal) {
+      const prevEl = document.getElementById('art-slug-preview');
+      if (prevEl) {
+        const base = window.location.origin.startsWith('http') ? window.location.origin : 'https://winmymind.com';
+        prevEl.textContent = `${base}/bai-viet/${slugVal || '...'}`;
+      }
+    }
+
+    window.onArticleTitleInput = (val) => {
+      if (articleSlugManuallyEdited) return;
+      const slugInp = document.getElementById('art-slug');
+      const generated = slugifyVi(val);
+      if (slugInp) slugInp.value = val.trim() ? generated : '';
+      updateArticleSlugPreview(val.trim() ? generated : '');
+    };
+
+    window.onArticleSlugInput = (val) => {
+      articleSlugManuallyEdited = Boolean(val.trim());
+      updateArticleSlugPreview(slugifyVi(val));
+    };
+
+    window.cancelEditArticle = () => {
+      editingArticleIdx = -1;
+      articleSlugManuallyEdited = false;
+      document.getElementById('art-title').value = '';
+      document.getElementById('art-cat').value = '';
+      document.getElementById('art-slug').value = '';
+      document.getElementById('art-keywords').value = '';
+      document.getElementById('art-meta-title').value = '';
+      document.getElementById('art-meta-desc').value = '';
+      document.getElementById('editor-art-summary-area').innerHTML = '';
+      document.getElementById('editor-art-body-area').innerHTML = '';
+      updateArticleSlugPreview('');
+      const h = document.getElementById('art-form-heading');
+      if (h) h.textContent = 'Đăng Bài viết Tâm lý Học thuật Mới';
+      const btn = document.getElementById('art-save-btn');
+      if (btn) btn.textContent = 'Đăng bài viết lên Trang chính';
+      const cBtn = document.getElementById('art-cancel-edit-btn');
+      if (cBtn) cBtn.classList.add('hidden');
+    };
+
+    window.editArticle = (idx) => {
+      const art = articlesList[idx];
+      if (!art) return;
+      editingArticleIdx = idx;
+      articleSlugManuallyEdited = true;
+      document.getElementById('art-title').value = art.title || '';
+      document.getElementById('art-cat').value = art.cat || '';
+      const slugVal = getArticleSlug(art, idx);
+      document.getElementById('art-slug').value = slugVal;
+      updateArticleSlugPreview(slugVal);
+      document.getElementById('art-keywords').value = art.keywords || '';
+      document.getElementById('art-meta-title').value = art.metaTitle || '';
+      document.getElementById('art-meta-desc').value = art.metaDesc || '';
+      document.getElementById('editor-art-summary-area').innerHTML = art.summary || '';
+      document.getElementById('editor-art-body-area').innerHTML = art.body || '';
+      const h = document.getElementById('art-form-heading');
+      if (h) h.textContent = `Chỉnh sửa bài viết: ${art.title}`;
+      const btn = document.getElementById('art-save-btn');
+      if (btn) btn.textContent = 'Cập nhật bài viết';
+      const cBtn = document.getElementById('art-cancel-edit-btn');
+      if (cBtn) cBtn.classList.remove('hidden');
+      document.getElementById('admin-sub-articles')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+
     window.saveNewArticle = async () => {
       const cat = document.getElementById('art-cat').value.trim() || 'Tâm lý học';
       const title = document.getElementById('art-title').value.trim();
+      const rawSlug = document.getElementById('art-slug').value.trim();
+      const keywords = document.getElementById('art-keywords').value.trim();
+      const rawMetaTitle = document.getElementById('art-meta-title').value.trim();
+      const rawMetaDesc = document.getElementById('art-meta-desc').value.trim();
       const summary = document.getElementById('editor-art-summary-area').innerHTML;
       const body = document.getElementById('editor-art-body-area').innerHTML;
       if (!title) return showAdminNotice('Vui lòng nhập tiêu đề bài viết!');
-      articlesList.unshift({ cat, catZh: cat, title, titleZh: title, summary, summaryZh: summary, body, bodyZh: body });
+
+      const slug = getUniqueArticleSlug(rawSlug || title, editingArticleIdx);
+      const metaTitle = rawMetaTitle || title;
+      const metaDesc = rawMetaDesc || stripHtmlText(summary).slice(0, 160) || stripHtmlText(body).slice(0, 160);
+
+      const newObj = {
+        cat,
+        catZh: cat,
+        title,
+        titleZh: title,
+        slug,
+        keywords,
+        metaTitle,
+        metaDesc,
+        summary,
+        summaryZh: summary,
+        body,
+        bodyZh: body
+      };
+
+      if (editingArticleIdx >= 0 && editingArticleIdx < articlesList.length) {
+        const old = articlesList[editingArticleIdx] || {};
+        articlesList[editingArticleIdx] = {
+          ...old,
+          ...newObj,
+          catZh: old.catZh && old.catZh !== old.cat ? old.catZh : cat,
+          titleZh: old.titleZh && old.titleZh !== old.title ? old.titleZh : title
+        };
+        showAdminNotice(`Đã cập nhật bài viết (/bai-viet/${slug})!`);
+      } else {
+        articlesList.unshift(newObj);
+        showAdminNotice(`Đã đăng bài viết mới (/bai-viet/${slug})!`);
+      }
+
+      cancelEditArticle();
+      localStorage.setItem('wmm_articles', JSON.stringify(articlesList));
       renderArticles();
       renderAdminLists();
       await syncPublicDataToFirestore();
-      showAdminNotice('Đã đăng bài viết mới lên Thư viện!');
     };
 
     window.deleteArticle = async (idx) => {
+      if (editingArticleIdx === idx) cancelEditArticle();
       articlesList.splice(idx, 1);
+      localStorage.setItem('wmm_articles', JSON.stringify(articlesList));
       renderArticles();
       renderAdminLists();
       await syncPublicDataToFirestore();
@@ -4399,15 +4773,33 @@
       showAdminNotice('Đã lưu & kích hoạt cấu hình WinhMy\'s AI & Firebase API Key!');
     };
 
+    window.saveGscVerification = async () => {
+      const code = (document.getElementById('sec-gsc-code').value || '').trim();
+      siteConfig.gscVerification = code;
+      applySiteConfigToUI();
+      await syncPublicDataToFirestore();
+      showAdminNotice('Đã lưu mã xác minh Google Search Console!');
+    };
+
     function renderAdminLists() {
       const aBox = document.getElementById('admin-articles-list');
       if (aBox) {
-        aBox.innerHTML = articlesList.map((a, i) => `
-          <div class="flex items-center justify-between p-3" style="background:var(--bg-soft);border-radius:12px;">
-            <span class="text-sm font-semibold">${a.title}</span>
-            <button type="button" class="btn-soft" style="padding:4px 10px;color:#B91C1C;" onclick="deleteArticle(${i})">Xóa</button>
-          </div>
-        `).join('');
+        aBox.innerHTML = articlesList.map((a, i) => {
+          const slug = getArticleSlug(a, i);
+          return `
+            <div class="flex flex-wrap items-center justify-between gap-2 p-3" style="background:var(--bg-soft);border-radius:12px;">
+              <div style="min-width:0;flex:1;">
+                <div class="text-sm font-semibold">${a.title}</div>
+                <div class="text-xs text-subtle" style="font-family:monospace;">/bai-viet/${slug}</div>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" class="btn-soft" style="padding:4px 10px;" onclick="openBlogPostPage(${i})">Xem</button>
+                <button type="button" class="btn-soft" style="padding:4px 10px;" onclick="editArticle(${i})">Sửa SEO/Nội dung</button>
+                <button type="button" class="btn-soft" style="padding:4px 10px;color:#B91C1C;" onclick="deleteArticle(${i})">Xóa</button>
+              </div>
+            </div>
+          `;
+        }).join('');
       }
       const pBox = document.getElementById('admin-products-list');
       if (pBox) {
@@ -4838,7 +5230,7 @@
       renderGameIntroScreen(true);
     };
 
-    window.selectPillar = (pilKey) => {
+    window.selectPillar = (pilKey, skipUrlUpdate = false) => {
       clearAllGameTimers();
       activePillar = pilKey;
       activeSubGame = pfcPillars[pilKey].subs[0].id;
@@ -4847,13 +5239,49 @@
       });
       renderSubGamePills();
       renderGameIntroScreen(false);
+      if (currentTab === 'pfc') {
+        const gPath = `/phong-lab-pfc/${getPFCGameSlug(activeSubGame)}`;
+        pushCleanUrl(gPath, skipUrlUpdate);
+        updatePFCSEO(activeSubGame, gPath);
+      }
     };
 
-    window.selectSubGame = (subId) => {
+    window.selectSubGame = (subId, skipUrlUpdate = false) => {
       clearAllGameTimers();
       activeSubGame = subId;
       renderSubGamePills();
       renderGameIntroScreen(false);
+      if (currentTab === 'pfc') {
+        const gPath = `/phong-lab-pfc/${getPFCGameSlug(activeSubGame)}`;
+        pushCleanUrl(gPath, skipUrlUpdate);
+        updatePFCSEO(activeSubGame, gPath);
+      }
+    };
+
+    window.shareActivePFCGame = async () => {
+      const subObj = (pfcPillars[activePillar]?.subs || []).find(x => x.id === activeSubGame) || pfcPillars.wm.subs[0];
+      const title = subObj ? `${subObj.nameVi} — Win My Mind PFC Lab` : 'Win My Mind PFC Lab';
+      const gPath = `/phong-lab-pfc/${getPFCGameSlug(activeSubGame)}`;
+      const shareUrl = `${window.location.origin}${gPath}`;
+      pushCleanUrl(gPath, false);
+      if (navigator.share) {
+        try {
+          await navigator.share({ title, url: shareUrl });
+          return;
+        } catch (e) {}
+      }
+      const tmp = document.createElement('input');
+      tmp.value = shareUrl;
+      document.body.appendChild(tmp);
+      tmp.select();
+      document.execCommand('copy');
+      document.body.removeChild(tmp);
+      const btn = document.getElementById('share-pfc-btn');
+      if (btn) {
+        const old = btn.innerHTML;
+        btn.innerHTML = currentLang === 'zh' ? '✓ 已复制链接！' : '✓ Đã sao chép link bài tập!';
+        setTimeout(() => { btn.innerHTML = old; }, 2200);
+      }
     };
 
     function renderSubGamePills() {
@@ -5795,6 +6223,9 @@
             applySiteConfigToUI();
             initRichEditors();
             renderAdminLists();
+            if (window.location.pathname.startsWith('/bai-viet/') && currentTab !== 'blog-post') {
+              applyRouteFromUrl();
+            }
             if (statusEl) {
               statusEl.style.color = '#6EE7B7';
               statusEl.textContent = 'Cloud Firestore: Đã kết nối & đồng bộ trực tiếp lên máy tính & điện thoại.';
@@ -5830,20 +6261,111 @@
       }
     }
 
-    function applyRouteFromHash() {
+    function findPillarAndGameBySlug(rawGame) {
+      const normalized = String(rawGame || '').trim().toLowerCase().replace(/-/g, '_');
+      for (const [pilKey, pilObj] of Object.entries(pfcPillars)) {
+        const sub = (pilObj.subs || []).find(s => s.id.toLowerCase() === normalized);
+        if (sub) return { pilKey, subId: sub.id };
+      }
+      return null;
+    }
+
+    function applyRouteFromUrl() {
       const params = new URLSearchParams(window.location.search);
       const qPost = params.get('post');
       const qScale = params.get('scale');
+      const qGame = params.get('game');
       const hash = (window.location.hash || '').trim();
+      const pathname = decodeURIComponent(window.location.pathname || '/').replace(/\/+$/, '') || '/';
 
-      if (qPost !== null && !Number.isNaN(Number(qPost))) {
-        window.openBlogPostPage(Number(qPost), true);
+      // 1. Clean Pathname Routing
+      if (pathname.startsWith('/bai-viet/')) {
+        const slug = pathname.slice('/bai-viet/'.length);
+        let idx = articlesList.findIndex((a, i) => getArticleSlug(a, i) === slug);
+        if (idx === -1 && /^\d+$/.test(slug)) idx = parseInt(slug, 10);
+        if (idx >= 0 && idx < articlesList.length) {
+          window.openBlogPostPage(idx, true);
+          return;
+        }
+      }
+      if (pathname === '/bai-viet') {
+        window.switchTab('library', true);
+        window.switchLibraryMode('articles', true);
         return;
+      }
+      if (pathname.startsWith('/thang-do/')) {
+        const scId = pathname.slice('/thang-do/'.length);
+        if (scId) {
+          window.openScalePage(scId, true);
+          return;
+        }
+      }
+      if (pathname === '/thang-do') {
+        window.switchTab('library', true);
+        window.switchLibraryMode('scales', true);
+        return;
+      }
+      if (pathname === '/thu-vien') {
+        window.switchTab('library', true);
+        return;
+      }
+      if (pathname.startsWith('/phong-lab-pfc/')) {
+        const gameSlug = pathname.slice('/phong-lab-pfc/'.length);
+        const match = findPillarAndGameBySlug(gameSlug);
+        if (match) {
+          activePillar = match.pilKey;
+          activeSubGame = match.subId;
+          window.switchTab('pfc', true);
+          window.selectPillar(match.pilKey, true);
+          window.selectSubGame(match.subId, true);
+          return;
+        }
+        window.switchTab('pfc', true);
+        return;
+      }
+      if (pathname === '/phong-lab-pfc') {
+        window.switchTab('pfc', true);
+        return;
+      }
+      if (pathname === '/cua-hang') {
+        window.switchTab('store', true);
+        return;
+      }
+      if (pathname === '/ho-so') {
+        window.switchTab('profile', true);
+        return;
+      }
+      if (pathname === '/admin') {
+        window.switchTab('admin', true);
+        return;
+      }
+
+      // 2. Query Parameters Fallback
+      if (qPost !== null) {
+        let idx = articlesList.findIndex((a, i) => getArticleSlug(a, i) === qPost);
+        if (idx === -1 && !Number.isNaN(Number(qPost))) idx = Number(qPost);
+        if (idx >= 0) {
+          window.openBlogPostPage(idx, true);
+          return;
+        }
       }
       if (qScale) {
         window.openScalePage(qScale, true);
         return;
       }
+      if (qGame) {
+        const match = findPillarAndGameBySlug(qGame);
+        if (match) {
+          activePillar = match.pilKey;
+          activeSubGame = match.subId;
+          window.switchTab('pfc', true);
+          window.selectPillar(match.pilKey, true);
+          window.selectSubGame(match.subId, true);
+          return;
+        }
+      }
+
+      // 3. Legacy Hash Fallback
       if (hash.startsWith('#post-')) {
         const idx = parseInt(hash.slice(6), 10);
         if (!Number.isNaN(idx)) {
@@ -5861,11 +6383,23 @@
       const tabFromHash = hash.replace(/^#/, '');
       if (['home', 'library', 'pfc', 'store', 'profile'].includes(tabFromHash)) {
         window.switchTab(tabFromHash, true);
+        return;
+      }
+
+      // Default home SEO
+      if (pathname === '/') {
+        updatePageSEO({
+          title: '',
+          description: 'Win My Mind (winmymind.com) — Hệ thống Thang đo Tâm lý Chuẩn hóa, Bài viết Chuyên sâu & Phòng lab Rèn luyện Vỏ não Trước trán (PFC) 10 Cấp độ.',
+          path: '/'
+        });
       }
     }
 
-    window.applyRouteFromHash = applyRouteFromHash;
-    window.addEventListener('hashchange', applyRouteFromHash);
+    window.applyRouteFromHash = applyRouteFromUrl;
+    window.applyRouteFromUrl = applyRouteFromUrl;
+    window.addEventListener('popstate', applyRouteFromUrl);
+    window.addEventListener('hashchange', applyRouteFromUrl);
 
     // ==================== INIT ====================
     initRichEditors();
@@ -5878,7 +6412,7 @@
     renderSubGamePills();
     renderGameIntroScreen(true);
     renderProfileHistory();
-    applyRouteFromHash();
+    applyRouteFromUrl();
     initFirebaseAsync();
   </script>
 </body>
