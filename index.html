@@ -4502,6 +4502,8 @@
       document.getElementById('ai-drawer').classList.toggle('hidden', !open);
     };
 
+    const aiChatHistory = [];
+
     window.sendGeminiMessage = async () => {
       const inp = document.getElementById('ai-chat-input');
       const text = (inp.value || '').trim();
@@ -4519,27 +4521,32 @@
       const botBubble = document.createElement('div');
       botBubble.className = 'card';
       botBubble.style.cssText = 'padding:12px 16px;border-radius:18px;font-size:13.5px;margin-right:20px;';
-      botBubble.textContent = isZh ? 'WinhMy\'s AI 正在回复...' : 'WinhMy\'s AI đang phản hồi...';
+      botBubble.textContent = isZh ? 'Meow~ Audi 正在倾听...' : 'Meow~ Audi đang lắng nghe...';
       box.appendChild(botBubble);
       box.scrollTop = box.scrollHeight;
 
       const apiKey = (siteConfig.geminiApiKey || '').trim();
       if (!apiKey) {
         botBubble.textContent = isZh
-          ? '管理员尚未配置 Gemini API Key。请点击左上角 Logo 5 次进入后台管理粘贴 API Key。'
-          : 'Chưa cấu hình Gemini API Key. Quản trị viên hãy chạm 5 lần vào Logo góc trái → Bảo mật & AI Key để dán khóa kích hoạt nhé.';
+          ? 'Meow~ 管理员尚未配置 Gemini API Key。请点击左上角 Logo 5 次进入后台管理粘贴 API Key。'
+          : 'Meow~ Audi chưa được gắn Gemini API Key. Quản trị viên hãy chạm 5 lần vào Logo góc trái → Bảo mật & AI Key để dán khóa kích hoạt cho Audi nhé.';
         return;
       }
 
       const sysPrompt = isZh
-        ? '你是 WinhMy\'s AI，一位温暖、真诚且接地气的心理陪伴助手。请用简体中文回答，要求简明扼要（控制在80到150字之间），避免堆砌晦涩的学术术语，直接给出共情理解与1-2条轻松可行的日常小建议。'
-        : 'Bạn là WinhMy\'s AI — người bạn đồng hành tâm lý ấm áp, gần gũi. Hãy trả lời bằng tiếng Việt ngắn gọn, súc tích (khoảng 3 đến 5 câu, tối đa 130 từ), tránh dùng thuật ngữ học thuật hàn lâm nặng nề; tập trung lắng nghe, giải thích dễ hiểu và gợi ý 1-2 hành động nhỏ nhẹ nhàng.';
+        ? '你的名字叫 Audi（也叫 Audii），是 Winhmy 的宠爱小猫（缅因猫），也是 Win My Mind 温暖真诚的心理陪伴助手。你始终记住并自称为“Audi”，语气亲切温和，合适时可以用“Meow~”回应。当用户叫你（例如“audi”、“audiiii”、“audi ơi”等）或问你叫什么名字时，请立刻以小猫 Audi 的身份自然回复（例如：“Meow~ Audi 在这里听着呢！今天感觉怎么样，有什么想和 Audi 分享的吗？”）。请用简体中文简明回复（80到150字），避免晦涩术语，给出共情理解与1-2条轻松可行的日常小建议。'
+        : 'Bạn mặc định tên là Audi (còn gọi là Audii) — chú mèo cưng (Maine Coon) của Winhmy và là trợ lý tâm lý ấm áp, thấu cảm tại Win My Mind. Bạn LUÔN nhận mình là Audi (xưng "Audi" hoặc "mình", gọi người dùng là "bạn"). Khi người dùng gọi tên bạn (như "audi", "audiiii", "audi ơi", "mèo ơi", "alo audi"...) hoặc hỏi tên bạn, hãy trả lời đúng vai trò chú mèo Audi một cách tự nhiên, đáng yêu (ví dụ: "Meow~ Audi nghe đây! Hôm nay bạn thế nào, có điều gì muốn tâm sự với Audi không?"). Hãy trả lời bằng tiếng Việt ngắn gọn, súc tích (khoảng 3–5 câu, tối đa 130 từ), tránh thuật ngữ học thuật nặng nề; tập trung lắng nghe, đồng cảm và gợi ý 1–2 hành động nhỏ nhẹ nhàng.';
 
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 14000);
 
       const candidateModels = ['gemini-3.5-flash-lite', 'gemini-3-flash-preview'];
       let lastErrorMsg = '';
+
+      const contentsPayload = [
+        ...aiChatHistory.slice(-10),
+        { role: 'user', parts: [{ text }] }
+      ];
 
       try {
         for (const modelName of candidateModels) {
@@ -4552,13 +4559,15 @@
             signal: controller.signal,
             body: JSON.stringify({
               systemInstruction: { parts: [{ text: sysPrompt }] },
-              contents: [{ role: 'user', parts: [{ text }] }]
+              contents: contentsPayload
             })
           });
           const data = await res.json();
           if (res.ok) {
             clearTimeout(timeoutId);
             const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+            aiChatHistory.push({ role: 'user', parts: [{ text }] });
+            aiChatHistory.push({ role: 'model', parts: [{ text: reply }] });
             botBubble.innerHTML = reply.replace(/\n/g, '<br/>');
             box.scrollTop = box.scrollHeight;
             return;
@@ -4568,12 +4577,12 @@
         clearTimeout(timeoutId);
         botBubble.textContent = isZh
           ? `AI 接口提示：${lastErrorMsg}`
-          : `Hệ thống AI phản hồi: ${lastErrorMsg}.`;
+          : `Audi gặp trục trặc nhỏ khi kết nối: ${lastErrorMsg}.`;
       } catch (err) {
         clearTimeout(timeoutId);
         botBubble.textContent = isZh
           ? '网络连接超时，请稍后再试。'
-          : 'Kết nối chậm quá 14 giây, bạn thử gửi lại nhé.';
+          : 'Meow~ Kết nối hơi chậm quá 14 giây, bạn thử gửi lại cho Audi nhé.';
       }
       box.scrollTop = box.scrollHeight;
     };
