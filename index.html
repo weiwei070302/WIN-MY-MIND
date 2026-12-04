@@ -974,17 +974,17 @@
   <header>
     <div class="container">
       <div class="nav-bar">
-        <div class="brand-box" onclick="handleLogoTap()">
-          <div class="brand-logo" id="brand-logo-box" style="background:#6E5A7A;border-color:#E9D8DE;">
+        <div class="brand-box" onclick="handleLogoTap()" style="flex-shrink:0;">
+          <div class="brand-logo" id="brand-logo-box" style="background:#6E5A7A;border-color:#E9D8DE;flex-shrink:0;">
             <svg width="26" height="26" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Win My Mind Monogram">
               <rect x="2" y="2" width="32" height="32" rx="6" stroke="#E9D8DE" stroke-width="1.2" opacity="0.9"/>
               <path d="M8.5 13L11.5 23.5L14.5 16L17.5 23.5L20.5 13" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
               <path d="M22.5 23.5V13L25.5 19.5L28.5 13V23.5" stroke="#E9D8DE" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
           </div>
-          <div>
-            <div id="brand-title-el" class="font-serif font-bold text-lg" style="line-height:1.15;">Win My Mind</div>
-            <div id="brand-sub-el" class="text-xs text-subtle font-semibold" style="letter-spacing:0.06em;">WinhMy's Mind</div>
+          <div style="min-width:0;">
+            <div id="brand-title-el" class="font-serif font-bold text-lg" style="line-height:1.15;white-space:nowrap;">Win My Mind</div>
+            <div id="brand-sub-el" class="text-xs text-subtle font-semibold" style="letter-spacing:0.06em;white-space:nowrap;">WinhMy's Mind</div>
           </div>
         </div>
 
@@ -1051,7 +1051,7 @@
           <!-- Right: Cohesive Swiss Telemetry Card -->
           <div class="pfc-telemetry-card">
             <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-bold" style="letter-spacing:0.12em;color:#8D6E7F;text-transform:uppercase;">CHỈ SỐ TIẾN TRÌNH</span>
+              <span class="text-xs font-bold" style="letter-spacing:0.12em;color:#8D6E7F;text-transform:uppercase;" data-i18n="pfc_telemetry_title">CHỈ SỐ TIẾN TRÌNH</span>
               <span style="background:var(--bg-soft);border:1px solid #E5D4DE;color:#6E5A7A;padding:4px 11px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:0.03em;">
                 <span data-i18n="pfc_unlocked_lbl">Đã mở:</span> Level <span id="home-pfc-max-lvl">1</span> / 10
               </span>
@@ -1075,7 +1075,7 @@
                 <span id="home-pfc-threshold-label" class="text-xs font-semibold" style="color:#6B5872;">Mốc mở khóa cấp tiếp theo: 90% (54 / 60 điểm)</span>
               </div>
               <div class="flex items-baseline justify-between gap-2 mt-2">
-                <span class="text-xs" style="color:#8D6E7F;">Điểm tích lũy hiện tại</span>
+                <span class="text-xs" style="color:#8D6E7F;" data-i18n="pfc_current_score_lbl">Điểm tích lũy hiện tại</span>
                 <span id="home-pfc-total-score-label" class="font-serif text-base font-bold" style="color:#3B2B42;">0 / 60 (Cần 54)</span>
               </div>
               <div style="position:relative;height:8px;background:rgba(110, 90, 122, 0.12);border-radius:999px;overflow:hidden;margin-top:10px;">
@@ -2243,6 +2243,8 @@
         blog_related: "Bài viết Chuyên đề Khác",
         pfc_kicker: "HÀNH TRÌNH RÈN LUYỆN VỎ NÃO TRƯỚC TRÁN",
         pfc_unlocked_lbl: "Đã mở:",
+        pfc_telemetry_title: "CHỈ SỐ TIẾN TRÌNH",
+        pfc_current_score_lbl: "Điểm tích lũy hiện tại",
         pil1_tag: "TRỤ CỘT I",
         pil1_name: "Trí nhớ làm việc",
         pil2_tag: "TRỤ CỘT II",
@@ -2337,6 +2339,8 @@
         blog_related: "其他专题文章",
         pfc_kicker: "前额叶皮层认知训练之旅",
         pfc_unlocked_lbl: "已解锁：",
+        pfc_telemetry_title: "训练进度指标",
+        pfc_current_score_lbl: "当前累计积分",
         pil1_tag: "第一支柱",
         pil1_name: "工作记忆",
         pil2_tag: "第二支柱",
@@ -4531,6 +4535,169 @@
       sendGeminiMessage();
     };
 
+    // ==================== AUTO TRANSLATE VI -> ZH (BLOG & CMS) ====================
+    const zhAutoCache = safeParseStorage('wmm_zh_auto_cache', {}) || {};
+    const zhInflightMap = new Map();
+
+    function saveZhAutoCache() {
+      try {
+        const keys = Object.keys(zhAutoCache);
+        if (keys.length > 350) {
+          keys.slice(0, keys.length - 300).forEach(k => delete zhAutoCache[k]);
+        }
+        localStorage.setItem('wmm_zh_auto_cache', JSON.stringify(zhAutoCache));
+      } catch (e) {}
+    }
+
+    async function autoTranslateViToZh(text) {
+      const src = String(text || '').trim();
+      if (!src) return '';
+      if (/[\u4e00-\u9fff]/.test(src) && !/[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ]/i.test(src)) {
+        return src;
+      }
+      if (zhAutoCache[src]) return zhAutoCache[src];
+      if (zhInflightMap.has(src)) return zhInflightMap.get(src);
+
+      const promise = (async () => {
+        try {
+          const chunks = [];
+          let cur = '';
+          src.split(/(\n+|(?<=[.!?。])\s+)/).forEach(part => {
+            if ((cur + part).length > 1400 && cur) {
+              chunks.push(cur);
+              cur = part;
+            } else {
+              cur += part;
+            }
+          });
+          if (cur) chunks.push(cur);
+
+          const outParts = [];
+          for (const chunk of chunks) {
+            const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=vi&tl=zh-CN&dt=t&q=${encodeURIComponent(chunk)}`;
+            const resp = await fetch(url);
+            if (!resp.ok) throw new Error('Translate HTTP ' + resp.status);
+            const data = await resp.json();
+            const translated = Array.isArray(data && data[0])
+              ? data[0].map(seg => (seg && seg[0]) ? seg[0] : '').join('')
+              : chunk;
+            outParts.push(translated);
+          }
+          const result = outParts.join('').trim() || src;
+          zhAutoCache[src] = result;
+          saveZhAutoCache();
+          return result;
+        } catch (e) {
+          return src;
+        } finally {
+          zhInflightMap.delete(src);
+        }
+      })();
+      zhInflightMap.set(src, promise);
+      return promise;
+    }
+
+    async function translateHtmlViToZh(html) {
+      const raw = String(html || '');
+      if (!raw.trim()) return '';
+      if (zhAutoCache['html:' + raw]) return zhAutoCache['html:' + raw];
+      const div = document.createElement('div');
+      div.innerHTML = raw;
+      const walker = document.createTreeWalker(div, NodeFilter.SHOW_TEXT, null);
+      const nodes = [];
+      let n;
+      while ((n = walker.nextNode())) {
+        if (n.nodeValue && n.nodeValue.trim()) nodes.push(n);
+      }
+      const BATCH_LIMIT = 1200;
+      let batch = [];
+      let batchLen = 0;
+      const runBatch = async (list) => {
+        if (!list.length) return;
+        const SEP = '\n[[[WMM]]]\n';
+        const joined = list.map(node => node.nodeValue).join(SEP);
+        const res = await autoTranslateViToZh(joined);
+        const parts = res.split(/\s*\[\[\[WMM\]\]\]\s*/);
+        if (parts.length === list.length) {
+          list.forEach((node, i) => { node.nodeValue = parts[i]; });
+        } else {
+          await Promise.all(list.map(async (node) => {
+            node.nodeValue = await autoTranslateViToZh(node.nodeValue);
+          }));
+        }
+      };
+      for (const node of nodes) {
+        if (batchLen + node.nodeValue.length > BATCH_LIMIT && batch.length) {
+          await runBatch(batch);
+          batch = [];
+          batchLen = 0;
+        }
+        batch.push(node);
+        batchLen += node.nodeValue.length;
+      }
+      await runBatch(batch);
+      const out = div.innerHTML;
+      zhAutoCache['html:' + raw] = out;
+      saveZhAutoCache();
+      return out;
+    }
+
+    let zhTranslationRunning = false;
+    async function ensureZhTranslations() {
+      if (currentLang !== 'zh' || zhTranslationRunning) return;
+      zhTranslationRunning = true;
+      try {
+        // 1. Translate sciPanel items to Chinese
+        const sciCfg = (siteConfig.sciPanel && Array.isArray(siteConfig.sciPanel.items))
+          ? siteConfig.sciPanel
+          : DEFAULT_SCI_PANEL;
+        let sciUpdated = false;
+        if (!sciCfg.kickerZh && sciCfg.kicker) {
+          sciCfg.kickerZh = await autoTranslateViToZh(sciCfg.kicker);
+          sciUpdated = true;
+        }
+        if (!sciCfg.titleZh && sciCfg.title) {
+          sciCfg.titleZh = await autoTranslateViToZh(sciCfg.title);
+          sciUpdated = true;
+        }
+        for (const it of (sciCfg.items || [])) {
+          if (!it.titleZh && it.title) { it.titleZh = await autoTranslateViToZh(it.title); sciUpdated = true; }
+          if (!it.descZh && it.desc) { it.descZh = await autoTranslateViToZh(it.desc); sciUpdated = true; }
+        }
+        if (sciUpdated && currentLang === 'zh') applySiteConfigToUI();
+
+        // 2. Translate active blog post first if viewing one
+        if (currentTab === 'blog-post' && articlesList[activeBlogIdx]) {
+          const a = articlesList[activeBlogIdx];
+          let changed = false;
+          if (!a.catZh && a.cat) { a.catZh = await autoTranslateViToZh(a.cat); changed = true; }
+          if (!a.titleZh && a.title) { a.titleZh = await autoTranslateViToZh(a.title); changed = true; }
+          if (!a.summaryZh && a.summary) { a.summaryZh = await translateHtmlViToZh(a.summary); changed = true; }
+          if (!a.bodyZh && a.body) { a.bodyZh = await translateHtmlViToZh(a.body); changed = true; }
+          if (changed && currentLang === 'zh' && currentTab === 'blog-post') renderActiveBlogPost();
+        }
+
+        // 3. Translate all articles list cards (title, cat, summary) & remaining bodies
+        for (let i = 0; i < articlesList.length; i++) {
+          if (currentLang !== 'zh') break;
+          const a = articlesList[i];
+          let changed = false;
+          if (!a.catZh && a.cat) { a.catZh = await autoTranslateViToZh(a.cat); changed = true; }
+          if (!a.titleZh && a.title) { a.titleZh = await autoTranslateViToZh(a.title); changed = true; }
+          if (!a.summaryZh && a.summary) { a.summaryZh = await translateHtmlViToZh(a.summary); changed = true; }
+          if (changed && currentLang === 'zh') renderArticles();
+          if (!a.bodyZh && a.body) {
+            a.bodyZh = await translateHtmlViToZh(a.body);
+            if (currentLang === 'zh' && currentTab === 'blog-post' && activeBlogIdx === i) {
+              renderActiveBlogPost();
+            }
+          }
+        }
+      } finally {
+        zhTranslationRunning = false;
+      }
+    }
+
     // ==================== ARTICLES & FULL BLOG PAGE ====================
     function truncateArticleSummary(html, isZh, maxWords = 85) {
       const tmp = document.createElement('div');
@@ -4648,6 +4815,7 @@
         btn.classList.toggle('active', btn.dataset.tab === 'library');
       });
       renderActiveBlogPost();
+      if (currentLang === 'zh' && art && !art.bodyZh) ensureZhTranslations();
       const artSlug = getArticleSlug(art, safeIdx);
       const artPath = `/bai-viet/${artSlug}`;
       pushCleanUrl(artPath, skipUrlUpdate);
@@ -5000,6 +5168,7 @@
         if (missionBodyEl) missionBodyEl.innerHTML = siteConfig.missionBodyVi;
       }
 
+      applySiteConfigToUI();
       renderArticles();
       if (currentTab === 'blog-post') renderActiveBlogPost();
       renderScalesSection();
@@ -5008,6 +5177,7 @@
       renderPFCMap();
       renderSubGamePills();
       renderProfileHistory();
+      if (lang === 'zh') ensureZhTranslations();
     };
 
     function renderHomeGreeting() {
@@ -5117,10 +5287,11 @@
       const sciCfg = (siteConfig.sciPanel && Array.isArray(siteConfig.sciPanel.items))
         ? siteConfig.sciPanel
         : DEFAULT_SCI_PANEL;
+      const sciIsZh = currentLang === 'zh';
       const sciKickerEl = document.getElementById('sci-index-kicker-el');
-      if (sciKickerEl) sciKickerEl.textContent = sciCfg.kicker || '';
+      if (sciKickerEl) sciKickerEl.textContent = (sciIsZh ? (sciCfg.kickerZh || sciCfg.kicker) : sciCfg.kicker) || '';
       const sciTitleEl = document.getElementById('sci-index-title-el');
-      if (sciTitleEl) sciTitleEl.textContent = sciCfg.title || '';
+      if (sciTitleEl) sciTitleEl.textContent = (sciIsZh ? (sciCfg.titleZh || sciCfg.title) : sciCfg.title) || '';
       const sciRowsEl = document.getElementById('sci-index-rows-el');
       if (sciRowsEl) {
         sciRowsEl.innerHTML = '';
@@ -5130,10 +5301,10 @@
           const left = document.createElement('div');
           const t = document.createElement('div');
           t.className = 'text-sm font-semibold text-main';
-          t.textContent = item.title || '';
+          t.textContent = (sciIsZh ? (item.titleZh || item.title) : item.title) || '';
           const d = document.createElement('div');
           d.className = 'text-xs text-muted';
-          d.textContent = item.desc || '';
+          d.textContent = (sciIsZh ? (item.descZh || item.desc) : item.desc) || '';
           left.appendChild(t);
           left.appendChild(d);
           const right = document.createElement('div');
