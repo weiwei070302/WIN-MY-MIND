@@ -309,6 +309,31 @@
       background: #fff;
       position: relative;
     }
+    .rich-sticky-head {
+      position: sticky;
+      top: 68px;
+      z-index: 25;
+      background: #fff;
+      border-radius: 14px 14px 0 0;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+    }
+    .wmm-cta-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 14px;
+      text-decoration: none !important;
+      margin: 8px 4px;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, opacity 0.16s ease;
+      cursor: pointer;
+    }
+    .wmm-cta-btn:hover {
+      transform: translateY(-1px);
+      opacity: 0.94;
+    }
     .rich-menubar {
       display: flex;
       flex-wrap: wrap;
@@ -1896,96 +1921,100 @@
         }
         host.innerHTML = `
           <div class="rich-wrap">
-            <div class="rich-menubar">
-              <div class="rich-menu-item">
-                <button type="button" class="rich-menu-btn" onmousedown="event.preventDefault()" onclick="toggleRichMenu(event, '${cfg.id}', 'file')">Tệp tin ▾</button>
-                <div id="${cfg.id}-menu-file" class="rich-menu-dropdown">
-                  <button type="button" onmousedown="event.preventDefault()" onclick="clearRichEditor('${cfg.id}')">📄 Tạo mới (Xóa trắng)</button>
-                  <button type="button" onmousedown="event.preventDefault()" onclick="copyRichHtml('${cfg.id}')">📋 Sao chép HTML</button>
+            <div class="rich-sticky-head">
+              <div class="rich-menubar">
+                <div class="rich-menu-item">
+                  <button type="button" class="rich-menu-btn" onmousedown="event.preventDefault()" onclick="toggleRichMenu(event, '${cfg.id}', 'file')">Tệp tin ▾</button>
+                  <div id="${cfg.id}-menu-file" class="rich-menu-dropdown">
+                    <button type="button" onmousedown="event.preventDefault()" onclick="clearRichEditor('${cfg.id}')">📄 Tạo mới (Xóa trắng)</button>
+                    <button type="button" onmousedown="event.preventDefault()" onclick="copyRichHtml('${cfg.id}')">📋 Sao chép HTML</button>
+                  </div>
+                </div>
+                <div class="rich-menu-item">
+                  <button type="button" class="rich-menu-btn" onmousedown="event.preventDefault()" onclick="toggleRichMenu(event, '${cfg.id}', 'edit')">Chỉnh sửa ▾</button>
+                  <div id="${cfg.id}-menu-edit" class="rich-menu-dropdown">
+                    <button type="button" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'undo')">↩ Hoàn tác</button>
+                    <button type="button" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'redo')">↪ Làm lại</button>
+                    <button type="button" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'selectAll')">☑ Chọn tất cả</button>
+                  </div>
+                </div>
+                <div class="rich-menu-item">
+                  <button type="button" class="rich-menu-btn" onmousedown="event.preventDefault()" onclick="toggleRichMenu(event, '${cfg.id}', 'view')">Xem ▾</button>
+                  <div id="${cfg.id}-menu-view" class="rich-menu-dropdown">
+                    <button type="button" onmousedown="event.preventDefault()" onclick="showRichStats('${cfg.id}')">📊 Đếm từ &amp; ký tự</button>
+                  </div>
+                </div>
+                <div class="rich-menu-item">
+                  <button type="button" class="rich-menu-btn" onmousedown="event.preventDefault()" onclick="toggleRichMenu(event, '${cfg.id}', 'insert')">Chèn ▾</button>
+                  <div id="${cfg.id}-menu-insert" class="rich-menu-dropdown">
+                    <button type="button" onmousedown="event.preventDefault()" onclick="openRichButtonModal('${cfg.id}')">🔘 Tạo nút nhấn (Link)</button>
+                    <button type="button" onmousedown="event.preventDefault()" onclick="insertRichImageFile('${cfg.id}')">🖼️ Chèn hình ảnh (từ máy)</button>
+                    <button type="button" onmousedown="event.preventDefault()" onclick="insertRichImageUrl('${cfg.id}')">🌐 Chèn ảnh từ URL</button>
+                    <button type="button" onmousedown="event.preventDefault()" onclick="insertRichLink('${cfg.id}')">🔗 Chèn liên kết</button>
+                    <button type="button" onmousedown="event.preventDefault()" onclick="insertRichTable('${cfg.id}')">田 Chèn bảng 2×2</button>
+                    <button type="button" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'insertHorizontalRule')">➖ Đường kẻ ngang</button>
+                  </div>
+                </div>
+                <div class="rich-menu-item">
+                  <button type="button" class="rich-menu-btn" onmousedown="event.preventDefault()" onclick="toggleRichMenu(event, '${cfg.id}', 'format')">Định dạng ▾</button>
+                  <div id="${cfg.id}-menu-format" class="rich-menu-dropdown">
+                    <button type="button" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'bold')"><b>B</b> In đậm</button>
+                    <button type="button" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'italic')"><i>I</i> In nghiêng</button>
+                    <button type="button" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'underline')"><u>U</u> Gạch chân</button>
+                    <button type="button" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'strikeThrough')"><s>S</s> Gạch ngang</button>
+                    <button type="button" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'removeFormat')">✕ Xóa định dạng</button>
+                  </div>
+                </div>
+                <div class="rich-menu-item">
+                  <button type="button" class="rich-menu-btn" onmousedown="event.preventDefault()" onclick="toggleRichMenu(event, '${cfg.id}', 'tools')">Các công cụ ▾</button>
+                  <div id="${cfg.id}-menu-tools" class="rich-menu-dropdown">
+                    <button type="button" onmousedown="event.preventDefault()" onclick="showRichStats('${cfg.id}')">🔢 Thống kê số từ</button>
+                    <button type="button" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'formatBlock', 'BLOCKQUOTE')">❝ Chèn trích dẫn</button>
+                  </div>
+                </div>
+                <div class="rich-menu-item">
+                  <button type="button" class="rich-menu-btn" onmousedown="event.preventDefault()" onclick="toggleRichMenu(event, '${cfg.id}', 'table')">Bảng ▾</button>
+                  <div id="${cfg.id}-menu-table" class="rich-menu-dropdown">
+                    <button type="button" onmousedown="event.preventDefault()" onclick="insertRichTableSize('${cfg.id}', 2, 2)">田 Bảng 2 × 2</button>
+                    <button type="button" onmousedown="event.preventDefault()" onclick="insertRichTableSize('${cfg.id}', 3, 3)">田 Bảng 3 × 3</button>
+                  </div>
                 </div>
               </div>
-              <div class="rich-menu-item">
-                <button type="button" class="rich-menu-btn" onmousedown="event.preventDefault()" onclick="toggleRichMenu(event, '${cfg.id}', 'edit')">Chỉnh sửa ▾</button>
-                <div id="${cfg.id}-menu-edit" class="rich-menu-dropdown">
-                  <button type="button" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'undo')">↩ Hoàn tác</button>
-                  <button type="button" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'redo')">↪ Làm lại</button>
-                  <button type="button" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'selectAll')">☑ Chọn tất cả</button>
-                </div>
+              <div class="rich-toolbar">
+                <select onmousedown="saveRichSelection('${cfg.id}')" onchange="execRichCmd('${cfg.id}', 'formatBlock', this.value)">
+                  <option value="P">Đoạn văn</option>
+                  <option value="H2">Tiêu đề lớn</option>
+                  <option value="H3">Tiêu đề nhỏ</option>
+                  <option value="BLOCKQUOTE">Trích dẫn</option>
+                </select>
+                <select onmousedown="saveRichSelection('${cfg.id}')" onchange="execRichCmd('${cfg.id}', 'fontName', this.value)">
+                  <option value="Inter">Inter</option>
+                  <option value="Lora">Lora</option>
+                  <option value="Arial">Arial</option>
+                  <option value="Georgia">Georgia</option>
+                </select>
+                <select onmousedown="saveRichSelection('${cfg.id}')" onchange="execRichCmd('${cfg.id}', 'fontSize', this.value)">
+                  <option value="3">12pt</option>
+                  <option value="2">10pt</option>
+                  <option value="4">14pt</option>
+                  <option value="5">18pt</option>
+                </select>
+                <button type="button" title="In đậm" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'bold')"><b>B</b></button>
+                <button type="button" title="In nghiêng" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'italic')"><i>I</i></button>
+                <button type="button" title="Gạch chân" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'underline')"><u>U</u></button>
+                <input type="color" title="Màu chữ" onmousedown="saveRichSelection('${cfg.id}')" onchange="execRichCmd('${cfg.id}', 'foreColor', this.value)" style="width:24px;height:24px;border:none;background:none;cursor:pointer;" />
+                <button type="button" title="Danh sách chấm" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'insertUnorderedList')">• List</button>
+                <button type="button" title="Danh sách số" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'insertOrderedList')">1. List</button>
+                <button type="button" title="Căn trái" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'justifyLeft')">⬅</button>
+                <button type="button" title="Căn giữa" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'justifyCenter')">↔</button>
+                <button type="button" title="Căn phải" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'justifyRight')">➡</button>
+                <button type="button" title="Chèn hình ảnh" onmousedown="event.preventDefault()" onclick="insertRichImageFile('${cfg.id}')">🖼️</button>
+                <button type="button" title="Tạo nút nhấn dẫn link" onmousedown="event.preventDefault()" onclick="openRichButtonModal('${cfg.id}')" style="background:#F3F0F7;border-color:#D8CFE2;color:#4A3F55;font-weight:700;">🔘 Nút</button>
+                <button type="button" title="Chèn liên kết" onmousedown="event.preventDefault()" onclick="insertRichLink('${cfg.id}')">🔗</button>
+                <button type="button" title="Chèn bảng" onmousedown="event.preventDefault()" onclick="insertRichTable('${cfg.id}')">田</button>
+                <button type="button" title="Hoàn tác" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'undo')">↩</button>
+                <button type="button" title="Xóa định dạng" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'removeFormat')">✕</button>
               </div>
-              <div class="rich-menu-item">
-                <button type="button" class="rich-menu-btn" onmousedown="event.preventDefault()" onclick="toggleRichMenu(event, '${cfg.id}', 'view')">Xem ▾</button>
-                <div id="${cfg.id}-menu-view" class="rich-menu-dropdown">
-                  <button type="button" onmousedown="event.preventDefault()" onclick="showRichStats('${cfg.id}')">📊 Đếm từ &amp; ký tự</button>
-                </div>
-              </div>
-              <div class="rich-menu-item">
-                <button type="button" class="rich-menu-btn" onmousedown="event.preventDefault()" onclick="toggleRichMenu(event, '${cfg.id}', 'insert')">Chèn ▾</button>
-                <div id="${cfg.id}-menu-insert" class="rich-menu-dropdown">
-                  <button type="button" onmousedown="event.preventDefault()" onclick="insertRichImageFile('${cfg.id}')">🖼️ Chèn hình ảnh (từ máy)</button>
-                  <button type="button" onmousedown="event.preventDefault()" onclick="insertRichImageUrl('${cfg.id}')">🌐 Chèn ảnh từ URL</button>
-                  <button type="button" onmousedown="event.preventDefault()" onclick="insertRichLink('${cfg.id}')">🔗 Chèn liên kết</button>
-                  <button type="button" onmousedown="event.preventDefault()" onclick="insertRichTable('${cfg.id}')">田 Chèn bảng 2×2</button>
-                  <button type="button" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'insertHorizontalRule')">➖ Đường kẻ ngang</button>
-                </div>
-              </div>
-              <div class="rich-menu-item">
-                <button type="button" class="rich-menu-btn" onmousedown="event.preventDefault()" onclick="toggleRichMenu(event, '${cfg.id}', 'format')">Định dạng ▾</button>
-                <div id="${cfg.id}-menu-format" class="rich-menu-dropdown">
-                  <button type="button" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'bold')"><b>B</b> In đậm</button>
-                  <button type="button" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'italic')"><i>I</i> In nghiêng</button>
-                  <button type="button" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'underline')"><u>U</u> Gạch chân</button>
-                  <button type="button" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'strikeThrough')"><s>S</s> Gạch ngang</button>
-                  <button type="button" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'removeFormat')">✕ Xóa định dạng</button>
-                </div>
-              </div>
-              <div class="rich-menu-item">
-                <button type="button" class="rich-menu-btn" onmousedown="event.preventDefault()" onclick="toggleRichMenu(event, '${cfg.id}', 'tools')">Các công cụ ▾</button>
-                <div id="${cfg.id}-menu-tools" class="rich-menu-dropdown">
-                  <button type="button" onmousedown="event.preventDefault()" onclick="showRichStats('${cfg.id}')">🔢 Thống kê số từ</button>
-                  <button type="button" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'formatBlock', 'BLOCKQUOTE')">❝ Chèn trích dẫn</button>
-                </div>
-              </div>
-              <div class="rich-menu-item">
-                <button type="button" class="rich-menu-btn" onmousedown="event.preventDefault()" onclick="toggleRichMenu(event, '${cfg.id}', 'table')">Bảng ▾</button>
-                <div id="${cfg.id}-menu-table" class="rich-menu-dropdown">
-                  <button type="button" onmousedown="event.preventDefault()" onclick="insertRichTableSize('${cfg.id}', 2, 2)">田 Bảng 2 × 2</button>
-                  <button type="button" onmousedown="event.preventDefault()" onclick="insertRichTableSize('${cfg.id}', 3, 3)">田 Bảng 3 × 3</button>
-                </div>
-              </div>
-            </div>
-            <div class="rich-toolbar">
-              <select onmousedown="saveRichSelection('${cfg.id}')" onchange="execRichCmd('${cfg.id}', 'formatBlock', this.value)">
-                <option value="P">Đoạn văn</option>
-                <option value="H2">Tiêu đề lớn</option>
-                <option value="H3">Tiêu đề nhỏ</option>
-                <option value="BLOCKQUOTE">Trích dẫn</option>
-              </select>
-              <select onmousedown="saveRichSelection('${cfg.id}')" onchange="execRichCmd('${cfg.id}', 'fontName', this.value)">
-                <option value="Inter">Inter</option>
-                <option value="Lora">Lora</option>
-                <option value="Arial">Arial</option>
-                <option value="Georgia">Georgia</option>
-              </select>
-              <select onmousedown="saveRichSelection('${cfg.id}')" onchange="execRichCmd('${cfg.id}', 'fontSize', this.value)">
-                <option value="3">12pt</option>
-                <option value="2">10pt</option>
-                <option value="4">14pt</option>
-                <option value="5">18pt</option>
-              </select>
-              <button type="button" title="In đậm" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'bold')"><b>B</b></button>
-              <button type="button" title="In nghiêng" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'italic')"><i>I</i></button>
-              <button type="button" title="Gạch chân" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'underline')"><u>U</u></button>
-              <input type="color" title="Màu chữ" onmousedown="saveRichSelection('${cfg.id}')" onchange="execRichCmd('${cfg.id}', 'foreColor', this.value)" style="width:24px;height:24px;border:none;background:none;cursor:pointer;" />
-              <button type="button" title="Danh sách chấm" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'insertUnorderedList')">• List</button>
-              <button type="button" title="Danh sách số" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'insertOrderedList')">1. List</button>
-              <button type="button" title="Căn trái" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'justifyLeft')">⬅</button>
-              <button type="button" title="Căn giữa" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'justifyCenter')">↔</button>
-              <button type="button" title="Căn phải" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'justifyRight')">➡</button>
-              <button type="button" title="Chèn hình ảnh" onmousedown="event.preventDefault()" onclick="insertRichImageFile('${cfg.id}')">🖼️</button>
-              <button type="button" title="Chèn liên kết" onmousedown="event.preventDefault()" onclick="insertRichLink('${cfg.id}')">🔗</button>
-              <button type="button" title="Chèn bảng" onmousedown="event.preventDefault()" onclick="insertRichTable('${cfg.id}')">田</button>
-              <button type="button" title="Hoàn tác" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'undo')">↩</button>
-              <button type="button" title="Xóa định dạng" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'removeFormat')">✕</button>
             </div>
             <input id="${cfg.id}-img-input" type="file" accept="image/*" class="hidden" onchange="handleRichImageFile(event, '${cfg.id}')" />
             <div id="${cfg.id}-area" class="rich-area" contenteditable="true" onkeyup="saveRichSelection('${cfg.id}')" onmouseup="saveRichSelection('${cfg.id}')" onblur="saveRichSelection('${cfg.id}')" onpaste="handleRichPaste(event, '${cfg.id}')">${cfg.initial || ''}</div>
@@ -2010,6 +2039,75 @@
         document.execCommand('createLink', false, url.trim());
         saveRichSelection(editorId);
       }
+    };
+
+    let activeBtnEditorId = null;
+    window.openRichButtonModal = (editorId) => {
+      closeAllRichMenus();
+      saveRichSelection(editorId);
+      activeBtnEditorId = editorId;
+      const selText = (window.getSelection()?.toString() || '').trim();
+      const modal = document.getElementById('generic-modal');
+      const box = document.getElementById('generic-modal-content');
+      if (!modal || !box) return;
+      box.innerHTML = `
+        <div class="space-y-4">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <h3 class="font-serif text-xl font-bold">🔘 Tạo Nút Nhấn Dẫn Link</h3>
+            <button type="button" onclick="closeGenericModal()" style="background:none;border:none;font-size:20px;cursor:pointer;color:var(--text-subtle);">✕</button>
+          </div>
+          <div>
+            <label class="text-xs font-bold text-main">Chữ hiển thị trên nút</label>
+            <input id="rich-cta-label" type="text" class="input-field mt-1" value="${(selText || 'Khám phá ngay').replace(/"/g, '&quot;')}" placeholder="VD: Làm bài test ngay, Xem chi tiết..." />
+          </div>
+          <div>
+            <label class="text-xs font-bold text-main">Dán đường dẫn (Link URL)</label>
+            <input id="rich-cta-url" type="text" class="input-field mt-1" placeholder="https://... hoặc #scales, #pfc" />
+          </div>
+          <div>
+            <label class="text-xs font-bold text-main">Màu nút nhấn</label>
+            <select id="rich-cta-color" class="input-field mt-1">
+              <option value="#4A3F55">Tím Win My Mind (Mặc định)</option>
+              <option value="#0284C7">Xanh dương nổi bật</option>
+              <option value="#0F766E">Xanh ngọc dịu mắt</option>
+              <option value="#B45309">Vàng hổ phách</option>
+            </select>
+          </div>
+          <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-muted);cursor:pointer;">
+            <input id="rich-cta-newtab" type="checkbox" checked />
+            Mở link trong tab mới
+          </label>
+          <div style="display:flex;justify-content:flex-end;gap:8px;padding-top:6px;">
+            <button type="button" class="btn-outline" onclick="closeGenericModal()">Hủy</button>
+            <button type="button" class="btn-primary" onclick="confirmInsertRichButton()">Chèn nút nhấn</button>
+          </div>
+        </div>
+      `;
+      modal.classList.remove('hidden');
+      setTimeout(() => document.getElementById('rich-cta-url')?.focus(), 50);
+    };
+
+    window.confirmInsertRichButton = () => {
+      if (!activeBtnEditorId) return;
+      const label = (document.getElementById('rich-cta-label')?.value || '').trim() || 'Xem ngay';
+      let url = (document.getElementById('rich-cta-url')?.value || '').trim();
+      if (!url) {
+        alert('Vui lòng dán đường dẫn (Link URL) cho nút nhấn!');
+        return;
+      }
+      if (!/^(https?:\/\/|mailto:|tel:|#|\/)/i.test(url)) {
+        url = 'https://' + url;
+      }
+      const bg = document.getElementById('rich-cta-color')?.value || '#4A3F55';
+      const newTab = document.getElementById('rich-cta-newtab')?.checked;
+      const safeLabel = label.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const safeUrl = url.replace(/"/g, '&quot;');
+      const targetAttr = newTab && !url.startsWith('#') ? ' target="_blank" rel="noopener noreferrer"' : '';
+      const btnHtml = `<a href="${safeUrl}"${targetAttr} class="wmm-cta-btn" style="display:inline-flex;align-items:center;gap:6px;padding:10px 20px;border-radius:999px;background:${bg};color:#FFFFFF;font-weight:700;font-size:14px;text-decoration:none;margin:8px 4px;box-shadow:0 4px 12px rgba(0,0,0,0.14);">${safeLabel} →</a>&nbsp;`;
+      closeGenericModal();
+      restoreRichSelection(activeBtnEditorId);
+      document.execCommand('insertHTML', false, btnHtml);
+      saveRichSelection(activeBtnEditorId);
     };
 
     function insertImageHtmlIntoEditor(editorId, src) {
