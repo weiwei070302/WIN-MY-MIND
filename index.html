@@ -165,18 +165,21 @@
     .nav-mobile::-webkit-scrollbar { display: none; }
     @media (max-width: 860px) {
       .nav-desktop { display: none; }
-      .nav-mobile { display: flex; }
+      .nav-mobile { display: flex; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
     }
     @media (max-width: 480px) {
-      .nav-bar { gap: 6px; padding: 10px 0; }
-      .brand-logo { width: 34px; height: 34px; border-radius: 8px; }
-      #brand-title-el { font-size: 15px; }
-      #brand-sub-el { font-size: 10px; }
+      .nav-bar { gap: 6px; padding: 8px 0; }
+      .brand-logo { width: 32px; height: 32px; border-radius: 8px; }
+      #brand-title-el { font-size: 14.5px; }
+      #brand-sub-el { font-size: 9.5px; }
       .nav-bar .btn-soft, .nav-bar .btn-primary {
-        padding: 6px 10px !important;
-        font-size: 12px !important;
+        padding: 5px 9px !important;
+        font-size: 11.5px !important;
+        border-radius: 8px !important;
       }
-      #lang-vi, #lang-zh { padding: 3px 7px !important; font-size: 11px !important; }
+      #lang-vi, #lang-zh { padding: 3px 6px !important; font-size: 10.5px !important; }
+      .nav-mobile { padding: 5px 12px 7px; gap: 4px; }
+      .nav-mobile .nav-btn { font-size: 12px; padding: 6px 9px; }
     }
     .btn-primary {
       background: var(--accent);
@@ -362,8 +365,35 @@
       background: #C08497;
       width: 16px;
     }
+    .scroll-reveal {
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 0.62s cubic-bezier(0.22, 1, 0.36, 1), transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: opacity, transform;
+    }
+    .scroll-reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    @media (max-width: 640px) {
+      .container { padding: 0 14px; }
+      main.container.mt-6 { margin-top: 16px; }
+      .space-y-6 > * + * { margin-top: 18px; }
+      .card { padding: 18px 16px !important; border-radius: 12px; }
+      #home-pfc-overview { padding: 20px 16px !important; border-radius: 16px !important; }
+      #home-pfc-overview .pfc-home-cta { width: 100%; justify-content: center; padding: 11px 18px !important; }
+      .hero-masthead-grid { gap: 18px; }
+      .sci-index-panel { padding: 15px 16px; }
+      .sci-index-row { padding: 9px 0; }
+      .text-3xl { font-size: 25px; }
+      .text-2xl { font-size: 22px; }
+      .text-xl { font-size: 18.5px; }
+      .btn-primary, .btn-soft { padding: 9px 14px; font-size: 13px; }
+      #founder-photo-placeholder { min-height: 190px !important; }
+    }
     @media (prefers-reduced-motion: reduce) {
       #tab-home > *, .pfc-live-dot::after, .pfc-progress-fill::after { animation: none !important; }
+      .scroll-reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
     }
     .justify-between { justify-content: space-between; }
     .justify-center { justify-content: center; }
@@ -8571,6 +8601,34 @@
     window.addEventListener('popstate', applyRouteFromUrl);
     window.addEventListener('hashchange', applyRouteFromUrl);
 
+    function initScrollReveal() {
+      const targets = document.querySelectorAll('#tab-home > *, main > section > .card, main > section > .snail-banner');
+      if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        targets.forEach((el) => el.classList.add('is-visible'));
+        return;
+      }
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+          } else {
+            entry.target.classList.remove('is-visible');
+          }
+        });
+      }, { threshold: 0.05, rootMargin: '0px 0px -20px 0px' });
+
+      targets.forEach((el) => {
+        if (!el.classList.contains('scroll-reveal')) {
+          el.classList.add('scroll-reveal');
+        }
+        const rect = el.getBoundingClientRect();
+        if (rect.top < window.innerHeight && rect.bottom > 0) {
+          el.classList.add('is-visible');
+        }
+        io.observe(el);
+      });
+    }
+
     // ==================== INIT ====================
     initRichEditors();
     applySiteConfigToUI();
@@ -8583,6 +8641,7 @@
     renderGameIntroScreen(true);
     renderProfileHistory();
     applyRouteFromUrl();
+    initScrollReveal();
     initFirebaseAsync();
   </script>
 </body>
