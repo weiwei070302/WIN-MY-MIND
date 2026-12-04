@@ -776,28 +776,32 @@
     <!-- ==================== TAB 1: HOME ==================== -->
     <section id="tab-home" class="space-y-6">
       <!-- Dynamic Greeting + Home PFC Snail Level Overview at Top -->
-      <div class="snail-banner" id="home-pfc-overview" style="border-radius:8px;box-shadow:none;">
-        <div class="flex flex-wrap items-center justify-between gap-3" style="padding-bottom:14px;margin-bottom:14px;border-bottom:1px solid rgba(255,255,255,0.14);">
-          <div id="home-greeting-line" class="font-serif text-xl font-bold">Chào buổi sáng, bạn!</div>
-          <div style="background:rgba(233,216,222,0.16);border:1px solid rgba(233,216,222,0.45);padding:5px 12px;border-radius:4px;font-size:12px;font-weight:600;letter-spacing:0.04em;">
-            <span data-i18n="pfc_unlocked_lbl">Đã mở:</span> Level <span id="home-pfc-max-lvl">1</span> / 10
+      <div class="snail-banner" id="home-pfc-overview" style="background:linear-gradient(135deg, #FFF8F4 0%, #F9EFF4 55%, #F2EAF6 100%);color:var(--text-main);border:1px solid #EADBE3;border-radius:20px;padding:28px 30px;box-shadow:0 10px 30px rgba(110, 90, 122, 0.08);">
+        <div class="flex flex-wrap items-start justify-between gap-3" style="padding-bottom:16px;margin-bottom:16px;border-bottom:1px solid rgba(110, 90, 122, 0.12);">
+          <div>
+            <div id="home-greeting-line" class="font-serif text-xl font-bold" style="color:#3B2B42;">Chào buổi sáng, bạn! ☀️</div>
+            <div id="home-caring-note" class="text-sm mt-1" style="color:#6B5872;line-height:1.6;">Hôm nay bạn thế nào? Hãy dành vài phút nhẹ nhàng lắng nghe và chăm sóc tâm trí mình nhé.</div>
+          </div>
+          <div style="background:#FFFFFF;border:1px solid #E5D4DE;color:#6E5A7A;padding:6px 14px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:0.03em;box-shadow:0 2px 8px rgba(110,90,122,0.06);">
+            🌱 <span data-i18n="pfc_unlocked_lbl">Đã mở:</span> Level <span id="home-pfc-max-lvl">1</span> / 10
           </div>
         </div>
 
-        <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <div class="text-xs font-bold" style="letter-spacing:0.14em;color:#E9D8DE;" data-i18n="pfc_kicker">HÀNH TRÌNH RÈN LUYỆN VỎ NÃO TRƯỚC TRÁN</div>
-            <h2 id="home-pfc-level-heading" class="font-serif text-2xl font-bold mt-1">Đang luyện tập: Level 1</h2>
+            <div class="text-xs font-bold" style="letter-spacing:0.12em;color:#8D6E7F;" data-i18n="pfc_kicker">HÀNH TRÌNH RÈN LUYỆN VỎ NÃO TRƯỚC TRÁN</div>
+            <h2 id="home-pfc-level-heading" class="font-serif text-2xl font-bold mt-1" style="color:#2F2136;">Đang luyện tập: Level 1</h2>
+            <div class="text-xs mt-1" style="color:#7A667E;">Mỗi bước nhỏ đều đáng quý — không cần vội vàng, cứ đi theo nhịp của riêng bạn.</div>
           </div>
-          <button type="button" class="btn-soft" style="padding:10px 22px;background:#fff;color:#6E5A7A;border-color:#fff;font-weight:700;letter-spacing:0.03em;" onclick="switchTab('pfc')" data-i18n="home_pfc_enter">CHƠI NGAY !</button>
+          <button type="button" class="btn-primary" style="padding:11px 24px;border-radius:999px;background:linear-gradient(135deg, #6E5A7A 0%, #8C6A82 100%);color:#FFFFFF;border:none;font-weight:700;letter-spacing:0.02em;box-shadow:0 6px 18px rgba(110, 90, 122, 0.22);" onclick="switchTab('pfc')" data-i18n="home_pfc_enter">CHƠI NGAY !</button>
         </div>
-        <div class="mt-4">
-          <div class="flex justify-between text-xs font-semibold" style="opacity:0.9;">
+        <div class="mt-5">
+          <div class="flex flex-wrap justify-between gap-2 text-xs font-semibold" style="color:#6E5A7A;">
             <span id="home-pfc-threshold-label">Mốc mở khóa cấp tiếp theo: 90% (54 / 60 điểm)</span>
             <span id="home-pfc-total-score-label">0 / 60 (Cần 54)</span>
           </div>
-          <div style="height:6px;background:rgba(255,255,255,0.18);border-radius:3px;overflow:hidden;margin-top:6px;">
-            <div id="home-pfc-progress-bar" style="height:100%;width:0%;background:#3AA6E0;transition:width 0.3s;"></div>
+          <div style="height:8px;background:rgba(110, 90, 122, 0.12);border-radius:999px;overflow:hidden;margin-top:8px;">
+            <div id="home-pfc-progress-bar" style="height:100%;width:0%;background:linear-gradient(90deg, #E8998D 0%, #C08497 55%, #7F638F 100%);border-radius:999px;transition:width 0.35s ease;"></div>
           </div>
         </div>
       </div>
@@ -4348,20 +4352,37 @@
       if (!el) return;
       const hour = new Date().getHours();
       const isZh = currentLang === 'zh';
+      const noteEl = document.getElementById('home-caring-note');
       let greet = '';
+      let note = '';
       if (isZh) {
-        if (hour >= 5 && hour < 12) greet = '早上好';
-        else if (hour >= 12 && hour < 18) greet = '下午好';
-        else greet = '晚上好';
+        if (hour >= 5 && hour < 12) {
+          greet = '早上好';
+          note = '愿你今天拥有温柔而平静的一天，记得先照顾好自己的心情哦。☀️';
+        } else if (hour >= 12 && hour < 18) {
+          greet = '下午好';
+          note = '忙碌了一阵子，如果感到有些疲惫，不妨深呼吸一下——你已经做得很好了。🌿';
+        } else {
+          greet = '晚上好';
+          note = '辛苦了一天，现在可以把外界的喧嚣放下，让心灵好好休息一下。🌙';
+        }
         const uName = currentUser?.displayName ? currentUser.displayName : '朋友';
         el.textContent = `${greet}，${uName}！`;
       } else {
-        if (hour >= 5 && hour < 12) greet = 'Chào buổi sáng';
-        else if (hour >= 12 && hour < 18) greet = 'Chào buổi chiều';
-        else greet = 'Chào buổi tối';
+        if (hour >= 5 && hour < 12) {
+          greet = 'Chào buổi sáng';
+          note = 'Chúc bạn một ngày mới thật nhẹ nhàng. Hôm nay hãy dành vài phút lắng nghe tâm trí mình nhé. ☀️';
+        } else if (hour >= 12 && hour < 18) {
+          greet = 'Chào buổi chiều';
+          note = 'Buổi chiều rồi, nếu thấy hơi mỏi mệt hãy thở sâu một nhịp — bạn đã cố gắng rất tốt rồi. 🌿';
+        } else {
+          greet = 'Chào buổi tối';
+          note = 'Một ngày dài sắp khép lại, hãy gác lại những bộn bề và cho tâm trí mình được vỗ về nhé. 🌙';
+        }
         const uName = currentUser?.displayName ? currentUser.displayName : 'bạn';
         el.textContent = `${greet}, ${uName}!`;
       }
+      if (noteEl) noteEl.textContent = note;
     }
 
     const defaultLogoMonogramSvg = `
