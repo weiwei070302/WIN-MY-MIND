@@ -4574,13 +4574,29 @@
 
           const outParts = [];
           for (const chunk of chunks) {
-            const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=vi&tl=zh-CN&dt=t&q=${encodeURIComponent(chunk)}`;
-            const resp = await fetch(url);
-            if (!resp.ok) throw new Error('Translate HTTP ' + resp.status);
-            const data = await resp.json();
-            const translated = Array.isArray(data && data[0])
-              ? data[0].map(seg => (seg && seg[0]) ? seg[0] : '').join('')
-              : chunk;
+            let translated = '';
+            try {
+              if (window.location.protocol.startsWith('http')) {
+                const apiResp = await fetch('/api/translate-zh', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ q: chunk })
+                });
+                if (apiResp.ok) {
+                  const apiData = await apiResp.json();
+                  if (apiData && apiData.text) translated = apiData.text;
+                }
+              }
+            } catch (e) {}
+            if (!translated) {
+              const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=vi&tl=zh-CN&dt=t&q=${encodeURIComponent(chunk)}`;
+              const resp = await fetch(url);
+              if (!resp.ok) throw new Error('Translate HTTP ' + resp.status);
+              const data = await resp.json();
+              translated = Array.isArray(data && data[0])
+                ? data[0].map(seg => (seg && seg[0]) ? seg[0] : '').join('')
+                : chunk;
+            }
             outParts.push(translated);
           }
           const result = outParts.join('').trim() || src;
@@ -4642,9 +4658,35 @@
       return out;
     }
 
+    async function translateSingleArticleToZh(idx) {
+      const a = articlesList[idx];
+      if (!a || currentLang !== 'zh') return;
+      if (a.__translatingZh) return;
+      a.__translatingZh = true;
+      try {
+        const tasks = [];
+        let changed = false;
+        if (!a.catZh && a.cat) tasks.push(autoTranslateViToZh(a.cat).then(v => { a.catZh = v; changed = true; }));
+        if (!a.titleZh && a.title) tasks.push(autoTranslateViToZh(a.title).then(v => { a.titleZh = v; changed = true; }));
+        if (!a.summaryZh && a.summary) tasks.push(translateHtmlViToZh(a.summary).then(v => { a.summaryZh = v; changed = true; }));
+        if (!a.bodyZh && a.body) tasks.push(translateHtmlViToZh(a.body).then(v => { a.bodyZh = v; changed = true; }));
+        await Promise.all(tasks);
+        if (changed && currentLang === 'zh') {
+          if (currentTab === 'blog-post' && activeBlogIdx === idx) renderActiveBlogPost();
+          renderArticles();
+        }
+      } finally {
+        a.__translatingZh = false;
+      }
+    }
+
     let zhTranslationRunning = false;
     async function ensureZhTranslations() {
-      if (currentLang !== 'zh' || zhTranslationRunning) return;
+      if (currentLang !== 'zh') return;
+      if (currentTab === 'blog-post' && articlesList[activeBlogIdx]) {
+        translateSingleArticleToZh(activeBlogIdx);
+      }
+      if (zhTranslationRunning) return;
       zhTranslationRunning = true;
       try {
         // 1. Translate sciPanel items to Chinese
@@ -4666,32 +4708,10 @@
         }
         if (sciUpdated && currentLang === 'zh') applySiteConfigToUI();
 
-        // 2. Translate active blog post first if viewing one
-        if (currentTab === 'blog-post' && articlesList[activeBlogIdx]) {
-          const a = articlesList[activeBlogIdx];
-          let changed = false;
-          if (!a.catZh && a.cat) { a.catZh = await autoTranslateViToZh(a.cat); changed = true; }
-          if (!a.titleZh && a.title) { a.titleZh = await autoTranslateViToZh(a.title); changed = true; }
-          if (!a.summaryZh && a.summary) { a.summaryZh = await translateHtmlViToZh(a.summary); changed = true; }
-          if (!a.bodyZh && a.body) { a.bodyZh = await translateHtmlViToZh(a.body); changed = true; }
-          if (changed && currentLang === 'zh' && currentTab === 'blog-post') renderActiveBlogPost();
-        }
-
-        // 3. Translate all articles list cards (title, cat, summary) & remaining bodies
+        // 2. Translate all articles list cards (title, cat, summary) & remaining bodies
         for (let i = 0; i < articlesList.length; i++) {
           if (currentLang !== 'zh') break;
-          const a = articlesList[i];
-          let changed = false;
-          if (!a.catZh && a.cat) { a.catZh = await autoTranslateViToZh(a.cat); changed = true; }
-          if (!a.titleZh && a.title) { a.titleZh = await autoTranslateViToZh(a.title); changed = true; }
-          if (!a.summaryZh && a.summary) { a.summaryZh = await translateHtmlViToZh(a.summary); changed = true; }
-          if (changed && currentLang === 'zh') renderArticles();
-          if (!a.bodyZh && a.body) {
-            a.bodyZh = await translateHtmlViToZh(a.body);
-            if (currentLang === 'zh' && currentTab === 'blog-post' && activeBlogIdx === i) {
-              renderActiveBlogPost();
-            }
-          }
+          await translateSingleArticleToZh(i);
         }
       } finally {
         zhTranslationRunning = false;

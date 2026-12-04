@@ -476,6 +476,56 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  if (pathname === '/api/translate-zh' && req.method === 'POST') {
+    let body = '';
+    req.on('data', chunk => {
+      if (body.length < 32000) body += chunk;
+    });
+    req.on('end', () => {
+      try {
+        const parsed = JSON.parse(body || '{}');
+        const q = String(parsed.q || '').trim();
+        if (!q) {
+          res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+          res.end(JSON.stringify({ text: '' }));
+          return;
+        }
+        const gUrl = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=vi&tl=zh-CN&dt=t&q=${encodeURIComponent(q)}`;
+        const gReq = https.get(gUrl, { timeout: 6000 }, (gResp) => {
+          let raw = '';
+          gResp.setEncoding('utf8');
+          gResp.on('data', c => { raw += c; });
+          gResp.on('end', () => {
+            try {
+              const data = JSON.parse(raw);
+              const translated = Array.isArray(data && data[0])
+                ? data[0].map(seg => (seg && seg[0]) ? seg[0] : '').join('')
+                : q;
+              res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+              res.end(JSON.stringify({ text: translated || q }));
+            } catch (e) {
+              res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+              res.end(JSON.stringify({ text: q }));
+            }
+          });
+        });
+        gReq.on('timeout', () => {
+          gReq.destroy();
+          res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+          res.end(JSON.stringify({ text: q }));
+        });
+        gReq.on('error', () => {
+          res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+          res.end(JSON.stringify({ text: q }));
+        });
+      } catch (e) {
+        res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ error: 'Invalid JSON' }));
+      }
+    });
+    return;
+  }
+
   let filePath = pathname === '/' ? INDEX_PATH : path.join(ROOT_DIR, pathname);
   if (!filePath.startsWith(ROOT_DIR)) {
     res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
