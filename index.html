@@ -393,6 +393,38 @@
     .mg-icon-btn.selected { border-color: #6E5A7A; background: #EDE9F2; box-shadow: 0 0 0 3px rgba(110, 90, 122, 0.18); }
     .mg-timer-track { height: 8px; background: #EAE4EE; border-radius: 999px; overflow: hidden; }
     .mg-timer-fill { height: 100%; background: linear-gradient(90deg, #E8998D 0%, #6E5A7A 100%); border-radius: 999px; transition: width 0.1s linear; }
+    .mg-lock-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 10px 22px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #FFFFFF;
+      background: #6E5A7A;
+      box-shadow: 0 4px 0 #463750, 0 6px 14px rgba(110, 90, 122, 0.22);
+      cursor: pointer;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.14s ease;
+      user-select: none;
+    }
+    .mg-lock-btn:hover { background: #5D4A68; }
+    .mg-lock-btn:active, .mg-lock-btn.locked {
+      transform: translateY(3px) scale(0.97);
+      box-shadow: 0 1px 0 #463750, 0 2px 6px rgba(110, 90, 122, 0.15);
+    }
+    .mg-lock-btn.locked {
+      background: #059669;
+      box-shadow: 0 1px 0 #065F46;
+      pointer-events: none;
+    }
+    .mg-lock-banner {
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 700;
+      text-align: center;
+      animation: mgPopIn 0.18s ease-out;
+    }
+    @keyframes mgPopIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
 
     /* Form Inputs & Rich Editor */
     .input-field {
@@ -7443,6 +7475,7 @@
     }
 
     function finishMiniGameRound(timeoutFlag = false) {
+      if (!mgSession.canInteract && !timeoutFlag) return;
       clearMgTimers();
       mgSession.canInteract = false;
       const rCfg = mgSession.gameObj.rounds[mgSession.roundIdx];
@@ -7457,15 +7490,44 @@
         round_cfg: rCfg
       });
 
-      if (timeoutFlag) playMgTone(320, 0.12, 'triangle');
-      else playMgTone(720, 0.08);
-
-      if (mgSession.roundIdx + 1 < mgSession.gameObj.rounds.length) {
-        mgSession.roundIdx += 1;
-        setTimeout(() => startMiniGameRound(mgSession.roundIdx), 280);
-      } else {
-        setTimeout(() => renderMiniGameReport(), 280);
+      const lockBtn = document.getElementById('mg-lock-btn');
+      if (lockBtn) {
+        lockBtn.classList.add('locked');
+        lockBtn.textContent = timeoutFlag ? 'Hết giờ — Đã chốt' : '✓ Đã chốt!';
       }
+
+      const area = document.getElementById('mg-play-area');
+      if (area) {
+        const oldBanner = document.getElementById('mg-lock-banner');
+        if (oldBanner) oldBanner.remove();
+        const banner = document.createElement('div');
+        banner.id = 'mg-lock-banner';
+        banner.className = 'mg-lock-banner';
+        if (timeoutFlag) {
+          banner.style.cssText = 'background:#FEF3C7;border:1px solid #FDE68A;color:#92400E;';
+          banner.textContent = `Hết giờ vòng ${mgSession.roundIdx + 1} — Hệ thống đã tự động chốt lựa chọn!`;
+        } else {
+          banner.style.cssText = 'background:#ECFDF5;border:1px solid #A7F3D0;color:#065F46;';
+          banner.textContent = `✓ Đã chốt vòng ${mgSession.roundIdx + 1}! Đang chuyển tiếp...`;
+        }
+        area.prepend(banner);
+      }
+
+      if (timeoutFlag) {
+        playMgTone(320, 0.12, 'triangle');
+      } else {
+        playMgTone(660, 0.06);
+        setTimeout(() => playMgTone(880, 0.08), 70);
+      }
+
+      mgAuxTimeout = setTimeout(() => {
+        if (mgSession.roundIdx + 1 < mgSession.gameObj.rounds.length) {
+          mgSession.roundIdx += 1;
+          startMiniGameRound(mgSession.roundIdx);
+        } else {
+          renderMiniGameReport();
+        }
+      }, 550);
     }
 
     function startMiniGameRound(idx) {
@@ -7565,7 +7627,7 @@
         </div>
         <div class="flex flex-wrap justify-between gap-2 pt-2">
           <button type="button" class="btn-soft" onclick="undoWordSnap()" style="font-size:13px;">↩ Làm lại</button>
-          <button type="button" class="btn-primary" onclick="finishMiniGameRound(false)" style="font-size:13px;">✓ Chốt câu</button>
+          <button type="button" id="mg-lock-btn" class="mg-lock-btn" onclick="finishMiniGameRound(false)">✓ Chốt câu</button>
         </div>
       `;
     }
@@ -7699,7 +7761,7 @@
         </div>
         <div class="flex flex-wrap justify-between gap-2 pt-2">
           <button type="button" class="btn-soft" onclick="undoSnapPhrase()" style="font-size:13px;">↩ Làm lại</button>
-          <button type="button" class="btn-primary" onclick="finishMiniGameRound(false)" style="font-size:13px;">✓ Chốt cảm nhận</button>
+          <button type="button" id="mg-lock-btn" class="mg-lock-btn" onclick="finishMiniGameRound(false)">✓ Chốt cảm nhận</button>
         </div>
       `;
     }
