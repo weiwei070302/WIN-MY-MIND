@@ -47,6 +47,11 @@ const ROUTE_SEO = {
     desc: 'Rèn luyện 4 năng lực điều hành cốt lõi (Trí nhớ làm việc, Ức chế nhiễu, Tốc độ, Linh hoạt) qua 10 cấp độ tại Win My Mind.',
     keywords: 'phòng lab PFC, luyện tập vỏ não trước trán, N-Back, Stroop, Flanker, Schulte, rèn luyện trí nhớ'
   },
+  '/mini-game': {
+    title: 'Mini-Game Khám Phá Tâm Lý Nhẹ Nhàng | Win My Mind',
+    desc: '4 mini-game tương tác giải trí — khám phá phản xạ ngôn ngữ, biểu tượng đời thực và ấn tượng đầu tiên tại Win My Mind.',
+    keywords: 'mini-game tâm lý, giải trí khám phá bản thân, ghép từ, mật mã biểu tượng, Win My Mind'
+  },
   '/cua-hang': {
     title: 'Cửa hàng Công cụ Thực hành & Sổ tay Tâm lý | Win My Mind',
     desc: 'Khám phá sổ tay theo dõi cảm xúc, thẻ bài nhận diện nhu cầu tâm lý và cẩm nang thực hành tại Win My Mind.',
@@ -214,6 +219,7 @@ function buildSitemapXml(origin) {
     { loc: '/', changefreq: 'daily', priority: '1.0' },
     { loc: '/thang-do', changefreq: 'weekly', priority: '0.95' },
     { loc: '/phong-lab-pfc', changefreq: 'weekly', priority: '0.95' },
+    { loc: '/mini-game', changefreq: 'weekly', priority: '0.9' },
     { loc: '/bai-viet', changefreq: 'daily', priority: '0.95' },
     { loc: '/thu-vien', changefreq: 'weekly', priority: '0.85' },
     { loc: '/cua-hang', changefreq: 'weekly', priority: '0.8' },

@@ -322,6 +322,46 @@
     .rich-layout-btn:hover { background: #F3F0F7; border-color: #6E5A7A; }
     .rich-layout-btn.active { background: #EDE9F2; border-color: #6E5A7A; color: #4A3F55; font-weight: 700; }
 
+    /* Mini-Games Interactive UI */
+    .mg-chip {
+      border: 1.5px solid #D8DCE3;
+      background: #FFFFFF;
+      color: var(--text-main);
+      border-radius: 14px;
+      padding: 10px 16px;
+      font-size: 14.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+      box-shadow: 0 2px 6px rgba(36, 28, 41, 0.05);
+      user-select: none;
+    }
+    .mg-chip:hover { border-color: #6E5A7A; background: #FAF7FC; }
+    .mg-chip:active { transform: scale(0.94); }
+    .mg-chip.selected { background: #6E5A7A; color: #FFFFFF; border-color: #6E5A7A; box-shadow: 0 4px 12px rgba(110, 90, 122, 0.28); }
+    .mg-chip.noise { border-color: #F59E0B; background: #FEF3C7; color: #92400E; animation: mgPulse 0.7s infinite alternate; }
+    @keyframes mgPulse { from { transform: scale(1); } to { transform: scale(1.06); } }
+    .mg-icon-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 86px;
+      border: 1.5px solid #E5E7EB;
+      border-radius: 16px;
+      background: #FFFFFF;
+      font-size: 32px;
+      cursor: pointer;
+      transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+      box-shadow: 0 3px 10px rgba(36, 28, 41, 0.05);
+    }
+    .mg-icon-btn:hover { border-color: #6E5A7A; background: #FAF7FC; }
+    .mg-icon-btn:active { transform: scale(0.93); }
+    .mg-icon-btn.selected { border-color: #6E5A7A; background: #EDE9F2; box-shadow: 0 0 0 3px rgba(110, 90, 122, 0.18); }
+    .mg-timer-track { height: 8px; background: #EAE4EE; border-radius: 999px; overflow: hidden; }
+    .mg-timer-fill { height: 100%; background: linear-gradient(90deg, #E8998D 0%, #6E5A7A 100%); border-radius: 999px; transition: width 0.1s linear; }
+
     /* Form Inputs & Rich Editor */
     .input-field {
       width: 100%;
@@ -742,6 +782,7 @@
           <button type="button" class="nav-btn active" data-tab="home" onclick="switchTab('home')" data-i18n="nav_home">Trang chủ</button>
           <button type="button" class="nav-btn" data-tab="library" onclick="switchTab('library')" data-i18n="nav_library">Tâm lý &amp; Thang đo</button>
           <button type="button" class="nav-btn" data-tab="pfc" onclick="switchTab('pfc')" data-i18n="nav_pfc">Phòng lab PFC</button>
+          <button type="button" class="nav-btn" data-tab="minigames" onclick="switchTab('minigames')" data-i18n="nav_minigames">Mini-Game Tâm Lý</button>
           <button type="button" class="nav-btn" data-tab="store" onclick="switchTab('store')" data-i18n="nav_store">Cửa hàng</button>
           <button type="button" class="nav-btn" data-tab="profile" onclick="switchTab('profile')" data-i18n="nav_profile">Hồ sơ</button>
           <button type="button" id="nav-admin-desktop" class="nav-btn hidden" data-tab="admin" onclick="switchTab('admin')">Admin</button>
@@ -765,6 +806,7 @@
       <button type="button" class="nav-btn active" data-tab="home" onclick="switchTab('home')" data-i18n="nav_home">Trang chủ</button>
       <button type="button" class="nav-btn" data-tab="library" onclick="switchTab('library')" data-i18n="nav_library">Tâm lý &amp; Thang đo</button>
       <button type="button" class="nav-btn" data-tab="pfc" onclick="switchTab('pfc')" data-i18n="nav_pfc">Phòng lab PFC</button>
+      <button type="button" class="nav-btn" data-tab="minigames" onclick="switchTab('minigames')" data-i18n="nav_minigames">Mini-Game Tâm Lý</button>
       <button type="button" class="nav-btn" data-tab="store" onclick="switchTab('store')" data-i18n="nav_store">Cửa hàng</button>
       <button type="button" class="nav-btn" data-tab="profile" onclick="switchTab('profile')" data-i18n="nav_profile">Hồ sơ</button>
       <button type="button" id="nav-admin-mobile" class="nav-btn hidden" data-tab="admin" onclick="switchTab('admin')">Admin</button>
@@ -1021,6 +1063,45 @@
 
       <!-- Level Competency Analysis -->
       <div id="pfc-level-analysis-card" class="card space-y-4"></div>
+    </section>
+
+    <!-- ==================== TAB 3B: MINI-GAMES ==================== -->
+    <section id="tab-minigames" class="hidden space-y-6">
+      <div class="card" style="background:linear-gradient(135deg, #FFF9F5 0%, #F7EFF6 100%);border:1px solid #EADBE3;">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <div class="text-xs font-bold text-subtle" style="letter-spacing:0.12em;" data-i18n="mg_kicker">GIẢI TRÍ &amp; KHÁM PHÁ PHẢN XẠ TÂM LÝ</div>
+            <h1 class="font-serif text-3xl font-bold mt-1" data-i18n="mg_title">4 Mini-Game Khám Phá Nhẹ Nhàng</h1>
+            <p class="text-sm text-muted mt-2" data-i18n="mg_sub">Trò chơi tương tác giải trí — khám phá thói quen phản xạ ngôn ngữ, ẩn dụ biểu tượng và ấn tượng đầu tiên. Không phải trắc nghiệm chuẩn hóa hay chẩn đoán lâm sàng.</p>
+          </div>
+          <button type="button" id="mg-sound-toggle" class="btn-soft" onclick="toggleMgSound()" style="font-size:12.5px;">🔊 Âm thanh: Bật</button>
+        </div>
+      </div>
+
+      <!-- 4 Mini-Games Launcher Grid -->
+      <div id="mg-launcher-grid" class="grid-2"></div>
+
+      <!-- Active Mini-Game Stage -->
+      <div id="mg-stage" class="hidden card space-y-4" style="padding:26px;max-width:780px;margin:0 auto;">
+        <div class="flex flex-wrap items-center justify-between gap-3" style="padding-bottom:12px;border-bottom:1px solid var(--border-soft);">
+          <div>
+            <div id="mg-stage-title" class="font-serif text-xl font-bold"></div>
+            <div id="mg-stage-round" class="text-xs font-bold text-subtle mt-1">Vòng 1 / 5</div>
+          </div>
+          <div class="flex items-center gap-3">
+            <div id="mg-timer-text" class="text-sm font-bold" style="color:#6E5A7A;min-width:56px;text-align:right;">8.0s</div>
+            <button type="button" class="btn-soft" onclick="exitMiniGame()" style="padding:6px 12px;font-size:12px;">✕ Thoát</button>
+          </div>
+        </div>
+        <div class="mg-timer-track">
+          <div id="mg-timer-fill" class="mg-timer-fill" style="width:100%;"></div>
+        </div>
+        <div id="mg-stage-hint" class="text-sm font-semibold text-main" style="background:var(--bg-soft);padding:10px 14px;border-radius:12px;"></div>
+        <div id="mg-play-area" class="space-y-4"></div>
+      </div>
+
+      <!-- Unified 4-Block End-of-Game Report -->
+      <div id="mg-report" class="hidden card space-y-5" style="padding:28px;max-width:820px;margin:0 auto;"></div>
     </section>
 
     <!-- ==================== TAB 4: STORE ==================== -->
@@ -1712,6 +1793,10 @@
         nav_home: "Trang chủ",
         nav_library: "Tâm lý & Thang đo",
         nav_pfc: "Phòng lab PFC",
+        nav_minigames: "Mini-Game Tâm Lý",
+        mg_kicker: "GIẢI TRÍ & KHÁM PHÁ PHẢN XẠ TÂM LÝ",
+        mg_title: "4 Mini-Game Khám Phá Nhẹ Nhàng",
+        mg_sub: "Trò chơi tương tác giải trí — khám phá thói quen phản xạ ngôn ngữ, ẩn dụ biểu tượng và ấn tượng đầu tiên. Không phải trắc nghiệm chuẩn hóa hay chẩn đoán lâm sàng.",
         nav_store: "Cửa hàng",
         nav_profile: "Hồ sơ",
         cart_btn: "Giỏ",
@@ -1797,6 +1882,10 @@
         nav_home: "首页",
         nav_library: "心理与量表",
         nav_pfc: "前额叶实验室",
+        nav_minigames: "趣味心理小游戏",
+        mg_kicker: "轻松互动 · 心理反应探索",
+        mg_title: "4款轻探索心理小游戏",
+        mg_sub: "趣味互动游戏 — 探索语言直觉、生活隐喻与第一眼印象，仅供轻松自我觉察参考，并非临床诊断或标准化心理测验。",
         nav_store: "精选商店",
         nav_profile: "个人中心",
         cart_btn: "购物车",
@@ -4283,7 +4372,7 @@
 
     window.switchTab = (tabName, skipUrlUpdate = false) => {
       currentTab = tabName;
-      ['home', 'library', 'blog-post', 'scale-detail', 'pfc', 'store', 'profile', 'admin'].forEach(t => {
+      ['home', 'library', 'blog-post', 'scale-detail', 'pfc', 'minigames', 'store', 'profile', 'admin'].forEach(t => {
         const sec = document.getElementById(`tab-${t}`);
         if (sec) sec.classList.toggle('hidden', t !== tabName);
       });
@@ -4299,6 +4388,9 @@
         renderSubGamePills();
         renderGameIntroScreen(true);
         renderPFCLevelAnalysis();
+      }
+      if (tabName === 'minigames') {
+        if (typeof initMiniGamesTab === 'function') initMiniGamesTab();
       }
       if (tabName === 'profile') {
         renderProfileHistory();
@@ -4324,6 +4416,14 @@
         const pfcPath = `/phong-lab-pfc/${getPFCGameSlug(activeSubGame)}`;
         pushCleanUrl(pfcPath, skipUrlUpdate);
         updatePFCSEO(activeSubGame, pfcPath);
+      } else if (tabName === 'minigames') {
+        pushCleanUrl('/mini-game', skipUrlUpdate);
+        updatePageSEO({
+          title: 'Mini-Game Khám Phá Tâm Lý Nhẹ Nhàng',
+          description: '4 mini-game tương tác giải trí — khám phá phản xạ ngôn ngữ, biểu tượng đời thực và ấn tượng đầu tiên tại Win My Mind.',
+          keywords: 'mini-game tâm lý, giải trí khám phá bản thân, ghép từ, mật mã biểu tượng, Win My Mind',
+          path: '/mini-game'
+        });
       } else if (tabName === 'store') {
         pushCleanUrl('/cua-hang', skipUrlUpdate);
         updatePageSEO({
@@ -4522,6 +4622,10 @@
       nav_home: 'Menu: Trang chủ',
       nav_library: 'Menu: Tâm lý & Thang đo',
       nav_pfc: 'Menu: Phòng lab PFC',
+      nav_minigames: 'Menu: Mini-Game Tâm Lý',
+      mg_kicker: 'Mini-Game: Nhãn đầu trang',
+      mg_title: 'Mini-Game: Tiêu đề trang',
+      mg_sub: 'Mini-Game: Mô tả & Tuyên bố giải trí',
       nav_store: 'Menu: Cửa hàng',
       nav_profile: 'Menu: Hồ sơ',
       cart_btn: 'Nút Giỏ hàng',
@@ -6809,6 +6913,611 @@
       } catch (e) {}
     }
 
+    // ==================== 4 MINI-GAMES ENGINE (FROM gamesConfig.json) ====================
+    let mgConfigData = null;
+    let mgSoundEnabled = true;
+    let mgTimerInterval = null;
+    let mgAuxTimeout = null;
+    let mgAudioCtx = null;
+
+    const mgSession = {
+      gameId: null,
+      gameObj: null,
+      roundIdx: 0,
+      roundStartTs: 0,
+      lastTapTs: 0,
+      selectedValues: [],
+      selectionOrder: [],
+      reactionTimesMs: [],
+      undoCount: 0,
+      telemetry: [],
+      currentWordsOrder: [],
+      currentIconsOrder: [],
+      currentChoicesOrder: [],
+      canInteract: false
+    };
+
+    function playMgTone(freq = 520, dur = 0.06, type = 'sine') {
+      if (!mgSoundEnabled) return;
+      try {
+        if (!mgAudioCtx) mgAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (mgAudioCtx.state === 'suspended') mgAudioCtx.resume();
+        const osc = mgAudioCtx.createOscillator();
+        const gain = mgAudioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, mgAudioCtx.currentTime);
+        gain.gain.setValueAtTime(0.06, mgAudioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, mgAudioCtx.currentTime + dur);
+        osc.connect(gain);
+        gain.connect(mgAudioCtx.destination);
+        osc.start();
+        osc.stop(mgAudioCtx.currentTime + dur);
+      } catch (e) {}
+      try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) {}
+    }
+
+    window.toggleMgSound = () => {
+      mgSoundEnabled = !mgSoundEnabled;
+      const btn = document.getElementById('mg-sound-toggle');
+      if (btn) btn.textContent = mgSoundEnabled ? '🔊 Âm thanh: Bật' : '🔇 Âm thanh: Tắt';
+      if (mgSoundEnabled) playMgTone(640, 0.07);
+    };
+
+    function clearMgTimers() {
+      if (mgTimerInterval) { clearInterval(mgTimerInterval); mgTimerInterval = null; }
+      if (mgAuxTimeout) { clearTimeout(mgAuxTimeout); mgAuxTimeout = null; }
+    }
+
+    async function loadGamesConfig() {
+      if (mgConfigData) return mgConfigData;
+      try {
+        const res = await fetch('/gamesConfig.json', { cache: 'no-cache' });
+        if (res.ok) {
+          mgConfigData = await res.json();
+          return mgConfigData;
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    window.initMiniGamesTab = async () => {
+      clearMgTimers();
+      const launcher = document.getElementById('mg-launcher-grid');
+      const stage = document.getElementById('mg-stage');
+      const report = document.getElementById('mg-report');
+      if (stage) stage.classList.add('hidden');
+      if (report) report.classList.add('hidden');
+      if (launcher) {
+        launcher.classList.remove('hidden');
+        launcher.innerHTML = '<div class="card" style="grid-column:1/-1;text-align:center;padding:24px;">Đang tải bộ đề mini-game...</div>';
+      }
+      const cfg = await loadGamesConfig();
+      if (!cfg || !Array.isArray(cfg.games)) {
+        if (launcher) launcher.innerHTML = '<div class="card" style="grid-column:1/-1;color:#B91C1C;">Không thể tải <code>gamesConfig.json</code>. Vui lòng kiểm tra kết nối.</div>';
+        return;
+      }
+      launcher.innerHTML = cfg.games.map(g => `
+        <div class="card space-y-3" style="display:flex;flex-direction:column;justify-content:space-between;">
+          <div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+              <span class="text-xs font-bold" style="background:var(--bg-soft);color:var(--accent);padding:4px 10px;border-radius:999px;">${g.badge}</span>
+              <span class="text-xs text-subtle font-semibold">${g.durationLabel}</span>
+            </div>
+            <h3 class="font-serif text-xl font-bold mt-3">${g.icon} ${g.title}</h3>
+            <p class="text-sm text-muted mt-2" style="line-height:1.6;">${g.shortDesc}</p>
+          </div>
+          <div class="pt-2">
+            <button type="button" class="btn-primary" style="width:100%;" onclick="startMiniGame('${g.id}')">Chơi ngay →</button>
+          </div>
+        </div>
+      `).join('');
+    };
+
+    window.exitMiniGame = () => {
+      clearMgTimers();
+      window.initMiniGamesTab();
+    };
+
+    window.startMiniGame = async (gameId) => {
+      const cfg = await loadGamesConfig();
+      if (!cfg) return;
+      const g = cfg.games.find(x => x.id === gameId);
+      if (!g) return;
+      clearMgTimers();
+      mgSession.gameId = gameId;
+      mgSession.gameObj = g;
+      mgSession.roundIdx = 0;
+      mgSession.telemetry = [];
+
+      document.getElementById('mg-launcher-grid')?.classList.add('hidden');
+      document.getElementById('mg-report')?.classList.add('hidden');
+      document.getElementById('mg-stage')?.classList.remove('hidden');
+      document.getElementById('mg-stage-title').textContent = `${g.icon} ${g.title}`;
+
+      playMgTone(580, 0.08);
+      startMiniGameRound(0);
+    };
+
+    function startMgCountdown(durationSec, onTimeout) {
+      clearInterval(mgTimerInterval);
+      const totalMs = durationSec * 1000;
+      const start = performance.now();
+      const fill = document.getElementById('mg-timer-fill');
+      const txt = document.getElementById('mg-timer-text');
+      if (fill) fill.style.width = '100%';
+      if (txt) txt.textContent = `${durationSec.toFixed(1)}s`;
+
+      mgTimerInterval = setInterval(() => {
+        const elapsed = performance.now() - start;
+        const leftMs = Math.max(0, totalMs - elapsed);
+        const pct = (leftMs / totalMs) * 100;
+        if (fill) fill.style.width = `${pct}%`;
+        if (txt) txt.textContent = `${(leftMs / 1000).toFixed(1)}s`;
+        if (leftMs <= 0) {
+          clearInterval(mgTimerInterval);
+          mgTimerInterval = null;
+          onTimeout();
+        }
+      }, 60);
+    }
+
+    function finishMiniGameRound(timeoutFlag = false) {
+      clearMgTimers();
+      mgSession.canInteract = false;
+      const rCfg = mgSession.gameObj.rounds[mgSession.roundIdx];
+      mgSession.telemetry.push({
+        round_index: mgSession.roundIdx + 1,
+        selected_values: [...mgSession.selectedValues],
+        selection_order: [...mgSession.selectionOrder],
+        undo_count: mgSession.undoCount,
+        reaction_times_ms: [...mgSession.reactionTimesMs],
+        timeout_flag: timeoutFlag,
+        round_duration_ms: Math.round(performance.now() - mgSession.roundStartTs),
+        round_cfg: rCfg
+      });
+
+      if (timeoutFlag) playMgTone(320, 0.12, 'triangle');
+      else playMgTone(720, 0.08);
+
+      if (mgSession.roundIdx + 1 < mgSession.gameObj.rounds.length) {
+        mgSession.roundIdx += 1;
+        setTimeout(() => startMiniGameRound(mgSession.roundIdx), 280);
+      } else {
+        setTimeout(() => renderMiniGameReport(), 280);
+      }
+    }
+
+    function startMiniGameRound(idx) {
+      clearMgTimers();
+      const g = mgSession.gameObj;
+      const r = g.rounds[idx];
+      mgSession.selectedValues = [];
+      mgSession.selectionOrder = [];
+      mgSession.reactionTimesMs = [];
+      mgSession.undoCount = 0;
+      mgSession.roundStartTs = performance.now();
+      mgSession.lastTapTs = mgSession.roundStartTs;
+      mgSession.canInteract = true;
+
+      document.getElementById('mg-stage-round').textContent = `Vòng ${idx + 1} / ${g.rounds.length}`;
+      document.getElementById('mg-stage-hint').textContent = r.hint || '';
+
+      const area = document.getElementById('mg-play-area');
+      if (!area) return;
+
+      if (g.id === 'word_snap') {
+        mgSession.currentWordsOrder = [...r.words];
+        renderWordSnapRound(r);
+        startMgCountdown(r.durationSec, () => finishMiniGameRound(true));
+      } else if (g.id === 'icon_cipher') {
+        mgSession.currentIconsOrder = [...r.icons];
+        renderIconCipherRound(r);
+        startMgCountdown(r.durationSec, () => finishMiniGameRound(true));
+        if (r.shuffleAtMs) {
+          mgAuxTimeout = setTimeout(() => {
+            if (!mgSession.canInteract) return;
+            mgSession.currentIconsOrder = [...mgSession.currentIconsOrder].sort(() => Math.random() - 0.5);
+            renderIconCipherRound(r);
+          }, r.shuffleAtMs);
+        }
+      } else if (g.id === 'first_glance') {
+        mgSession.canInteract = false;
+        mgSession.currentChoicesOrder = r.shuffleChoices
+          ? [...r.choices].sort(() => Math.random() - 0.5)
+          : [...r.choices];
+        area.innerHTML = `
+          <div style="border:1.5px solid var(--border-soft);border-radius:16px;padding:12px;background:#fff;">
+            ${r.svg}
+          </div>
+          <div class="text-center text-xs font-bold text-subtle">Hãy quan sát hình ảnh...</div>
+        `;
+        const fill = document.getElementById('mg-timer-fill');
+        const txt = document.getElementById('mg-timer-text');
+        if (fill) fill.style.width = '100%';
+        if (txt) txt.textContent = `${(r.viewMs / 1000).toFixed(1)}s`;
+        mgAuxTimeout = setTimeout(() => {
+          mgSession.canInteract = true;
+          mgSession.roundStartTs = performance.now();
+          mgSession.lastTapTs = mgSession.roundStartTs;
+          document.getElementById('mg-stage-hint').textContent = 'Cái nhìn đầu tiên bạn bắt được là gì?';
+          area.innerHTML = `
+            <div class="space-y-2">
+              ${mgSession.currentChoicesOrder.map((c, ci) => `
+                <button type="button" class="mg-chip" style="width:100%;text-align:left;" onclick="pickFirstGlanceChoice(${ci})">${c.label}</button>
+              `).join('')}
+            </div>
+          `;
+          startMgCountdown(r.answerSec, () => finishMiniGameRound(true));
+        }, r.viewMs);
+      } else if (g.id === 'snap_frame_phrase') {
+        mgSession.canInteract = false;
+        mgSession.currentWordsOrder = [...r.words];
+        area.innerHTML = `
+          <div style="border:1.5px solid var(--border-soft);border-radius:16px;padding:12px;background:#fff;">
+            ${r.svg}
+          </div>
+          <div class="text-center text-xs font-bold text-subtle">Ghi nhận khoảnh khắc...</div>
+        `;
+        mgAuxTimeout = setTimeout(() => {
+          mgSession.canInteract = true;
+          mgSession.roundStartTs = performance.now();
+          mgSession.lastTapTs = mgSession.roundStartTs;
+          renderSnapFramePhraseChoices(r);
+          startMgCountdown(r.answerSec, () => finishMiniGameRound(true));
+        }, r.viewMs);
+      }
+    }
+
+    // --- Game 1: word_snap ---
+    function renderWordSnapRound(r) {
+      const area = document.getElementById('mg-play-area');
+      if (!area) return;
+      const preview = mgSession.selectedValues.length
+        ? mgSession.selectedValues.map(w => `<span style="background:#6E5A7A;color:#fff;padding:5px 11px;border-radius:999px;font-size:13.5px;font-weight:600;">${w.text}</span>`).join(' ')
+        : '<span class="text-xs text-subtle">Chạm các từ bên dưới theo thứ tự bạn muốn...</span>';
+      area.innerHTML = `
+        <div style="min-height:52px;padding:10px 14px;border:1.5px dashed #CBD5E1;border-radius:14px;background:#FAF8FB;display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
+          ${preview}
+        </div>
+        <div class="flex flex-wrap gap-2">
+          ${mgSession.currentWordsOrder.map((w, wi) => {
+            const isSel = mgSession.selectedValues.some(s => s.text === w.text);
+            const cls = w.type === 'noise' ? 'mg-chip noise' : `mg-chip${isSel ? ' selected' : ''}`;
+            return `<button type="button" class="${cls}" onclick="tapWordSnapChip(${wi})">${w.label || w.text}</button>`;
+          }).join('')}
+        </div>
+        <div class="flex flex-wrap justify-between gap-2 pt-2">
+          <button type="button" class="btn-soft" onclick="undoWordSnap()" style="font-size:13px;">↩ Làm lại</button>
+          <button type="button" class="btn-primary" onclick="finishMiniGameRound(false)" style="font-size:13px;">✓ Chốt câu</button>
+        </div>
+      `;
+    }
+
+    window.tapWordSnapChip = (idx) => {
+      if (!mgSession.canInteract) return;
+      const r = mgSession.gameObj.rounds[mgSession.roundIdx];
+      const w = mgSession.currentWordsOrder[idx];
+      if (!w) return;
+      const now = performance.now();
+      mgSession.reactionTimesMs.push(Math.round(now - mgSession.lastTapTs));
+      mgSession.lastTapTs = now;
+
+      if (w.type === 'noise') {
+        playMgTone(260, 0.1, 'sawtooth');
+        mgSession.currentWordsOrder = [...mgSession.currentWordsOrder].sort(() => Math.random() - 0.5);
+        renderWordSnapRound(r);
+        return;
+      }
+      const existingIdx = mgSession.selectedValues.findIndex(s => s.text === w.text);
+      if (existingIdx >= 0) {
+        mgSession.selectedValues.splice(existingIdx, 1);
+        mgSession.undoCount += 1;
+        playMgTone(400, 0.05);
+      } else {
+        mgSession.selectedValues.push(w);
+        mgSession.selectionOrder.push(w.text);
+        playMgTone(560 + mgSession.selectedValues.length * 40, 0.05);
+      }
+      renderWordSnapRound(r);
+    };
+
+    window.undoWordSnap = () => {
+      if (!mgSession.canInteract || mgSession.selectedValues.length === 0) return;
+      mgSession.selectedValues.pop();
+      mgSession.undoCount += 1;
+      playMgTone(380, 0.05);
+      renderWordSnapRound(mgSession.gameObj.rounds[mgSession.roundIdx]);
+    };
+
+    // --- Game 2: icon_cipher ---
+    function renderIconCipherRound(r) {
+      const area = document.getElementById('mg-play-area');
+      if (!area) return;
+      let statusLine = '';
+      if (r.mode === 'opposites') {
+        statusLine = mgSession.selectedValues.length === 0
+          ? 'Bước 1/2: Chạm 1 biểu tượng muốn <b>Giữ lại</b>'
+          : 'Bước 2/2: Chạm 1 biểu tượng muốn <b>Buông bớt</b>';
+      } else {
+        statusLine = `Đã chọn: ${mgSession.selectedValues.length} / ${r.targetCount} ${mgSession.selectedValues.join(' → ')}`;
+      }
+      area.innerHTML = `
+        <div class="text-xs font-bold text-subtle" style="background:#FAF8FB;padding:8px 12px;border-radius:10px;">${statusLine}</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(95px,1fr));gap:10px;">
+          ${mgSession.currentIconsOrder.map((ico, ii) => {
+            const isSel = mgSession.selectedValues.includes(ico);
+            return `<button type="button" class="mg-icon-btn${isSel ? ' selected' : ''}" onclick="tapIconCipher(${ii})"><span>${ico}</span></button>`;
+          }).join('')}
+        </div>
+        <div class="flex justify-between pt-2">
+          <button type="button" class="btn-soft" onclick="undoIconCipher()" style="font-size:13px;">↩ Làm lại</button>
+        </div>
+      `;
+    }
+
+    window.tapIconCipher = (idx) => {
+      if (!mgSession.canInteract) return;
+      const r = mgSession.gameObj.rounds[mgSession.roundIdx];
+      const ico = mgSession.currentIconsOrder[idx];
+      if (!ico) return;
+      const now = performance.now();
+      mgSession.reactionTimesMs.push(Math.round(now - mgSession.lastTapTs));
+      mgSession.lastTapTs = now;
+
+      if (mgSession.selectedValues.includes(ico)) {
+        mgSession.selectedValues = mgSession.selectedValues.filter(x => x !== ico);
+        mgSession.undoCount += 1;
+        playMgTone(390, 0.05);
+        renderIconCipherRound(r);
+        return;
+      }
+
+      mgSession.selectedValues.push(ico);
+      mgSession.selectionOrder.push(ico);
+      playMgTone(580 + mgSession.selectedValues.length * 55, 0.06);
+      renderIconCipherRound(r);
+
+      if (mgSession.selectedValues.length >= r.targetCount) {
+        setTimeout(() => finishMiniGameRound(false), 180);
+      }
+    };
+
+    window.undoIconCipher = () => {
+      if (!mgSession.canInteract || mgSession.selectedValues.length === 0) return;
+      mgSession.selectedValues.pop();
+      mgSession.undoCount += 1;
+      playMgTone(380, 0.05);
+      renderIconCipherRound(mgSession.gameObj.rounds[mgSession.roundIdx]);
+    };
+
+    // --- Game 3: first_glance ---
+    window.pickFirstGlanceChoice = (idx) => {
+      if (!mgSession.canInteract) return;
+      const choice = mgSession.currentChoicesOrder[idx];
+      if (!choice) return;
+      const now = performance.now();
+      mgSession.reactionTimesMs.push(Math.round(now - mgSession.lastTapTs));
+      mgSession.selectedValues = [choice];
+      mgSession.selectionOrder = [choice.id];
+      playMgTone(640, 0.07);
+      finishMiniGameRound(false);
+    };
+
+    // --- Game 4: snap_frame_phrase ---
+    function renderSnapFramePhraseChoices(r) {
+      const area = document.getElementById('mg-play-area');
+      if (!area) return;
+      const selTxt = mgSession.selectedValues.length
+        ? mgSession.selectedValues.map(w => w.text).join(' · ')
+        : 'Chưa chọn từ nào';
+      area.innerHTML = `
+        <div class="text-xs font-bold text-subtle" style="background:#FAF8FB;padding:8px 12px;border-radius:10px;">
+          Đã chọn (${mgSession.selectedValues.length}/${r.maxSelect}): <span style="color:#4A3F55;">${selTxt}</span>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          ${mgSession.currentWordsOrder.map((w, wi) => {
+            const isSel = mgSession.selectedValues.some(s => s.text === w.text);
+            return `<button type="button" class="mg-chip${isSel ? ' selected' : ''}" onclick="tapSnapPhraseChip(${wi})">${w.text}</button>`;
+          }).join('')}
+        </div>
+        <div class="flex flex-wrap justify-between gap-2 pt-2">
+          <button type="button" class="btn-soft" onclick="undoSnapPhrase()" style="font-size:13px;">↩ Làm lại</button>
+          <button type="button" class="btn-primary" onclick="finishMiniGameRound(false)" style="font-size:13px;">✓ Chốt cảm nhận</button>
+        </div>
+      `;
+    }
+
+    window.tapSnapPhraseChip = (idx) => {
+      if (!mgSession.canInteract) return;
+      const r = mgSession.gameObj.rounds[mgSession.roundIdx];
+      const w = mgSession.currentWordsOrder[idx];
+      if (!w) return;
+      const now = performance.now();
+      mgSession.reactionTimesMs.push(Math.round(now - mgSession.lastTapTs));
+      mgSession.lastTapTs = now;
+
+      const existingIdx = mgSession.selectedValues.findIndex(s => s.text === w.text);
+      if (existingIdx >= 0) {
+        mgSession.selectedValues.splice(existingIdx, 1);
+        mgSession.undoCount += 1;
+        playMgTone(390, 0.05);
+      } else {
+        if (mgSession.selectedValues.length >= r.maxSelect) {
+          mgSession.selectedValues.shift();
+          mgSession.undoCount += 1;
+        }
+        mgSession.selectedValues.push(w);
+        mgSession.selectionOrder.push(w.text);
+        playMgTone(580 + mgSession.selectedValues.length * 45, 0.06);
+      }
+      renderSnapFramePhraseChoices(r);
+    };
+
+    window.undoSnapPhrase = () => {
+      if (!mgSession.canInteract || mgSession.selectedValues.length === 0) return;
+      mgSession.selectedValues.pop();
+      mgSession.undoCount += 1;
+      playMgTone(380, 0.05);
+      renderSnapFramePhraseChoices(mgSession.gameObj.rounds[mgSession.roundIdx]);
+    };
+
+    // --- Unified 4-Block End-of-Game Report ---
+    function renderMiniGameReport() {
+      clearMgTimers();
+      document.getElementById('mg-stage')?.classList.add('hidden');
+      const reportEl = document.getElementById('mg-report');
+      if (!reportEl) return;
+      reportEl.classList.remove('hidden');
+
+      const g = mgSession.gameObj;
+      const tList = mgSession.telemetry;
+      const allRT = tList.flatMap(t => t.reaction_times_ms);
+      const avgRtMs = allRT.length ? Math.round(allRT.reduce((a, b) => a + b, 0) / allRT.length) : 0;
+      const onTimeCount = tList.filter(t => !t.timeout_flag).length;
+      const onTimePct = Math.round((onTimeCount / tList.length) * 100);
+      const totalUndos = tList.reduce((a, b) => a + b.undo_count, 0);
+
+      // Block 1: Gentle Label
+      let titleBadge = 'Giữ nhịp khá đều';
+      let badgeSub = 'Bạn thao tác ổn định, vừa đủ thời gian để cảm nhận từng lựa chọn.';
+      if (avgRtMs > 0 && avgRtMs < 1300 && onTimePct >= 80) {
+        titleBadge = 'Bắt nhịp chớp nhoáng';
+        badgeSub = 'Bạn phản hồi rất nhanh theo trực giác đầu tiên và ít do dự.';
+      } else if (totalUndos >= 3) {
+        titleBadge = 'Cân nhắc & Tinh chỉnh';
+        badgeSub = 'Bạn có xu hướng rà soát và điều chỉnh lại để câu trả lời khớp nhất với cảm nhận.';
+      }
+
+      // Block 2: 5-Round Visual Bars
+      const roundBarsHtml = tList.map(t => {
+        const rt = t.reaction_times_ms.length
+          ? Math.round(t.reaction_times_ms.reduce((a, b) => a + b, 0) / t.reaction_times_ms.length)
+          : t.round_duration_ms;
+        const speedScore = Math.max(20, Math.min(100, Math.round(100 - (rt / 45))));
+        return `
+          <div style="flex:1;min-width:48px;text-align:center;">
+            <div style="height:64px;display:flex;align-items:flex-end;justify-content:center;background:#F5F2F7;border-radius:8px;padding:4px;">
+              <div style="width:100%;height:${speedScore}%;background:${t.timeout_flag ? '#CBD5E1' : 'linear-gradient(180deg, #6E5A7A, #C08497)'};border-radius:6px;"></div>
+            </div>
+            <div class="text-xs font-bold mt-1" style="color:#4A3F55;">V${t.round_index}</div>
+            <div style="font-size:10.5px;color:#6B7280;">${(rt / 1000).toFixed(1)}s</div>
+          </div>
+        `;
+      }).join('');
+
+      // Block 3: Game-specific behavioral interpretation
+      let insightsHtml = '';
+      if (g.id === 'word_snap') {
+        const firstWords = tList.map(t => t.selected_values[0]?.text).filter(Boolean);
+        let selfPos = 'chưa xuất hiện rõ';
+        let condCount = 0;
+        tList.forEach(t => {
+          t.selected_values.forEach((w, wi) => {
+            if (w.type === 'conditional') condCount++;
+            if (w.type === 'self') {
+              if (wi === 0) selfPos = 'thường đặt ở đầu câu';
+              else if (wi >= t.selected_values.length - 1) selfPos = 'thường đặt ở cuối câu';
+              else if (selfPos === 'chưa xuất hiện rõ') selfPos = 'thường đặt ở giữa câu';
+            }
+          });
+        });
+        insightsHtml = `
+          <div class="space-y-2 text-sm text-muted">
+            <p><b>• Nhịp ghép câu:</b> Các từ bạn chạm đầu tiên qua các vòng là <i>${firstWords.length ? firstWords.join(', ') : '—'}</i>, cho thấy cách bạn mở đầu suy nghĩ khá tự nhiên.</p>
+            <p><b>• Điểm neo chú ý:</b> Từ chỉ bản thân ("tôi/mình") <b>${selfPos}</b>; tần suất dùng từ điều kiện/phủ định là <b>${condCount} lần</b> và số lần đổi ý là <b>${totalUndos}</b>.</p>
+            <p><b>• Câu hỏi gợi mở:</b> <i>"Nếu không bị giới hạn 5–8 giây, câu bạn vừa ghép có điều gì muốn nói thêm với chính mình hôm nay không?"</i></p>
+          </div>
+        `;
+      } else if (g.id === 'icon_cipher') {
+        const pickedIcons = tList.flatMap(t => t.selected_values);
+        const freq = {};
+        pickedIcons.forEach(i => { freq[i] = (freq[i] || 0) + 1; });
+        const topIcon = Object.entries(freq).sort((a, b) => b[1] - a[1])[0]?.[0] || '🕯️';
+        const meanings = g.meanings || {};
+        const uniqueIcons = [...new Set(pickedIcons)].slice(0, 6);
+        const metaphorCards = uniqueIcons.map(ico => {
+          const m = meanings[ico] || { name: ico, metaphor: 'Biểu tượng mang dấu ấn riêng của bạn.' };
+          return `<div style="background:#FAF8FB;border:1px solid #EAE2EE;border-radius:12px;padding:10px 12px;font-size:12.5px;"><b>${ico} ${m.name}:</b> ${m.metaphor}</div>`;
+        }).join('');
+        insightsHtml = `
+          <div class="space-y-3 text-sm text-muted">
+            <p><b>• Biểu tượng nổi bật nhất:</b> <span style="font-size:20px;">${topIcon}</span> (${meanings[topIcon]?.name || ''}) — xuất hiện nổi bật trong chuỗi lựa chọn của bạn.</p>
+            <p><b>• Cách nối các ẩn dụ (tham khảo tự liên hệ, không phải ý nghĩa cố định):</b></p>
+            <div class="grid-2">${metaphorCards}</div>
+            <p><b>• Gợi ý suy ngẫm nhẹ:</b> <i>"Trong những biểu tượng bạn vừa chạm, hình ảnh nào khiến bạn muốn giữ bên mình nhất cho tuần này?"</i></p>
+          </div>
+        `;
+      } else if (g.id === 'first_glance') {
+        const picked = tList.flatMap(t => t.selected_values);
+        const macroCnt = picked.filter(c => c.lens === 'macro').length;
+        const detailCnt = picked.filter(c => c.lens === 'detail').length;
+        const emoCnt = picked.filter(c => c.focus === 'emotion').length;
+        const strCnt = picked.filter(c => c.focus === 'structure').length;
+        const lensTxt = macroCnt >= detailCnt ? 'Bao quát tổng thể trước' : 'Bắt chi tiết nhỏ trước';
+        const focusTxt = emoCnt >= strCnt ? 'Nhạy với sắc thái cảm xúc/ánh sáng' : 'Nhạy với đường nét/cấu trúc';
+        insightsHtml = `
+          <div class="space-y-2 text-sm text-muted">
+            <p><b>• Lăng kính nhìn đầu tiên:</b> <b>${lensTxt}</b> (${macroCnt} tổng thể · ${detailCnt} chi tiết) và <b>${focusTxt}</b>.</p>
+            <p><b>• Tốc độ &amp; độ dứt khoát:</b> Trung bình <b>${(avgRtMs / 1000).toFixed(2)} giây/lựa chọn</b> với ${totalUndos} lần đổi ý.</p>
+            <p><b>• Nhận xét ngắn gọn:</b> Khi tiếp nhận thông tin mới chỉ trong ~1 giây, mắt bạn tự động neo vào điểm bạn thấy an toàn hoặc nổi bật nhất — đó là thói quen quan sát rất tự nhiên.</p>
+          </div>
+        `;
+      } else if (g.id === 'snap_frame_phrase') {
+        const pickedWords = tList.flatMap(t => t.selected_values);
+        const tones = { emotion: 0, action: 0, time: 0, space: 0 };
+        pickedWords.forEach(w => { if (tones[w.tone] !== undefined) tones[w.tone]++; });
+        const topTone = Object.entries(tones).sort((a, b) => b[1] - a[1])[0]?.[0];
+        const toneLabels = { emotion: 'Cảm xúc & Trạng thái', action: 'Hành động & Chuyển động', time: 'Dòng thời gian', space: 'Không gian & Bối cảnh' };
+        insightsHtml = `
+          <div class="space-y-2 text-sm text-muted">
+            <p><b>• Cách bạn gọi tên khoảnh khắc:</b> Bạn nghiêng nhiều về nhóm từ <b>${toneLabels[topTone] || 'Cảm xúc'}</b> (${pickedWords.map(w => w.text).slice(0, 6).join(', ')}...).</p>
+            <p><b>• Điểm giao thoa giữa hình và từ:</b> Sự kết hợp giữa bức ảnh lóe lên và các từ khóa bạn chọn cho thấy bạn thường đọc bầu không khí chung trước khi gán nhãn hành động.</p>
+            <p><b>• Gợi ý phản tư nhẹ:</b> <i>"Nếu đặt một tiêu đề 3 từ cho ngày hôm nay của bạn, bạn sẽ chọn 3 từ nào?"</i></p>
+          </div>
+        `;
+      }
+
+      reportEl.innerHTML = `
+        <div style="background:linear-gradient(135deg, #FFF8F4 0%, #F5ECF7 100%);border:1px solid #EADBE3;border-radius:16px;padding:18px 20px;">
+          <div class="text-xs font-bold text-subtle">KẾT QUẢ KHÁM PHÁ NHẸ NHÀNG · ${g.icon} ${g.title.toUpperCase()}</div>
+          <h2 class="font-serif text-2xl font-bold mt-1" style="color:#3B2B42;">✨ ${titleBadge}</h2>
+          <p class="text-sm text-muted mt-1">${badgeSub}</p>
+        </div>
+
+        <div>
+          <div class="text-xs font-bold text-subtle mb-2">CHỈ SỐ TÓM TẮT QUA 5 VÒNG</div>
+          <div class="grid-3" style="margin-bottom:14px;">
+            <div style="background:var(--bg-soft);padding:12px;border-radius:12px;text-align:center;">
+              <div class="text-xs text-subtle">Tốc độ TB</div>
+              <div class="font-serif text-xl font-bold mt-1">${(avgRtMs / 1000).toFixed(2)}s</div>
+            </div>
+            <div style="background:var(--bg-soft);padding:12px;border-radius:12px;text-align:center;">
+              <div class="text-xs text-subtle">Đúng giờ</div>
+              <div class="font-serif text-xl font-bold mt-1">${onTimePct}%</div>
+            </div>
+            <div style="background:var(--bg-soft);padding:12px;border-radius:12px;text-align:center;">
+              <div class="text-xs text-subtle">Số lần đổi ý</div>
+              <div class="font-serif text-xl font-bold mt-1">${totalUndos}</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;">${roundBarsHtml}</div>
+        </div>
+
+        <div style="border-top:1px solid var(--border-soft);padding-top:16px;">
+          <div class="text-xs font-bold text-subtle mb-2">DIỄN GIẢI HÀNH VI &amp; ẨN DỤ THAM KHẢO</div>
+          ${insightsHtml}
+          <div class="text-xs text-subtle mt-3" style="font-style:italic;">* Ghi chú: Báo cáo này chỉ mang tính chất giải trí và gợi mở tự suy ngẫm, không phải kết quả chẩn đoán tâm lý lâm sàng.</div>
+        </div>
+
+        <div class="flex flex-wrap gap-2 pt-2" style="border-top:1px solid var(--border-soft);">
+          <button type="button" class="btn-primary" onclick="startMiniGame('${g.id}')">🔄 Chơi lại</button>
+          <button type="button" class="btn-soft" onclick="initMiniGamesTab()">🎮 Chọn Mini-Game khác</button>
+          <button type="button" class="btn-soft" onclick="switchTab('pfc')">🧠 Luyện tập PFC</button>
+          <button type="button" class="btn-soft" onclick="switchTab('home')">🏠 Về Trang chủ</button>
+        </div>
+      `;
+    }
+
     function setupFirebaseListeners() {
       if (auth && fbAuthMod) {
         const { onAuthStateChanged } = fbAuthMod;
@@ -6991,6 +7700,10 @@
       }
       if (pathname === '/phong-lab-pfc') {
         window.switchTab('pfc', true);
+        return;
+      }
+      if (pathname === '/mini-game') {
+        window.switchTab('minigames', true);
         return;
       }
       if (pathname === '/cua-hang') {

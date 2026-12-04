@@ -1,0 +1,311 @@
+{
+  "meta": {
+    "version": "1.0.0",
+    "disclaimer": "Đây là các mini-game tương tác giải trí & khám phá phản xạ tâm lý nhẹ nhàng, không phải trắc nghiệm chuẩn hóa hay công cụ chẩn đoán lâm sàng."
+  },
+  "games": [
+    {
+      "id": "word_snap",
+      "title": "Ghép Nhanh 5–6 Từ",
+      "badge": "Ngôn ngữ & Phản xạ",
+      "icon": "🧩",
+      "shortDesc": "Chạm nhanh thứ tự 5–6 từ rời rạc để ghép thành cụm câu theo ý riêng trước khi hết giờ.",
+      "durationLabel": "~45 giây · 5 vòng",
+      "rounds": [
+        {
+          "round": 1,
+          "durationSec": 8,
+          "hint": "Vòng 1: Ghép nhanh 5 từ đơn giản theo trực giác",
+          "words": [
+            { "text": "Hôm nay", "type": "neutral" },
+            { "text": "mình", "type": "self" },
+            { "text": "cần", "type": "action" },
+            { "text": "một nhịp", "type": "emotion" },
+            { "text": "thở sâu", "type": "action" }
+          ]
+        },
+        {
+          "round": 2,
+          "durationSec": 7,
+          "hint": "Vòng 2: Có yếu tố điều kiện / phủ định — bạn ưu tiên vế nào?",
+          "words": [
+            { "text": "Nếu", "type": "conditional" },
+            { "text": "chưa", "type": "conditional" },
+            { "text": "tôi", "type": "self" },
+            { "text": "vội", "type": "action" },
+            { "text": "chỉ cần", "type": "conditional" },
+            { "text": "bình tĩnh", "type": "emotion" }
+          ]
+        },
+        {
+          "round": 3,
+          "durationSec": 6,
+          "hint": "Vòng 3: Sắc thái Hành động vs. Cảm xúc",
+          "words": [
+            { "text": "Tôi", "type": "self" },
+            { "text": "chọn", "type": "action" },
+            { "text": "lắng nghe", "type": "emotion" },
+            { "text": "bước tiếp", "type": "action" },
+            { "text": "dịu dàng", "type": "emotion" },
+            { "text": "nhưng", "type": "conditional" }
+          ]
+        },
+        {
+          "round": 4,
+          "durationSec": 6,
+          "hint": "Vòng 4: Tránh từ nhiễu nhấp nháy! Bấm nhầm sẽ xáo trộn vị trí",
+          "words": [
+            { "text": "Đừng", "type": "conditional" },
+            { "text": "giữ", "type": "action" },
+            { "text": "nỗi lo", "type": "emotion" },
+            { "text": "mình", "type": "self" },
+            { "text": "quá lâu", "type": "neutral" },
+            { "text": "XÁO_TRỘN", "type": "noise", "label": "⚡ Nhiễu!" }
+          ]
+        },
+        {
+          "round": 5,
+          "durationSec": 5,
+          "hint": "Vòng 5 (Nước rút 5s): Lựa chọn, ranh giới & tương lai",
+          "words": [
+            { "text": "Ngày mai", "type": "neutral" },
+            { "text": "tôi", "type": "self" },
+            { "text": "đặt ranh giới", "type": "action" },
+            { "text": "vì", "type": "conditional" },
+            { "text": "sự bình yên", "type": "emotion" },
+            { "text": "bắt đầu", "type": "action" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "icon_cipher",
+      "title": "Mật Mã Biểu Tượng Đời Thực",
+      "badge": "Ẩn dụ & Trực giác",
+      "icon": "🗝️",
+      "shortDesc": "Chạm hoặc ghép chuỗi biểu tượng theo nhịp đếm ngược để mở khóa ý nghĩa ẩn dụ tham khảo.",
+      "durationLabel": "~50 giây · 5 vòng",
+      "meanings": {
+        "🗝️": { "name": "Chìa khóa", "metaphor": "Khả năng tự mở lối hoặc tìm điểm chốt cho một nút thắt đang vướng." },
+        "🌊": { "name": "Sóng nước", "metaphor": "Dòng chảy cảm xúc tự nhiên — khi êm dịu, khi dâng trào cần được lắng nghe." },
+        "🕯️": { "name": "Ngọn nến", "metaphor": "Sự ấm áp, soi sáng vùng tối nội tâm hoặc nhu cầu được sưởi ấm." },
+        "🧭": { "name": "La bàn", "metaphor": "Nhu cầu tìm lại phương hướng, giá trị cốt lõi giữa nhiều lựa chọn." },
+        "🌱": { "name": "Mầm non", "metaphor": "Sự bắt đầu mới, khả năng phục hồi âm thầm sau giai đoạn mệt mỏi." },
+        "🪨": { "name": "Hòn đá", "metaphor": "Điểm tựa vững chãi — hoặc một gánh nặng bạn đang mang trên vai." },
+        "🪟": { "name": "Cửa sổ", "metaphor": "Góc nhìn mới, mong muốn kết nối hoặc hít thở không khí thoáng đãng." },
+        "🕰️": { "name": "Đồng hồ", "metaphor": "Nhịp độ thời gian, áp lực deadline hoặc sự kiên nhẫn chờ đợi." },
+        "🎈": { "name": "Bóng bay", "metaphor": "Sự nhẹ nhõm, buông bớt gánh nặng để tâm trí được bay bổng." },
+        "🛡️": { "name": "Chiếc khiên", "metaphor": "Ranh giới bảo vệ bản thân trước những tác động gây quá tải." },
+        "☕": { "name": "Tách trà ấm", "metaphor": "Khoảng lặng tự chăm sóc, cho phép mình chậm lại một nhịp." },
+        "🌉": { "name": "Cây cầu", "metaphor": "Sự kết nối giữa quá khứ và hiện tại, hoặc giữa mình với người khác." }
+      },
+      "rounds": [
+        {
+          "round": 1,
+          "mode": "pick_one",
+          "durationSec": 9,
+          "hint": "Vòng 1: Chọn 1 biểu tượng gợi cảm giác 'bình yên' nhất với bạn lúc này",
+          "targetCount": 1,
+          "icons": ["🕯️", "🌊", "🗝️", "🧭"]
+        },
+        {
+          "round": 2,
+          "mode": "sequence",
+          "durationSec": 5,
+          "hint": "Vòng 2 (5 giây): Ghép 2 biểu tượng theo thứ tự Trước → Sau (Chạm 2 biểu tượng)",
+          "targetCount": 2,
+          "icons": ["🌱", "🪨", "🪟", "🕰️"]
+        },
+        {
+          "round": 3,
+          "mode": "shuffle_pick",
+          "durationSec": 7,
+          "shuffleAtMs": 2000,
+          "hint": "Vòng 3: Chọn 2 biểu tượng bạn thấy gần gũi (chú ý vị trí sẽ đổi nhẹ sau 2 giây!)",
+          "targetCount": 2,
+          "icons": ["☕", "🎈", "🛡️", "🌉", "🕯️", "🧭"]
+        },
+        {
+          "round": 4,
+          "mode": "opposites",
+          "durationSec": 8,
+          "hint": "Vòng 4 (4s/lượt): Chọn 1 biểu tượng muốn 'Giữ lại' rồi 1 biểu tượng muốn 'Buông bớt'",
+          "targetCount": 2,
+          "icons": ["🪨", "🎈", "🛡️", "🌊", "🗝️", "🕰️"]
+        },
+        {
+          "round": 5,
+          "mode": "map_chain",
+          "durationSec": 9,
+          "hint": "Vòng 5 (Bản đồ 3 chặng): Chạm 3 biểu tượng tạo hành trình của riêng bạn",
+          "targetCount": 3,
+          "icons": ["🌱", "🧭", "🌉", "☕", "🪟", "🕯️"]
+        }
+      ]
+    },
+    {
+      "id": "first_glance",
+      "title": "Chớp Mắt Thấy Gì?",
+      "badge": "Thị giác & Ấn tượng đầu",
+      "icon": "👁️",
+      "shortDesc": "Quan sát hình đồ họa đa tầng trong chớp mắt, rồi chọn ấn tượng đầu tiên bạn bắt được.",
+      "durationLabel": "~45 giây · 5 vòng",
+      "rounds": [
+        {
+          "round": 1,
+          "viewMs": 1900,
+          "answerSec": 7,
+          "hint": "Vòng 1: Quan sát kỹ trong ~1.9 giây...",
+          "svg": "<svg viewBox='0 0 260 160' width='100%' height='160' xmlns='http://www.w3.org/2000/svg'><rect width='260' height='160' rx='14' fill='#FAF5FF'/><circle cx='130' cy='76' r='44' fill='#F59E0B' opacity='0.85'/><path d='M40 130 Q130 65 220 130 Z' fill='#584663'/></svg>",
+          "choices": [
+            { "id": "sun", "label": "Mặt trời tròn rực rỡ", "lens": "detail", "focus": "emotion" },
+            { "id": "mountain", "label": "Ngọn đồi vững chãi phía trước", "lens": "macro", "focus": "structure" },
+            { "id": "both", "label": "Bình minh lên sau ngọn đồi", "lens": "macro", "focus": "emotion" }
+          ]
+        },
+        {
+          "round": 2,
+          "viewMs": 1350,
+          "answerSec": 7,
+          "hint": "Vòng 2: Thời gian xem còn ~1.35 giây!",
+          "svg": "<svg viewBox='0 0 260 160' width='100%' height='160' xmlns='http://www.w3.org/2000/svg'><rect width='260' height='160' rx='14' fill='#F0F9FF'/><rect x='55' y='28' width='150' height='104' rx='12' fill='#FFFFFF' stroke='#0284C7' stroke-width='3'/><line x1='130' y1='28' x2='130' y2='132' stroke='#0284C7' stroke-width='2'/><circle cx='92' cy='62' r='10' fill='#FBBF24'/><path d='M155 102 Q170 84 185 102' stroke='#0F766E' stroke-width='3' fill='none'/><circle cx='170' cy='70' r='6' fill='#FB7185'/></svg>",
+          "choices": [
+            { "id": "window", "label": "Khung cửa sổ chia đôi cân đối", "lens": "macro", "focus": "structure" },
+            { "id": "dot_pink", "label": "Chấm hồng nhỏ bên phải", "lens": "detail", "focus": "emotion" },
+            { "id": "sun_left", "label": "Hình tròn vàng góc trái", "lens": "detail", "focus": "structure" },
+            { "id": "smile_arc", "label": "Đường cong màu xanh ngọc", "lens": "detail", "focus": "emotion" }
+          ]
+        },
+        {
+          "round": 3,
+          "viewMs": 1200,
+          "answerSec": 6,
+          "hint": "Vòng 3: Hình đa tầng — Tổng thể lớn hay chi tiết ẩn?",
+          "svg": "<svg viewBox='0 0 260 160' width='100%' height='160' xmlns='http://www.w3.org/2000/svg'><rect width='260' height='160' rx='14' fill='#FFF1F2'/><path d='M60 130 C60 55, 200 55, 200 130' fill='#6E5A7A' opacity='0.22'/><circle cx='130' cy='80' r='36' fill='#6E5A7A'/><circle cx='118' cy='72' r='5' fill='#FFF'/><circle cx='142' cy='72' r='5' fill='#FFF'/><path d='M118 90 Q130 100 142 90' stroke='#FFF' stroke-width='3' fill='none' stroke-linecap='round'/><polygon points='210,30 218,46 202,46' fill='#F59E0B'/></svg>",
+          "choices": [
+            { "id": "arch", "label": "Vòm cung lớn bao bọc xung quanh", "lens": "macro", "focus": "structure" },
+            { "id": "face", "label": "Gương mặt đang mỉm cười ở giữa", "lens": "detail", "focus": "emotion" },
+            { "id": "star_corner", "label": "Tam giác vàng nhỏ ở góc trên", "lens": "detail", "focus": "structure" },
+            { "id": "warm_tone", "label": "Cảm giác ấm áp của gam màu hồng tím", "lens": "macro", "focus": "emotion" }
+          ]
+        },
+        {
+          "round": 4,
+          "viewMs": 1100,
+          "answerSec": 6,
+          "shuffleChoices": true,
+          "hint": "Vòng 4: Tương phản Sáng/Tối & Tĩnh/Động (Vị trí nút chọn có xáo nhẹ)",
+          "svg": "<svg viewBox='0 0 260 160' width='100%' height='160' xmlns='http://www.w3.org/2000/svg'><rect width='130' height='160' rx='14' fill='#1E1B2E'/><rect x='130' width='130' height='160' rx='14' fill='#FEF3C7'/><circle cx='65' cy='80' r='22' fill='#F8FAFC'/><path d='M155 45 L220 80 L155 115 Z' fill='#D97706'/></svg>",
+          "choices": [
+            { "id": "contrast", "label": "Sự đối lập hai nửa Sáng – Tối", "lens": "macro", "focus": "structure" },
+            { "id": "calm_moon", "label": "Vòng tròn tĩnh lặng bên nền tối", "lens": "detail", "focus": "emotion" },
+            { "id": "arrow_move", "label": "Mũi tên chuyển động mạnh mẽ bên phải", "lens": "detail", "focus": "structure" },
+            { "id": "warm_light", "label": "Ánh sáng vàng rực ở nửa bên phải", "lens": "macro", "focus": "emotion" }
+          ]
+        },
+        {
+          "round": 5,
+          "viewMs": 950,
+          "answerSec": 5,
+          "hint": "Vòng 5 (~1 giây): Hình trừu tượng nhiều lớp — Bấm ngay ấn tượng đầu!",
+          "svg": "<svg viewBox='0 0 260 160' width='100%' height='160' xmlns='http://www.w3.org/2000/svg'><rect width='260' height='160' rx='14' fill='#ECFDF5'/><circle cx='95' cy='82' r='42' fill='#0D9488' opacity='0.45'/><circle cx='160' cy='78' r='42' fill='#6366F1' opacity='0.45'/><path d='M40 120 Q130 20 220 120' stroke='#F43F5E' stroke-width='3.5' fill='none'/><circle cx='130' cy='80' r='7' fill='#FFFFFF'/></svg>",
+          "choices": [
+            { "id": "overlap", "label": "Hai vòng tròn giao thoa ở giữa", "lens": "macro", "focus": "structure" },
+            { "id": "red_wave", "label": "Đường cong đỏ vút qua bức tranh", "lens": "detail", "focus": "emotion" },
+            { "id": "center_dot", "label": "Điểm sáng trắng nhỏ ngay tâm", "lens": "detail", "focus": "structure" },
+            { "id": "harmony", "label": "Tổng thể hài hòa, nhẹ nhõm", "lens": "macro", "focus": "emotion" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "snap_frame_phrase",
+      "title": "Ghép Ảnh & Câu 5–6 Từ",
+      "badge": "Hình ảnh & Ngôn từ",
+      "icon": "🖼️",
+      "shortDesc": "Lóe lên một khung hình trong chớp mắt — chọn nhanh 2–3 từ gọi tên khoảnh khắc theo cảm nhận của bạn.",
+      "durationLabel": "~50 giây · 5 vòng",
+      "rounds": [
+        {
+          "round": 1,
+          "viewMs": 2000,
+          "answerSec": 8,
+          "maxSelect": 3,
+          "hint": "Vòng 1: Chọn 2–3 từ gọi tên khung hình quen thuộc vừa lóe lên",
+          "svg": "<svg viewBox='0 0 260 150' width='100%' height='150' xmlns='http://www.w3.org/2000/svg'><rect width='260' height='150' rx='14' fill='#FFFBEB'/><circle cx='130' cy='90' r='28' fill='#F59E0B'/><rect x='95' y='110' width='70' height='12' rx='6' fill='#78350F'/><path d='M110 55 Q120 40 115 28 M140 52 Q150 38 145 25' stroke='#D97706' stroke-width='3' fill='none' stroke-linecap='round'/></svg>",
+          "words": [
+            { "text": "Ấm áp", "tone": "emotion" },
+            { "text": "Buổi sáng", "tone": "time" },
+            { "text": "Nghỉ ngơi", "tone": "action" },
+            { "text": "Một mình", "tone": "space" },
+            { "text": "Nhẹ nhàng", "tone": "emotion" }
+          ]
+        },
+        {
+          "round": 2,
+          "viewMs": 1600,
+          "answerSec": 7,
+          "maxSelect": 3,
+          "hint": "Vòng 2: Khung hình cảm xúc — chọn 2–3 từ khớp cảm nhận nhất",
+          "svg": "<svg viewBox='0 0 260 150' width='100%' height='150' xmlns='http://www.w3.org/2000/svg'><rect width='260' height='150' rx='14' fill='#EEF2FF'/><path d='M50 110 Q130 30 210 110' stroke='#6366F1' stroke-width='5' fill='none'/><circle cx='130' cy='70' r='16' fill='#EC4899' opacity='0.8'/><path d='M30 128 L230 128' stroke='#94A3B8' stroke-width='2' stroke-dasharray='6 4'/></svg>",
+          "words": [
+            { "text": "Kết nối", "tone": "emotion" },
+            { "text": "Vượt qua", "tone": "action" },
+            { "text": "Chờ đợi", "tone": "time" },
+            { "text": "Khoảng cách", "tone": "space" },
+            { "text": "Hy vọng", "tone": "emotion" },
+            { "text": "Bền bỉ", "tone": "action" }
+          ]
+        },
+        {
+          "round": 3,
+          "viewMs": 1400,
+          "answerSec": 7,
+          "maxSelect": 3,
+          "hint": "Vòng 3: Có chi tiết ẩn & yếu tố thời gian/không gian",
+          "svg": "<svg viewBox='0 0 260 150' width='100%' height='150' xmlns='http://www.w3.org/2000/svg'><rect width='260' height='150' rx='14' fill='#F0FDFA'/><circle cx='130' cy='75' r='44' fill='#FFFFFF' stroke='#0D9488' stroke-width='4'/><line x1='130' y1='75' x2='130' y2='45' stroke='#0F172A' stroke-width='3' stroke-linecap='round'/><line x1='130' y1='75' x2='154' y2='86' stroke='#F43F5E' stroke-width='3' stroke-linecap='round'/><circle cx='215' cy='32' r='6' fill='#14B8A6'/></svg>",
+          "words": [
+            { "text": "Ngay lúc này", "tone": "time" },
+            { "text": "Ở đây", "tone": "space" },
+            { "text": "Chậm lại", "tone": "action" },
+            { "text": "Hối hả", "tone": "emotion" },
+            { "text": "Sắp tới", "tone": "time" },
+            { "text": "Tĩnh lặng", "tone": "emotion" }
+          ]
+        },
+        {
+          "round": 4,
+          "viewMs": 1200,
+          "answerSec": 6,
+          "maxSelect": 3,
+          "hint": "Vòng 4: Hình hai nghĩa & các cặp từ đối lập",
+          "svg": "<svg viewBox='0 0 260 150' width='100%' height='150' xmlns='http://www.w3.org/2000/svg'><rect width='260' height='150' rx='14' fill='#1E293B'/><path d='M130 20 C165 55, 165 95, 130 130 C95 95, 95 55, 130 20 Z' fill='#38BDF8' opacity='0.85'/><circle cx='130' cy='75' r='14' fill='#FDE047'/></svg>",
+          "words": [
+            { "text": "Giữ lại", "tone": "action" },
+            { "text": "Buông ra", "tone": "action" },
+            { "text": "Sáng rõ", "tone": "emotion" },
+            { "text": "Mơ hồ", "tone": "emotion" },
+            { "text": "Bên trong", "tone": "space" },
+            { "text": "Bên ngoài", "tone": "space" }
+          ]
+        },
+        {
+          "round": 5,
+          "viewMs": 1000,
+          "answerSec": 5,
+          "maxSelect": 3,
+          "hint": "Vòng 5 (Nhịp nhanh 5s): Chốt ấn tượng cuối cùng cho bức tranh của bạn!",
+          "svg": "<svg viewBox='0 0 260 150' width='100%' height='150' xmlns='http://www.w3.org/2000/svg'><rect width='260' height='150' rx='14' fill='#FDF4FF'/><path d='M35 115 L95 55 L145 92 L225 32' stroke='#9333EA' stroke-width='4.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/><circle cx='225' cy='32' r='8' fill='#F59E0B'/></svg>",
+          "words": [
+            { "text": "Bước tới", "tone": "action" },
+            { "text": "Tự do", "tone": "emotion" },
+            { "text": "Hôm nay", "tone": "time" },
+            { "text": "Đủ đầy", "tone": "emotion" },
+            { "text": "Đổi mới", "tone": "action" },
+            { "text": "Bình an", "tone": "emotion" }
+          ]
+        }
+      ]
+    }
+  ]
+}
