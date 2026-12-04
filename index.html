@@ -1109,12 +1109,12 @@
             </div>
           </div>
 
-          <aside class="sci-index-panel" aria-label="Chuẩn mực và chỉ số khoa học">
+          <aside class="sci-index-panel" id="sci-index-panel-el" aria-label="Chuẩn mực và chỉ số khoa học">
             <div>
-              <div class="text-xs font-bold text-subtle" style="letter-spacing:0.14em;text-transform:uppercase;">CHUẨN MỰC &amp; CẤU TRÚC NGHIÊN CỨU</div>
-              <div class="font-serif text-lg font-bold text-main mt-1" style="line-height:1.35;">Hệ quy chiếu Thực hành Khoa học</div>
+              <div id="sci-index-kicker-el" class="text-xs font-bold text-subtle" style="letter-spacing:0.14em;text-transform:uppercase;">CHUẨN MỰC &amp; CẤU TRÚC NGHIÊN CỨU</div>
+              <div id="sci-index-title-el" class="font-serif text-lg font-bold text-main mt-1" style="line-height:1.35;">Hệ quy chiếu Thực hành Khoa học</div>
             </div>
-            <div class="mt-3">
+            <div id="sci-index-rows-el" class="mt-3">
               <div class="sci-index-row">
                 <div>
                   <div class="text-sm font-semibold text-main">Thang đo Tâm lý Chuẩn hóa</div>
@@ -1610,6 +1610,46 @@
           <div id="editor-hero-desc-zh" class="mt-1"></div>
         </div>
 
+        <!-- Scientific Standards & Research Index Panel Editor -->
+        <div style="padding:18px;border-radius:14px;background:var(--bg-soft);border:1px solid var(--border-soft);" class="space-y-3">
+          <div>
+            <h3 class="font-serif text-lg font-bold">Bảng Chuẩn mực &amp; Chỉ số Khoa học (Bên phải Hero Trang chủ)</h3>
+            <p class="text-xs text-muted">Chỉnh sửa nhãn tiêu đề và 4 dòng chỉ số nghiên cứu hiển thị ở khung bên phải phần giới thiệu đầu trang.</p>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label class="text-xs font-bold text-main">Nhãn phụ (Kicker)</label>
+              <input id="cms-sci-kicker" type="text" class="input-field mt-1" value="CHUẨN MỰC &amp; CẤU TRÚC NGHIÊN CỨU" />
+            </div>
+            <div>
+              <label class="text-xs font-bold text-main">Tiêu đề bảng</label>
+              <input id="cms-sci-title" type="text" class="input-field mt-1" value="Hệ quy chiếu Thực hành Khoa học" />
+            </div>
+          </div>
+          <div class="space-y-2">
+            <div class="grid-3" style="gap:10px;">
+              <input id="cms-sci-r0-title" type="text" class="input-field" placeholder="Dòng 1: Tiêu đề" />
+              <input id="cms-sci-r0-desc" type="text" class="input-field" placeholder="Dòng 1: Mô tả ngắn" />
+              <input id="cms-sci-r0-val" type="text" class="input-field" placeholder="Dòng 1: Giá trị (VD: 17+)" />
+            </div>
+            <div class="grid-3" style="gap:10px;">
+              <input id="cms-sci-r1-title" type="text" class="input-field" placeholder="Dòng 2: Tiêu đề" />
+              <input id="cms-sci-r1-desc" type="text" class="input-field" placeholder="Dòng 2: Mô tả ngắn" />
+              <input id="cms-sci-r1-val" type="text" class="input-field" placeholder="Dòng 2: Giá trị (VD: 10 Cấp)" />
+            </div>
+            <div class="grid-3" style="gap:10px;">
+              <input id="cms-sci-r2-title" type="text" class="input-field" placeholder="Dòng 3: Tiêu đề" />
+              <input id="cms-sci-r2-desc" type="text" class="input-field" placeholder="Dòng 3: Mô tả ngắn" />
+              <input id="cms-sci-r2-val" type="text" class="input-field" placeholder="Dòng 3: Giá trị (VD: 04)" />
+            </div>
+            <div class="grid-3" style="gap:10px;">
+              <input id="cms-sci-r3-title" type="text" class="input-field" placeholder="Dòng 4: Tiêu đề" />
+              <input id="cms-sci-r3-desc" type="text" class="input-field" placeholder="Dòng 4: Mô tả ngắn" />
+              <input id="cms-sci-r3-val" type="text" class="input-field" placeholder="Dòng 4: Giá trị (VD: APA · DSM)" />
+            </div>
+          </div>
+        </div>
+
         <!-- Bilingual Mission Bodies -->
         <div>
           <label class="text-xs font-bold text-main">Nội dung Câu chuyện &amp; Sứ mệnh (Tiếng Việt)</label>
@@ -1973,11 +2013,24 @@
       customI18nZh: {},
       mbtiCatImages: {},
       clinicalReferralText: "Nếu kết quả cho thấy bạn đang trải qua mức độ căng thẳng, lo âu hoặc mệt mỏi kéo dài, đây là lời nhắc dịu dàng rằng bạn hoàn toàn xứng đáng được lắng nghe và nâng đỡ. Bạn có thể cân nhắc chia sẻ với người thân tin cậy, chuyên viên tham vấn tâm lý hoặc bác sĩ chuyên khoa Tâm thần tại các cơ sở y tế uy tín (như Viện Sức khỏe Tâm thần - BV Bạch Mai, BV Tâm thần TP.HCM, hoặc gọi miễn phí 111 / 1800 599 920) để được đồng hành an toàn và khoa học.",
-      pfcBridgeText: "Gợi ý tiếp theo: Bạn có thể chuyển sang Phòng lab PFC để luyện tập trực tiếp các bài tập điều hòa chú ý, trí nhớ làm việc và ức chế suy nghĩ nhiễu giúp củng cố vỏ não trước trán."
+      pfcBridgeText: "Gợi ý tiếp theo: Bạn có thể chuyển sang Phòng lab PFC để luyện tập trực tiếp các bài tập điều hòa chú ý, trí nhớ làm việc và ức chế suy nghĩ nhiễu giúp củng cố vỏ não trước trán.",
+      sciPanel: {
+        kicker: "CHUẨN MỰC & CẤU TRÚC NGHIÊN CỨU",
+        title: "Hệ quy chiếu Thực hành Khoa học",
+        items: [
+          { title: "Thang đo Tâm lý Chuẩn hóa", desc: "DASS-21, GAD-7, PHQ-9, Big Five, ECR-R", value: "17+" },
+          { title: "Phòng lab Vỏ não Trước trán", desc: "Điều hòa nhận thức & ức chế xung động", value: "10 Cấp" },
+          { title: "Trụ cột Can thiệp Cốt lõi", desc: "Tập trung · Cảm xúc · Hành vi · Nội lực", value: "04" },
+          { title: "Tham chiếu Y văn Quốc tế", desc: "Chuẩn mực tâm lý học lâm sàng & thần kinh", value: "APA · DSM" }
+        ]
+      }
     };
     if (!siteConfig.customI18nVi) siteConfig.customI18nVi = {};
     if (!siteConfig.customI18nZh) siteConfig.customI18nZh = {};
     if (!siteConfig.mbtiCatImages) siteConfig.mbtiCatImages = {};
+    if (!siteConfig.sciPanel || !Array.isArray(siteConfig.sciPanel.items)) {
+      siteConfig.sciPanel = JSON.parse(JSON.stringify(DEFAULT_SITE_CONFIG.sciPanel));
+    }
     if (!siteConfig.clinicalReferralText) {
       siteConfig.clinicalReferralText = "Nếu kết quả cho thấy bạn đang trải qua mức độ căng thẳng, lo âu hoặc mệt mỏi kéo dài, đây là lời nhắc dịu dàng rằng bạn hoàn toàn xứng đáng được lắng nghe và nâng đỡ. Bạn có thể cân nhắc chia sẻ với người thân tin cậy, chuyên viên tham vấn tâm lý hoặc bác sĩ chuyên khoa Tâm thần tại các cơ sở y tế uy tín (như Viện Sức khỏe Tâm thần - BV Bạch Mai, BV Tâm thần TP.HCM, hoặc gọi miễn phí 111 / 1800 599 920) để được đồng hành an toàn và khoa học.";
     }
@@ -5059,6 +5112,53 @@
       if (cmsHero) cmsHero.value = siteConfig.heroTitle || '';
       const cmsHeroZh = document.getElementById('cms-hero-title-zh');
       if (cmsHeroZh) cmsHeroZh.value = siteConfig.heroTitleZh || '';
+      const sciCfg = (siteConfig.sciPanel && Array.isArray(siteConfig.sciPanel.items))
+        ? siteConfig.sciPanel
+        : DEFAULT_SITE_CONFIG.sciPanel;
+      const sciKickerEl = document.getElementById('sci-index-kicker-el');
+      if (sciKickerEl) sciKickerEl.textContent = sciCfg.kicker || '';
+      const sciTitleEl = document.getElementById('sci-index-title-el');
+      if (sciTitleEl) sciTitleEl.textContent = sciCfg.title || '';
+      const sciRowsEl = document.getElementById('sci-index-rows-el');
+      if (sciRowsEl) {
+        sciRowsEl.innerHTML = '';
+        (sciCfg.items || []).forEach((item, idx) => {
+          const row = document.createElement('div');
+          row.className = 'sci-index-row';
+          const left = document.createElement('div');
+          const t = document.createElement('div');
+          t.className = 'text-sm font-semibold text-main';
+          t.textContent = item.title || '';
+          const d = document.createElement('div');
+          d.className = 'text-xs text-muted';
+          d.textContent = item.desc || '';
+          left.appendChild(t);
+          left.appendChild(d);
+          const right = document.createElement('div');
+          const isLastBadge = idx === (sciCfg.items.length - 1) && (item.value || '').length > 6;
+          right.className = isLastBadge
+            ? 'text-xs font-bold text-subtle'
+            : 'font-serif text-xl font-bold text-accent';
+          right.style.whiteSpace = 'nowrap';
+          if (isLastBadge) right.style.letterSpacing = '0.06em';
+          right.textContent = item.value || '';
+          row.appendChild(left);
+          row.appendChild(right);
+          sciRowsEl.appendChild(row);
+        });
+      }
+      const cmsSciKicker = document.getElementById('cms-sci-kicker');
+      if (cmsSciKicker) cmsSciKicker.value = sciCfg.kicker || '';
+      const cmsSciTitle = document.getElementById('cms-sci-title');
+      if (cmsSciTitle) cmsSciTitle.value = sciCfg.title || '';
+      (sciCfg.items || []).slice(0, 4).forEach((item, idx) => {
+        const ti = document.getElementById(`cms-sci-r${idx}-title`);
+        const di = document.getElementById(`cms-sci-r${idx}-desc`);
+        const vi = document.getElementById(`cms-sci-r${idx}-val`);
+        if (ti) ti.value = item.title || '';
+        if (di) di.value = item.desc || '';
+        if (vi) vi.value = item.value || '';
+      });
       const secGemini = document.getElementById('sec-gemini-key');
       if (secGemini) secGemini.value = siteConfig.geminiApiKey || '';
       const secFb = document.getElementById('sec-firebase-key');
@@ -5817,6 +5917,15 @@
       siteConfig.heroDescZh = document.getElementById('editor-hero-desc-zh-area').innerHTML;
       siteConfig.missionBodyVi = document.getElementById('editor-mission-vi-area').innerHTML;
       siteConfig.missionBodyZh = document.getElementById('editor-mission-zh-area').innerHTML;
+      siteConfig.sciPanel = {
+        kicker: (document.getElementById('cms-sci-kicker')?.value || '').trim() || DEFAULT_SITE_CONFIG.sciPanel.kicker,
+        title: (document.getElementById('cms-sci-title')?.value || '').trim() || DEFAULT_SITE_CONFIG.sciPanel.title,
+        items: [0, 1, 2, 3].map((idx) => ({
+          title: (document.getElementById(`cms-sci-r${idx}-title`)?.value || '').trim(),
+          desc: (document.getElementById(`cms-sci-r${idx}-desc`)?.value || '').trim(),
+          value: (document.getElementById(`cms-sci-r${idx}-val`)?.value || '').trim()
+        })).filter(it => it.title || it.desc || it.value)
+      };
 
       document.querySelectorAll('.admin-i18n-input').forEach(inp => {
         const langKey = inp.dataset.lang;
