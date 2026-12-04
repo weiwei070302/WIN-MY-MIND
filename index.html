@@ -409,6 +409,9 @@
     .rich-sep { width: 1px; height: 20px; background: #E5E7EB; margin: 0 3px; display: inline-block; }
     .rich-color-wrap { display: inline-flex; align-items: center; gap: 2px; border: 1px solid #E5E7EB; border-radius: 6px; padding: 2px 5px; background: #F9FAFB; font-size: 12px; color: #374151; }
     .rich-color-wrap input[type="color"] { width: 18px; height: 18px; border: none; background: none; padding: 0; cursor: pointer; }
+    .rich-recent-colors { display: inline-flex; align-items: center; gap: 4px; padding: 2px 5px; border: 1px solid #E5E7EB; border-radius: 6px; background: #F9FAFB; }
+    .rich-toolbar button.rich-color-dot { width: 15px; height: 15px; padding: 0; border-radius: 999px; border: 1px solid rgba(0,0,0,0.18); flex-shrink: 0; transition: transform 0.12s ease; }
+    .rich-toolbar button.rich-color-dot:hover { transform: scale(1.18); border-color: #111827; }
     .rich-area {
       min-height: 130px;
       padding: 12px 14px;
@@ -2041,8 +2044,9 @@
                 <button type="button" title="Chỉ số trên (X²)" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'superscript')">X<sup>2</sup></button>
                 <label class="rich-color-wrap" title="Màu chữ">
                   <span><b>A</b></span>
-                  <input type="color" value="#1E293B" onmousedown="saveRichSelection('${cfg.id}')" onchange="execRichCmd('${cfg.id}', 'foreColor', this.value)" />
+                  <input type="color" value="#1E293B" onmousedown="saveRichSelection('${cfg.id}')" onchange="applyRichTextColor('${cfg.id}', this.value)" />
                 </label>
+                <span id="${cfg.id}-recent-colors" class="rich-recent-colors" data-editor-id="${cfg.id}" title="Màu chữ đã dùng gần đây"></span>
                 <label class="rich-color-wrap" title="Màu nền chữ (Highlight)">
                   <span>🖍️</span>
                   <input type="color" value="#FEF08A" onmousedown="saveRichSelection('${cfg.id}')" onchange="execRichCmd('${cfg.id}', 'hiliteColor', this.value)" />
@@ -2091,7 +2095,28 @@
           </div>
         `;
       });
+      renderAllRecentTextColors();
     }
+
+    let recentTextColors = safeParseStorage('wmm_recent_text_colors', null) || ['#241C29', '#6E5A7A', '#0284C7', '#DC2626', '#0F766E', '#B45309'];
+    function renderAllRecentTextColors() {
+      document.querySelectorAll('.rich-recent-colors').forEach(host => {
+        const edId = host.getAttribute('data-editor-id');
+        if (!edId) return;
+        host.innerHTML = recentTextColors.map(hex => `
+          <button type="button" class="rich-color-dot" title="Dùng màu gần đây: ${hex}" style="background:${hex};" onmousedown="event.preventDefault()" onclick="applyRichTextColor('${edId}', '${hex}')"></button>
+        `).join('');
+      });
+    }
+
+    window.applyRichTextColor = (editorId, hex) => {
+      if (!hex) return;
+      const norm = hex.toUpperCase();
+      window.execRichCmd(editorId, 'foreColor', norm);
+      recentTextColors = [norm, ...recentTextColors.filter(c => c.toUpperCase() !== norm)].slice(0, 7);
+      try { localStorage.setItem('wmm_recent_text_colors', JSON.stringify(recentTextColors)); } catch (e) {}
+      renderAllRecentTextColors();
+    };
 
     window.execRichCmd = (editorId, cmd, val = null) => {
       closeAllRichMenus();
