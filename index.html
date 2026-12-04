@@ -810,7 +810,8 @@
           Win My Mind kết nối hệ thống thang đo tâm lý chuẩn hóa, tri thức khoa học thần kinh và phòng lab rèn luyện vỏ não trước trán (PFC) 10 cấp độ giúp bạn nhận diện cảm xúc, điều hòa phản ứng và nuôi dưỡng nội lực bền vững.
         </div>
         <div class="flex flex-wrap gap-3 mt-6" style="padding-top:20px;border-top:1px solid var(--border-soft);">
-          <button type="button" class="btn-primary" onclick="switchTab('library')" data-i18n="hero_cta_scales">Khám phá Thang đo Tâm lý</button>
+          <button type="button" class="btn-primary" onclick="switchTab('library'); switchLibraryMode('scales');" data-i18n="hero_cta_scales">Khám phá Thang đo Tâm lý</button>
+          <button type="button" class="btn-soft" onclick="switchTab('library'); switchLibraryMode('articles');" data-i18n="hero_cta_articles">Đọc Tri thức Tâm lý</button>
           <button type="button" class="btn-soft" onclick="switchTab('pfc')" data-i18n="hero_cta_pfc">Vào Phòng lab PFC (10 Cấp độ)</button>
         </div>
       </div>
@@ -1712,6 +1713,7 @@
         cart_btn: "Giỏ",
         hero_kicker: "KHOA HỌC TÂM LÝ & THẦN KINH NHẬN THỨC",
         hero_cta_scales: "Khám phá Thang đo Tâm lý",
+        hero_cta_articles: "Đọc Tri thức Tâm lý",
         hero_cta_pfc: "Vào Phòng lab PFC (10 Cấp độ)",
         p1_tag: "TRỤ CỘT 01",
         p1_title: "Thang đo Tâm lý Chuẩn hóa",
@@ -1784,6 +1786,7 @@
         cart_btn: "购物车",
         hero_kicker: "心理科学与认知神经科学",
         hero_cta_scales: "探索标准化心理量表",
+        hero_cta_articles: "阅读心理专栏",
         hero_cta_pfc: "进入 PFC 实验室（10个等级）",
         p1_tag: "核心支柱 01",
         p1_title: "标准化心理测评量表",
@@ -4461,7 +4464,8 @@
       cart_btn: 'Nút Giỏ hàng',
       hero_kicker: 'Dòng nhỏ đầu trang chủ (Kicker)',
       hero_cta_scales: 'Nút chính 1 trang chủ',
-      hero_cta_pfc: 'Nút chính 2 trang chủ',
+      hero_cta_articles: 'Nút chính 2 trang chủ (Bài viết)',
+      hero_cta_pfc: 'Nút chính 3 trang chủ',
       p1_tag: 'Nhãn Trụ cột 01',
       p1_title: 'Tiêu đề Trụ cột 01',
       p1_desc: 'Mô tả Trụ cột 01',
