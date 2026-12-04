@@ -283,6 +283,38 @@
     .blog-prose blockquote { border-left: 3px solid var(--gold-accent); padding: 12px 18px; background: var(--bg-soft); border-radius: 0 6px 6px 0; margin: 18px 0; font-style: italic; color: var(--text-muted); }
     .blog-prose ul, .blog-prose ol { margin: 12px 0 18px 22px; line-height: 1.85; }
     .blog-prose img, .rich-area img { max-width: 100%; height: auto; border-radius: 12px; margin: 16px auto; display: block; object-fit: contain; }
+    .blog-prose table, .rich-area table {
+      width: 100% !important;
+      border-collapse: collapse !important;
+      border-spacing: 0 !important;
+      margin: 18px 0 !important;
+      font-family: inherit !important;
+      font-size: 14.5px !important;
+      line-height: 1.6 !important;
+      background: #FFFFFF !important;
+      border: 1px solid #CBD5E1 !important;
+    }
+    .blog-prose th, .blog-prose td, .rich-area th, .rich-area td {
+      border: 1px solid #CBD5E1 !important;
+      padding: 10px 14px !important;
+      text-align: left !important;
+      vertical-align: top !important;
+      background: transparent !important;
+      color: var(--text-main) !important;
+    }
+    .blog-prose th, .rich-area th, .blog-prose thead td, .rich-area thead td {
+      background: #F4F1F6 !important;
+      font-weight: 700 !important;
+      color: #2D2033 !important;
+    }
+    .blog-prose tbody tr:nth-child(even) td, .rich-area tbody tr:nth-child(even) td {
+      background: #FAF9FB !important;
+    }
+    .blog-prose table p, .rich-area table p {
+      margin: 0 !important;
+      font-size: inherit !important;
+      line-height: 1.55 !important;
+    }
     .blog-prose::after, .rich-area::after { content: ""; display: table; clear: both; }
     .rich-area img { cursor: pointer; }
     .rich-area img.rich-img-selected { outline: 2.5px solid #6E5A7A; outline-offset: 2px; }
@@ -2692,6 +2724,37 @@
       }
     };
 
+    function sanitizePastedAiTableHtml(rawHtml) {
+      const tmp = document.createElement('div');
+      tmp.innerHTML = rawHtml;
+      tmp.querySelectorAll('table, thead, tbody, tfoot, tr, th, td, colgroup, col').forEach(el => {
+        el.removeAttribute('style');
+        el.removeAttribute('class');
+        el.removeAttribute('width');
+        el.removeAttribute('height');
+        el.removeAttribute('border');
+        el.removeAttribute('cellpadding');
+        el.removeAttribute('cellspacing');
+        el.removeAttribute('bgcolor');
+      });
+      tmp.querySelectorAll('table p, table div, table span').forEach(el => {
+        el.removeAttribute('style');
+        el.removeAttribute('class');
+      });
+      return tmp.innerHTML;
+    }
+
+    function convertMarkdownTableToHtml(text) {
+      const lines = text.trim().split(/\r?\n/).map(l => l.trim());
+      if (lines.length < 2 || !lines[0].includes('|') || !/^\|?[\s:-]+\|/.test(lines[1])) return null;
+      const parseRow = (line) => line.replace(/^\|/, '').replace(/\|$/, '').split('|').map(c => c.trim());
+      const headers = parseRow(lines[0]);
+      const rows = lines.slice(2).filter(l => l.includes('|')).map(parseRow);
+      const thead = `<thead><tr>${headers.map(h => `<th>${h}</th>`).join('')}</tr></thead>`;
+      const tbody = `<tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody>`;
+      return `<table>${thead}${tbody}</table><p><br></p>`;
+    }
+
     window.handleRichPaste = (e, editorId) => {
       const items = e.clipboardData?.items || [];
       for (const item of items) {
@@ -2703,6 +2766,27 @@
             compressAndInsertRichImage(editorId, file);
           }
           return;
+        }
+      }
+
+      const htmlData = e.clipboardData?.getData('text/html') || '';
+      if (htmlData && /<table[\s>]/i.test(htmlData)) {
+        e.preventDefault();
+        const cleaned = sanitizePastedAiTableHtml(htmlData);
+        restoreRichSelection(editorId);
+        document.execCommand('insertHTML', false, cleaned);
+        saveRichSelection(editorId);
+        return;
+      }
+
+      const plainData = e.clipboardData?.getData('text/plain') || '';
+      if (plainData && plainData.includes('|')) {
+        const mdTable = convertMarkdownTableToHtml(plainData);
+        if (mdTable) {
+          e.preventDefault();
+          restoreRichSelection(editorId);
+          document.execCommand('insertHTML', false, mdTable);
+          saveRichSelection(editorId);
         }
       }
     };
