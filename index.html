@@ -8781,11 +8781,20 @@
     window.addEventListener('hashchange', applyRouteFromUrl);
 
     function initScrollReveal() {
-      const targets = document.querySelectorAll('#tab-home > *, main > section > .card, main > section > .snail-banner');
+      const targets = document.querySelectorAll('#tab-home > *');
       if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         targets.forEach((el) => el.classList.add('is-visible'));
         return;
       }
+      const revealIfInView = (el, observer) => {
+        if (el.classList.contains('is-visible')) return;
+        const rect = el.getBoundingClientRect();
+        if (rect.width === 0 && rect.height === 0) return;
+        if (rect.top < window.innerHeight + 40 && rect.bottom > -20) {
+          el.classList.add('is-visible');
+          if (observer) observer.unobserve(el);
+        }
+      };
       const io = new IntersectionObserver((entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
@@ -8793,18 +8802,29 @@
             io.unobserve(entry.target);
           }
         });
-      }, { threshold: 0.04, rootMargin: '0px 0px -16px 0px' });
+      }, { threshold: 0.02, rootMargin: '0px 0px 40px 0px' });
 
       targets.forEach((el) => {
         if (!el.classList.contains('scroll-reveal')) {
           el.classList.add('scroll-reveal');
         }
-        const rect = el.getBoundingClientRect();
-        if (rect.top < window.innerHeight && rect.bottom > 0) {
-          el.classList.add('is-visible');
+        revealIfInView(el, io);
+        if (!el.classList.contains('is-visible')) {
+          io.observe(el);
         }
-        io.observe(el);
       });
+
+      let rafPending = false;
+      const onScrollCheck = () => {
+        if (rafPending) return;
+        rafPending = true;
+        requestAnimationFrame(() => {
+          rafPending = false;
+          targets.forEach((el) => revealIfInView(el, io));
+        });
+      };
+      window.addEventListener('scroll', onScrollCheck, { passive: true });
+      window.refreshScrollReveal = onScrollCheck;
     }
 
     // ==================== INIT ====================
