@@ -923,6 +923,7 @@
           <button type="button" class="btn-primary" onclick="switchTab('library'); switchLibraryMode('scales');" data-i18n="hero_cta_scales">Khám phá Thang đo Tâm lý</button>
           <button type="button" class="btn-soft" onclick="switchTab('library'); switchLibraryMode('articles');" data-i18n="hero_cta_articles">Đọc Tri thức Tâm lý</button>
           <button type="button" class="btn-soft" onclick="switchTab('pfc')" data-i18n="hero_cta_pfc">Vào Phòng lab PFC (10 Cấp độ)</button>
+          <button type="button" class="btn-soft" style="background:#FAF5FA;border-color:#DFCFE4;color:#5D4A68;" onclick="switchTab('minigames')" data-i18n="hero_cta_minigames">Chơi Mini-Game Tâm Lý</button>
         </div>
       </div>
 
@@ -944,6 +945,40 @@
             <h3 class="font-serif text-xl font-bold mt-2" data-i18n="p3_title">Đối thoại Audii</h3>
             <p class="text-sm text-muted mt-2" data-i18n="p3_desc">Trợ lý phân tích chuyên sâu giúp diễn giải kết quả thang đo và gợi ý bài tập điều hòa thần kinh phù hợp với từng cá nhân.</p>
           </div>
+        </div>
+      </div>
+
+      <!-- Home Mini-Games Gentle Showcase -->
+      <div id="home-minigames-showcase" class="card space-y-5" style="background:linear-gradient(135deg, #FFFBF8 0%, #FBF3F7 52%, #F4EFF8 100%);border:1px solid #EAE0EC;border-radius:20px;padding:28px 30px;box-shadow:0 8px 24px rgba(110, 90, 122, 0.06);">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div style="max-width:680px;">
+            <div class="text-xs font-bold" style="letter-spacing:0.13em;color:#8D6E7F;" data-i18n="home_mg_kicker">GÓC THƯ GIÃN &amp; KHÁM PHÁ NHẸ NHÀNG</div>
+            <h2 class="font-serif text-2xl font-bold mt-1" style="color:#3B2B42;" data-i18n="home_mg_title">4 Mini-Game Chạm Nhanh — Lắng Nghe Phản Xạ Tự Nhiên</h2>
+            <p class="text-sm mt-2" style="color:#6B5872;line-height:1.65;" data-i18n="home_mg_sub">Mỗi ván chỉ 45–60 giây, không chấm điểm đúng sai — nơi bạn quan sát cách mình chọn từ, bắt hình và kết nối ẩn dụ đời thực.</p>
+          </div>
+          <button type="button" class="btn-primary" style="border-radius:999px;padding:11px 22px;background:linear-gradient(135deg, #6E5A7A 0%, #8C6A82 100%);border:none;box-shadow:0 6px 16px rgba(110, 90, 122, 0.18);" onclick="switchTab('minigames')" data-i18n="home_mg_btn">Vào góc Mini-Game →</button>
+        </div>
+        <div class="grid-4" style="gap:12px;">
+          <button type="button" onclick="switchTab('minigames'); startMiniGame('word_snap');" style="text-align:left;background:rgba(255,255,255,0.88);border:1px solid #E7DCEB;border-radius:16px;padding:16px;cursor:pointer;transition:transform 0.16s ease, box-shadow 0.16s ease;" onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 8px 18px rgba(110,90,122,0.1)'" onmouseout="this.style.transform='';this.style.boxShadow=''">
+            <div class="text-xs font-bold" style="color:#8D6E7F;">01 · 45 giây</div>
+            <div class="font-serif font-bold text-base mt-1" style="color:#2F2136;">Ghép Nhanh 5–6 Từ</div>
+            <div class="text-xs mt-1" style="color:#6B5872;line-height:1.5;">Phản xạ ngôn ngữ &amp; cách mở đầu câu theo trực giác.</div>
+          </button>
+          <button type="button" onclick="switchTab('minigames'); startMiniGame('icon_cipher');" style="text-align:left;background:rgba(255,255,255,0.88);border:1px solid #E7DCEB;border-radius:16px;padding:16px;cursor:pointer;transition:transform 0.16s ease, box-shadow 0.16s ease;" onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 8px 18px rgba(110,90,122,0.1)'" onmouseout="this.style.transform='';this.style.boxShadow=''">
+            <div class="text-xs font-bold" style="color:#8D6E7F;">02 · 50 giây</div>
+            <div class="font-serif font-bold text-base mt-1" style="color:#2F2136;">Mật Mã Biểu Tượng</div>
+            <div class="text-xs mt-1" style="color:#6B5872;line-height:1.5;">Chọn biểu tượng gợi nhớ và mở khóa ẩn dụ đời thực.</div>
+          </button>
+          <button type="button" onclick="switchTab('minigames'); startMiniGame('first_glance');" style="text-align:left;background:rgba(255,255,255,0.88);border:1px solid #E7DCEB;border-radius:16px;padding:16px;cursor:pointer;transition:transform 0.16s ease, box-shadow 0.16s ease;" onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 8px 18px rgba(110,90,122,0.1)'" onmouseout="this.style.transform='';this.style.boxShadow=''">
+            <div class="text-xs font-bold" style="color:#8D6E7F;">03 · 45 giây</div>
+            <div class="font-serif font-bold text-base mt-1" style="color:#2F2136;">Chớp Mắt Thấy Gì?</div>
+            <div class="text-xs mt-1" style="color:#6B5872;line-height:1.5;">Quan sát hình trong ~1 giây và bắt lấy ấn tượng đầu tiên.</div>
+          </button>
+          <button type="button" onclick="switchTab('minigames'); startMiniGame('snap_frame_phrase');" style="text-align:left;background:rgba(255,255,255,0.88);border:1px solid #E7DCEB;border-radius:16px;padding:16px;cursor:pointer;transition:transform 0.16s ease, box-shadow 0.16s ease;" onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 8px 18px rgba(110,90,122,0.1)'" onmouseout="this.style.transform='';this.style.boxShadow=''">
+            <div class="text-xs font-bold" style="color:#8D6E7F;">04 · 50 giây</div>
+            <div class="font-serif font-bold text-base mt-1" style="color:#2F2136;">Ghép Ảnh &amp; Câu</div>
+            <div class="text-xs mt-1" style="color:#6B5872;line-height:1.5;">Gọi tên khoảnh khắc vừa lóe lên bằng 2–3 từ khóa.</div>
+          </button>
         </div>
       </div>
 
@@ -1895,6 +1930,11 @@
         hero_cta_scales: "Khám phá Thang đo Tâm lý",
         hero_cta_articles: "Đọc Tri thức Tâm lý",
         hero_cta_pfc: "Vào Phòng lab PFC (10 Cấp độ)",
+        hero_cta_minigames: "Chơi Mini-Game Tâm Lý",
+        home_mg_kicker: "GÓC THƯ GIÃN & KHÁM PHÁ NHẸ NHÀNG",
+        home_mg_title: "4 Mini-Game Chạm Nhanh — Lắng Nghe Phản Xạ Tự Nhiên",
+        home_mg_sub: "Mỗi ván chỉ 45–60 giây, không chấm điểm đúng sai — nơi bạn quan sát cách mình chọn từ, bắt hình và kết nối ẩn dụ đời thực.",
+        home_mg_btn: "Vào góc Mini-Game →",
         p1_tag: "TRỤ CỘT 01",
         p1_title: "Thang đo Tâm lý Chuẩn hóa",
         p1_desc: "Đánh giá đa chiều về tính cách, kiểu gắn bó, mức độ lo âu, căng thẳng và lòng tự trắc ẩn dựa trên y văn chuẩn xác.",
@@ -1984,6 +2024,11 @@
         hero_cta_scales: "探索标准化心理量表",
         hero_cta_articles: "阅读心理专栏",
         hero_cta_pfc: "进入 PFC 实验室（10个等级）",
+        hero_cta_minigames: "体验趣味心理小游戏",
+        home_mg_kicker: "轻松互动 · 自我觉察角落",
+        home_mg_title: "4款轻快小游戏 — 倾听你的第一直觉",
+        home_mg_sub: "每局仅 45–60 秒，没有对错评分 — 轻松观察自己如何选词、捕捉画面与联结生活隐喻。",
+        home_mg_btn: "进入小游戏专区 →",
         p1_tag: "核心支柱 01",
         p1_title: "标准化心理测评量表",
         p1_desc: "基于临床与科研文献，多维度评估人格特质、依恋类型、焦虑压力水平与自我关怀能力。",
@@ -4823,6 +4868,11 @@
       hero_cta_scales: 'Nút chính 1 trang chủ',
       hero_cta_articles: 'Nút chính 2 trang chủ (Bài viết)',
       hero_cta_pfc: 'Nút chính 3 trang chủ',
+      hero_cta_minigames: 'Nút chính 4 trang chủ (Mini-Game)',
+      home_mg_kicker: 'Trang chủ Mini-Game: Nhãn đầu khung',
+      home_mg_title: 'Trang chủ Mini-Game: Tiêu đề khung',
+      home_mg_sub: 'Trang chủ Mini-Game: Mô tả ngắn',
+      home_mg_btn: 'Trang chủ Mini-Game: Nút vào góc Mini-Game',
       p1_tag: 'Nhãn Trụ cột 01',
       p1_title: 'Tiêu đề Trụ cột 01',
       p1_desc: 'Mô tả Trụ cột 01',
