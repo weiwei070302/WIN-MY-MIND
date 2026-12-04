@@ -821,11 +821,11 @@
       <div class="snail-banner" id="home-pfc-overview" style="background:linear-gradient(135deg, #FFF8F4 0%, #F9EFF4 55%, #F2EAF6 100%);color:var(--text-main);border:1px solid #EADBE3;border-radius:20px;padding:28px 30px;box-shadow:0 10px 30px rgba(110, 90, 122, 0.08);">
         <div class="flex flex-wrap items-start justify-between gap-3" style="padding-bottom:16px;margin-bottom:16px;border-bottom:1px solid rgba(110, 90, 122, 0.12);">
           <div>
-            <div id="home-greeting-line" class="font-serif text-xl font-bold" style="color:#3B2B42;">Chào buổi sáng, bạn! ☀️</div>
+            <div id="home-greeting-line" class="font-serif text-xl font-bold" style="color:#3B2B42;">Chào buổi sáng, bạn!</div>
             <div id="home-caring-note" class="text-sm mt-1" style="color:#6B5872;line-height:1.6;">Hôm nay bạn thế nào? Hãy dành vài phút nhẹ nhàng lắng nghe và chăm sóc tâm trí mình nhé.</div>
           </div>
           <div style="background:#FFFFFF;border:1px solid #E5D4DE;color:#6E5A7A;padding:6px 14px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:0.03em;box-shadow:0 2px 8px rgba(110,90,122,0.06);">
-            🌱 <span data-i18n="pfc_unlocked_lbl">Đã mở:</span> Level <span id="home-pfc-max-lvl">1</span> / 10
+            <span data-i18n="pfc_unlocked_lbl">Đã mở:</span> Level <span id="home-pfc-max-lvl">1</span> / 10
           </div>
         </div>
 
@@ -967,8 +967,8 @@
       <div class="flex flex-wrap items-center justify-between gap-3">
         <button type="button" class="btn-soft" onclick="goBackFromBlog()" data-i18n="blog_back">← Quay lại danh sách bài viết</button>
         <div class="flex flex-wrap gap-2">
-          <button type="button" id="share-blog-btn" class="btn-soft" onclick="shareActiveBlogPost()" data-i18n="blog_share">🔗 Chia sẻ bài viết</button>
-          <button type="button" class="btn-primary" onclick="askGeminiAboutArticle()" data-i18n="blog_ask_ai">✨ Thảo luận bài viết này cùng WinhMy's AI</button>
+          <button type="button" id="share-blog-btn" class="btn-soft" onclick="shareActiveBlogPost()" data-i18n="blog_share">Chia sẻ bài viết</button>
+          <button type="button" class="btn-primary" onclick="askGeminiAboutArticle()" data-i18n="blog_ask_ai">Thảo luận bài viết này cùng WinhMy's AI</button>
         </div>
       </div>
 
@@ -985,7 +985,7 @@
       <div class="flex flex-wrap items-center justify-between gap-3">
         <button type="button" class="btn-soft" onclick="goBackFromScale()" data-i18n="scale_back_btn">← Quay lại danh sách Thang đo</button>
         <div class="flex flex-wrap gap-2">
-          <button type="button" id="share-scale-btn" class="btn-soft" onclick="shareActiveScale()" data-i18n="scale_share_btn">🔗 Chia sẻ bảng hỏi này</button>
+          <button type="button" id="share-scale-btn" class="btn-soft" onclick="shareActiveScale()" data-i18n="scale_share_btn">Chia sẻ bảng hỏi này</button>
         </div>
       </div>
       <div id="scale-workspace" class="card space-y-6" style="padding:34px;max-width:880px;margin:0 auto;"></div>
@@ -1048,9 +1048,9 @@
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div id="pfc-subgame-pills" class="flex flex-wrap gap-2"></div>
         <div class="flex flex-wrap gap-2">
-          <button type="button" id="share-pfc-btn" class="btn-soft" onclick="shareActivePFCGame()" data-i18n="pfc_share_btn">🔗 Chia sẻ bài tập này</button>
+          <button type="button" id="share-pfc-btn" class="btn-soft" onclick="shareActivePFCGame()" data-i18n="pfc_share_btn">Chia sẻ bài tập này</button>
           <button type="button" class="btn-soft" style="background:#E0F2FE;border-color:#BAE6FD;color:#0369A1;" onclick="openBreathingModal()" data-i18n="btn_cooldown">
-            🌬️ Góc Hạ nhiệt PFC (Hít thở sinh lý)
+            Góc Hạ nhiệt PFC (Hít thở sinh lý)
           </button>
         </div>
       </div>
@@ -1074,7 +1074,7 @@
             <h1 class="font-serif text-3xl font-bold mt-1" data-i18n="mg_title">4 Mini-Game Khám Phá Nhẹ Nhàng</h1>
             <p class="text-sm text-muted mt-2" data-i18n="mg_sub">Trò chơi tương tác giải trí — khám phá thói quen phản xạ ngôn ngữ, ẩn dụ biểu tượng và ấn tượng đầu tiên. Không phải trắc nghiệm chuẩn hóa hay chẩn đoán lâm sàng.</p>
           </div>
-          <button type="button" id="mg-sound-toggle" class="btn-soft" onclick="toggleMgSound()" style="font-size:12.5px;">🔊 Âm thanh: Bật</button>
+          <button type="button" id="mg-sound-toggle" class="btn-soft" onclick="toggleMgSound()" style="font-size:12.5px;">Âm thanh: Bật</button>
         </div>
       </div>
 
@@ -1194,7 +1194,7 @@
         <button type="button" class="nav-btn active admin-sub-btn" style="border:1px solid var(--border-soft);" data-sub="cms" onclick="switchAdminSubTab('cms')">Giao diện &amp; Nội dung (CMS)</button>
         <button type="button" class="nav-btn admin-sub-btn" style="border:1px solid var(--border-soft);" data-sub="articles" onclick="switchAdminSubTab('articles')">Bài viết Học thuật</button>
         <button type="button" class="nav-btn admin-sub-btn" style="border:1px solid var(--border-soft);" data-sub="scales" onclick="switchAdminSubTab('scales')">Thang đo &amp; Báo cáo Kết quả</button>
-        <button type="button" class="nav-btn admin-sub-btn" style="border:1px solid var(--border-soft);" data-sub="minigames" onclick="switchAdminSubTab('minigames')">🎮 Mini-Game Tâm Lý</button>
+        <button type="button" class="nav-btn admin-sub-btn" style="border:1px solid var(--border-soft);" data-sub="minigames" onclick="switchAdminSubTab('minigames')">Mini-Game Tâm Lý</button>
         <button type="button" class="nav-btn admin-sub-btn" style="border:1px solid var(--border-soft);" data-sub="products" onclick="switchAdminSubTab('products')">Cửa hàng &amp; Thanh toán QR</button>
         <button type="button" class="nav-btn admin-sub-btn" style="border:1px solid var(--border-soft);" data-sub="security" onclick="switchAdminSubTab('security')">Bảo mật &amp; AI Key</button>
       </div>
@@ -1461,7 +1461,7 @@
       <div id="admin-sub-minigames" class="hidden card space-y-5">
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h2 class="font-serif text-xl font-bold">🎮 Quản lý 4 Mini-Game Khám Phá Tâm Lý</h2>
+            <h2 class="font-serif text-xl font-bold">Quản lý 4 Mini-Game Khám Phá Tâm Lý</h2>
             <p class="text-xs text-muted mt-1">Chỉnh sửa tên game, mô tả, thời gian từng vòng, danh sách từ/biểu tượng, câu gợi ý và ý nghĩa ẩn dụ tham khảo — lưu đồng bộ trực tiếp lên Cloud Firestore.</p>
           </div>
           <div class="flex flex-wrap gap-2">
@@ -1846,8 +1846,8 @@
         lib_pick_scale: "CHỌN THANG ĐO ĐÁNH GIÁ",
         articles_lib_title: "Thư viện Chuyên đề Tâm lý & Khoa học Thần kinh",
         blog_back: "← Quay lại danh sách bài viết",
-        blog_share: "🔗 Chia sẻ bài viết",
-        blog_ask_ai: "✨ Thảo luận bài viết này cùng WinhMy's AI",
+        blog_share: "Chia sẻ bài viết",
+        blog_ask_ai: "Thảo luận bài viết này cùng WinhMy's AI",
         blog_related: "Bài viết Chuyên đề Khác",
         pfc_kicker: "HÀNH TRÌNH RÈN LUYỆN VỎ NÃO TRƯỚC TRÁN",
         pfc_unlocked_lbl: "Đã mở:",
@@ -1859,7 +1859,7 @@
         pil3_name: "Tốc độ & Tìm số",
         pil4_tag: "TRỤ CỘT IV",
         pil4_name: "Linh hoạt nhận thức",
-        btn_cooldown: "🌬️ Góc Hạ nhiệt PFC (Hít thở sinh lý)",
+        btn_cooldown: "Góc Hạ nhiệt PFC (Hít thở sinh lý)",
         store_kicker: "CÔNG CỤ THỰC HÀNH & SỔ TAY",
         store_title: "Cửa hàng Win My Mind",
         store_sub: "Các ấn phẩm, thẻ bài trị liệu và sổ tay thực hành giúp bạn duy trì thói quen chăm sóc sức khỏe tinh thần mỗi ngày.",
@@ -1873,17 +1873,17 @@
         prof_total_pts: "Tổng điểm cấp hiện tại:",
         home_pfc_enter: "CHƠI NGAY !",
         home_pfc_encouragement: "Mỗi bước nhỏ đều đáng quý — không cần vội vàng, cứ đi theo nhịp của riêng bạn.",
-        home_greet_morning_note: "Chúc bạn một ngày mới thật nhẹ nhàng. Hôm nay hãy dành vài phút lắng nghe tâm trí mình nhé. ☀️",
-        home_greet_afternoon_note: "Buổi chiều rồi, nếu thấy hơi mỏi mệt hãy thở sâu một nhịp — bạn đã cố gắng rất tốt rồi. 🌿",
-        home_greet_evening_note: "Một ngày dài sắp khép lại, hãy gác lại những bộn bề và cho tâm trí mình được vỗ về nhé. 🌙",
+        home_greet_morning_note: "Chúc bạn một ngày mới thật nhẹ nhàng. Hôm nay hãy dành vài phút lắng nghe tâm trí mình nhé.",
+        home_greet_afternoon_note: "Buổi chiều rồi, nếu thấy hơi mỏi mệt hãy thở sâu một nhịp — bạn đã cố gắng rất tốt rồi.",
+        home_greet_evening_note: "Một ngày dài sắp khép lại, hãy gác lại những bộn bề và cho tâm trí mình được vỗ về nhé.",
         lib_scales_sub: "Chọn nhanh nhóm thang đo hoặc nhấn vào từng bảng hỏi bên dưới để mở trang đánh giá chuyên biệt.",
         scale_filter_all: "Tất cả",
         scale_filter_g1: "01 · Khám Phá Bản Thân",
         scale_filter_g2: "02 · Hiểu về tâm lý",
         scale_filter_g3: "03 · Đánh giá nhận thức",
         scale_back_btn: "← Quay lại danh sách Thang đo",
-        scale_share_btn: "🔗 Chia sẻ bảng hỏi này",
-        pfc_share_btn: "🔗 Chia sẻ bài tập này",
+        scale_share_btn: "Chia sẻ bảng hỏi này",
+        pfc_share_btn: "Chia sẻ bài tập này",
         hist_tests_title: "Lịch sử làm Thang đo",
         hist_articles_title: "Bài viết đã đọc",
         hist_pfc_title: "Lịch sử Phòng lab PFC",
@@ -4519,26 +4519,26 @@
       if (isZh) {
         if (hour >= 5 && hour < 12) {
           greet = '早上好';
-          note = dict.home_greet_morning_note || '愿你今天拥有温柔而平静的一天，记得先照顾好自己的心情哦。☀️';
+          note = dict.home_greet_morning_note || '愿你今天拥有温柔而平静的一天，记得先照顾好自己的心情哦。';
         } else if (hour >= 12 && hour < 18) {
           greet = '下午好';
-          note = dict.home_greet_afternoon_note || '忙碌了一阵子，如果感到有些疲惫，不妨深呼吸一下——你已经做得很好了。🌿';
+          note = dict.home_greet_afternoon_note || '忙碌了一阵子，如果感到有些疲惫，不妨深呼吸一下——你已经做得很好了。';
         } else {
           greet = '晚上好';
-          note = dict.home_greet_evening_note || '辛苦了一天，现在可以把外界的喧嚣放下，让心灵好好休息一下。🌙';
+          note = dict.home_greet_evening_note || '辛苦了一天，现在可以把外界的喧嚣放下，让心灵好好休息一下。';
         }
         const uName = currentUser?.displayName ? currentUser.displayName : '朋友';
         el.textContent = `${greet}，${uName}！`;
       } else {
         if (hour >= 5 && hour < 12) {
           greet = 'Chào buổi sáng';
-          note = dict.home_greet_morning_note || 'Chúc bạn một ngày mới thật nhẹ nhàng. Hôm nay hãy dành vài phút lắng nghe tâm trí mình nhé. ☀️';
+          note = dict.home_greet_morning_note || 'Chúc bạn một ngày mới thật nhẹ nhàng. Hôm nay hãy dành vài phút lắng nghe tâm trí mình nhé.';
         } else if (hour >= 12 && hour < 18) {
           greet = 'Chào buổi chiều';
-          note = dict.home_greet_afternoon_note || 'Buổi chiều rồi, nếu thấy hơi mỏi mệt hãy thở sâu một nhịp — bạn đã cố gắng rất tốt rồi. 🌿';
+          note = dict.home_greet_afternoon_note || 'Buổi chiều rồi, nếu thấy hơi mỏi mệt hãy thở sâu một nhịp — bạn đã cố gắng rất tốt rồi.';
         } else {
           greet = 'Chào buổi tối';
-          note = dict.home_greet_evening_note || 'Một ngày dài sắp khép lại, hãy gác lại những bộn bề và cho tâm trí mình được vỗ về nhé. 🌙';
+          note = dict.home_greet_evening_note || 'Một ngày dài sắp khép lại, hãy gác lại những bộn bề và cho tâm trí mình được vỗ về nhé.';
         }
         const uName = currentUser?.displayName ? currentUser.displayName : 'bạn';
         el.textContent = `${greet}, ${uName}!`;
@@ -6981,7 +6981,7 @@
     window.toggleMgSound = () => {
       mgSoundEnabled = !mgSoundEnabled;
       const btn = document.getElementById('mg-sound-toggle');
-      if (btn) btn.textContent = mgSoundEnabled ? '🔊 Âm thanh: Bật' : '🔇 Âm thanh: Tắt';
+      if (btn) btn.textContent = mgSoundEnabled ? 'Âm thanh: Bật' : 'Âm thanh: Tắt';
       if (mgSoundEnabled) playMgTone(640, 0.07);
     };
 
@@ -7255,7 +7255,7 @@
               <span class="text-xs font-bold" style="background:var(--bg-soft);color:var(--accent);padding:4px 10px;border-radius:999px;">${g.badge}</span>
               <span class="text-xs text-subtle font-semibold">${g.durationLabel}</span>
             </div>
-            <h3 class="font-serif text-xl font-bold mt-3">${g.icon} ${g.title}</h3>
+            <h3 class="font-serif text-xl font-bold mt-3">${g.title}</h3>
             <p class="text-sm text-muted mt-2" style="line-height:1.6;">${g.shortDesc}</p>
           </div>
           <div class="pt-2">
@@ -7284,7 +7284,7 @@
       document.getElementById('mg-launcher-grid')?.classList.add('hidden');
       document.getElementById('mg-report')?.classList.add('hidden');
       document.getElementById('mg-stage')?.classList.remove('hidden');
-      document.getElementById('mg-stage-title').textContent = `${g.icon} ${g.title}`;
+      document.getElementById('mg-stage-title').textContent = g.title;
 
       playMgTone(580, 0.08);
       startMiniGameRound(0);
@@ -7727,8 +7727,8 @@
 
       reportEl.innerHTML = `
         <div style="background:linear-gradient(135deg, #FFF8F4 0%, #F5ECF7 100%);border:1px solid #EADBE3;border-radius:16px;padding:18px 20px;">
-          <div class="text-xs font-bold text-subtle">KẾT QUẢ KHÁM PHÁ NHẸ NHÀNG · ${g.icon} ${g.title.toUpperCase()}</div>
-          <h2 class="font-serif text-2xl font-bold mt-1" style="color:#3B2B42;">✨ ${titleBadge}</h2>
+          <div class="text-xs font-bold text-subtle">KẾT QUẢ KHÁM PHÁ NHẸ NHÀNG · ${g.title.toUpperCase()}</div>
+          <h2 class="font-serif text-2xl font-bold mt-1" style="color:#3B2B42;">${titleBadge}</h2>
           <p class="text-sm text-muted mt-1">${badgeSub}</p>
         </div>
 
@@ -7758,10 +7758,10 @@
         </div>
 
         <div class="flex flex-wrap gap-2 pt-2" style="border-top:1px solid var(--border-soft);">
-          <button type="button" class="btn-primary" onclick="startMiniGame('${g.id}')">🔄 Chơi lại</button>
-          <button type="button" class="btn-soft" onclick="initMiniGamesTab()">🎮 Chọn Mini-Game khác</button>
-          <button type="button" class="btn-soft" onclick="switchTab('pfc')">🧠 Luyện tập PFC</button>
-          <button type="button" class="btn-soft" onclick="switchTab('home')">🏠 Về Trang chủ</button>
+          <button type="button" class="btn-primary" onclick="startMiniGame('${g.id}')">Chơi lại</button>
+          <button type="button" class="btn-soft" onclick="initMiniGamesTab()">Chọn Mini-Game khác</button>
+          <button type="button" class="btn-soft" onclick="switchTab('pfc')">Luyện tập PFC</button>
+          <button type="button" class="btn-soft" onclick="switchTab('home')">Về Trang chủ</button>
         </div>
       `;
     }
