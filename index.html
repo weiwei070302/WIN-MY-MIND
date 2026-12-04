@@ -8605,12 +8605,62 @@
 
       // 1. Clean Pathname Routing
       if (pathname.startsWith('/bai-viet/')) {
-        const slug = pathname.slice('/bai-viet/'.length);
-        let idx = articlesList.findIndex((a, i) => getArticleSlug(a, i) === slug);
+        const slug = pathname.slice('/bai-viet/'.length).replace(/\/+$/, '');
+        const normSlug = slugifyVi(slug);
+        let idx = articlesList.findIndex((a, i) => {
+          const s = getArticleSlug(a, i);
+          return s === slug || s === normSlug;
+        });
         if (idx === -1 && /^\d+$/.test(slug)) idx = parseInt(slug, 10);
+        if (idx === -1 && window.__SSR_ARTICLE__) {
+          const ssrArt = window.__SSR_ARTICLE__;
+          const ssrSlug = getArticleSlug(ssrArt, articlesList.length);
+          if (ssrSlug === slug || ssrSlug === normSlug) {
+            articlesList.push(ssrArt);
+            idx = articlesList.length - 1;
+          }
+        }
         if (idx >= 0 && idx < articlesList.length) {
           window.openBlogPostPage(idx, true);
           return;
+        }
+        // Fallback: fetch directly from Firestore REST API if WebSocket onSnapshot hasn't loaded yet
+        if (!window.__restArticleFetchTried) {
+          window.__restArticleFetchTried = true;
+          fetch('https://firestore.googleapis.com/v1/projects/win-my-mind/databases/(default)/documents/public_site/main_config')
+            .then(r => r.ok ? r.json() : null)
+            .then(data => {
+              const vals = data && data.fields && data.fields.articlesList && data.fields.articlesList.arrayValue && data.fields.articlesList.arrayValue.values;
+              if (!Array.isArray(vals)) return;
+              const decodeVal = (v) => {
+                if (!v || typeof v !== 'object') return undefined;
+                if ('stringValue' in v) return v.stringValue;
+                if ('integerValue' in v) return Number(v.integerValue);
+                if ('doubleValue' in v) return Number(v.doubleValue);
+                if ('booleanValue' in v) return Boolean(v.booleanValue);
+                if ('nullValue' in v) return null;
+                if ('arrayValue' in v) return (v.arrayValue.values || []).map(decodeVal);
+                if ('mapValue' in v) {
+                  const o = {};
+                  const f = v.mapValue.fields || {};
+                  Object.keys(f).forEach(k => { o[k] = decodeVal(f[k]); });
+                  return o;
+                }
+                return undefined;
+              };
+              const fetched = vals.map(decodeVal).filter(Boolean);
+              if (fetched.length) {
+                articlesList = fetched;
+                const matchIdx = articlesList.findIndex((a, i) => {
+                  const s = getArticleSlug(a, i);
+                  return s === slug || s === normSlug;
+                });
+                if (matchIdx >= 0) {
+                  window.openBlogPostPage(matchIdx, true);
+                }
+              }
+            })
+            .catch(() => {});
         }
       }
       if (pathname === '/bai-viet') {

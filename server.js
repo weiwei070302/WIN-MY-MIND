@@ -1,4 +1,5 @@
 const http = require('http');
+const https = require('https');
 const fs = require('fs');
 const path = require('path');
 
@@ -213,6 +214,106 @@ function getOriginFromHost(hostHeader) {
     : 'https://winmymind.com';
 }
 
+function slugifyVi(str) {
+  return String(str || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[đĐ]/g, 'd')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '') || 'bai-viet';
+}
+
+function stripHtmlText(html) {
+  return String(html || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
+function decodeFirestoreVal(val) {
+  if (!val || typeof val !== 'object') return undefined;
+  if ('stringValue' in val) return val.stringValue;
+  if ('integerValue' in val) return Number(val.integerValue);
+  if ('doubleValue' in val) return Number(val.doubleValue);
+  if ('booleanValue' in val) return Boolean(val.booleanValue);
+  if ('nullValue' in val) return null;
+  if ('arrayValue' in val) {
+    return (val.arrayValue.values || []).map(decodeFirestoreVal);
+  }
+  if ('mapValue' in val) {
+    const obj = {};
+    const fields = val.mapValue.fields || {};
+    Object.keys(fields).forEach(k => {
+      obj[k] = decodeFirestoreVal(fields[k]);
+    });
+    return obj;
+  }
+  return undefined;
+}
+
+const FIRESTORE_DOC_URL = 'https://firestore.googleapis.com/v1/projects/win-my-mind/databases/(default)/documents/public_site/main_config';
+let cachedArticles = [];
+let lastArticlesFetchTs = 0;
+let inflightArticlesPromise = null;
+
+function fetchFirestoreArticles() {
+  if (inflightArticlesPromise) return inflightArticlesPromise;
+  inflightArticlesPromise = new Promise((resolve) => {
+    const req = https.get(FIRESTORE_DOC_URL, { timeout: 2500 }, (resp) => {
+      if (resp.statusCode !== 200) {
+        resp.resume();
+        resolve(cachedArticles);
+        return;
+      }
+      let raw = '';
+      resp.setEncoding('utf8');
+      resp.on('data', chunk => { raw += chunk; });
+      resp.on('end', () => {
+        try {
+          const parsed = JSON.parse(raw);
+          const listVal = parsed && parsed.fields && parsed.fields.articlesList;
+          const decoded = decodeFirestoreVal(listVal);
+          if (Array.isArray(decoded) && decoded.length) {
+            cachedArticles = decoded;
+            lastArticlesFetchTs = Date.now();
+          }
+        } catch (e) {}
+        resolve(cachedArticles);
+      });
+    });
+    req.on('timeout', () => {
+      req.destroy();
+      resolve(cachedArticles);
+    });
+    req.on('error', () => {
+      resolve(cachedArticles);
+    });
+  }).finally(() => {
+    inflightArticlesPromise = null;
+  });
+  return inflightArticlesPromise;
+}
+
+async function getArticlesCached() {
+  const now = Date.now();
+  if (cachedArticles.length && now - lastArticlesFetchTs < 60000) {
+    return cachedArticles;
+  }
+  return fetchFirestoreArticles();
+}
+
+function findArticleBySlug(articles, rawSlug) {
+  const target = slugifyVi(rawSlug);
+  const exact = articles.find((a) => {
+    const s = (a && a.slug && String(a.slug).trim()) ? slugifyVi(a.slug) : slugifyVi(a && a.title);
+    return s === target;
+  });
+  if (exact) return exact;
+  if (/^\d+$/.test(rawSlug)) {
+    const idx = parseInt(rawSlug, 10);
+    if (idx >= 0 && idx < articles.length) return articles[idx];
+  }
+  return null;
+}
+
 function buildSitemapXml(origin) {
   const today = new Date().toISOString().slice(0, 10);
   const urls = [
@@ -232,9 +333,19 @@ function buildSitemapXml(origin) {
   Object.keys(PFC_GAME_SEO).forEach(slug => {
     urls.push({ loc: `/phong-lab-pfc/${slug}`, changefreq: 'weekly', priority: '0.85' });
   });
+  const seenArticleLocs = new Set();
   Object.keys(ROUTE_SEO).forEach(route => {
     if (route.startsWith('/bai-viet/')) {
+      seenArticleLocs.add(route);
       urls.push({ loc: route, changefreq: 'weekly', priority: '0.85' });
+    }
+  });
+  cachedArticles.forEach(art => {
+    const s = (art && art.slug && String(art.slug).trim()) ? slugifyVi(art.slug) : slugifyVi(art && art.title);
+    const loc = `/bai-viet/${s}`;
+    if (!seenArticleLocs.has(loc)) {
+      seenArticleLocs.add(loc);
+      urls.push({ loc, changefreq: 'weekly', priority: '0.85' });
     }
   });
 
@@ -252,13 +363,32 @@ ${items}
 `;
 }
 
-function injectServerSEO(html, pathname, hostHeader) {
+function injectServerSEO(html, pathname, hostHeader, matchedArticle = null) {
   const cleanPath = pathname === '/' ? '/' : pathname.replace(/\/+$/, '');
   const origin = getOriginFromHost(hostHeader);
   const fullUrl = `${origin}${cleanPath}`;
 
   let meta = ROUTE_SEO[cleanPath];
-  if (!meta && cleanPath.startsWith('/thang-do/')) {
+  let ogType = 'website';
+  let ogImage = '';
+
+  if (matchedArticle && cleanPath.startsWith('/bai-viet/')) {
+    ogType = 'article';
+    const artTitle = (matchedArticle.metaTitle || '').trim() || matchedArticle.title || 'Bài viết Tâm lý';
+    const rawDesc = (matchedArticle.metaDesc || '').trim()
+      || stripHtmlText(matchedArticle.summary)
+      || stripHtmlText(matchedArticle.body);
+    const artDesc = rawDesc ? rawDesc.slice(0, 165) : 'Đọc bài viết chuyên sâu về tâm lý học và khoa học thần kinh tại Win My Mind.';
+    const artKw = (matchedArticle.keywords || '').trim() || `${matchedArticle.cat || 'Tâm lý học'}, ${artTitle}, Win My Mind`;
+    if (matchedArticle.cover && /^https?:\/\//i.test(String(matchedArticle.cover).trim())) {
+      ogImage = String(matchedArticle.cover).trim();
+    }
+    meta = {
+      title: `${artTitle} | Win My Mind`,
+      desc: artDesc,
+      keywords: artKw
+    };
+  } else if (!meta && cleanPath.startsWith('/thang-do/')) {
     const rawId = cleanPath.slice('/thang-do/'.length);
     const scaleKey = rawId.toLowerCase();
     meta = SCALE_SEO[scaleKey] || {
@@ -274,11 +404,12 @@ function injectServerSEO(html, pathname, hostHeader) {
       keywords: `${rawSlug}, phòng lab PFC, rèn luyện não bộ, Win My Mind`
     };
   } else if (!meta && cleanPath.startsWith('/bai-viet/')) {
-    const slugTitle = cleanPath.slice('/bai-viet/'.length).replace(/-/g, ' ');
+    const rawSlug = cleanPath.slice('/bai-viet/'.length).replace(/-/g, ' ');
+    const prettyTitle = rawSlug ? rawSlug.charAt(0).toUpperCase() + rawSlug.slice(1) : 'Bài viết Tâm lý';
     meta = {
-      title: `${slugTitle} | Win My Mind`,
+      title: `${prettyTitle} | Win My Mind`,
       desc: 'Đọc bài viết chuyên sâu về tâm lý học và khoa học thần kinh tại Win My Mind.',
-      keywords: `${slugTitle}, bài viết tâm lý, Win My Mind`
+      keywords: `${prettyTitle}, bài viết tâm lý, Win My Mind`
     };
   }
 
@@ -302,12 +433,20 @@ function injectServerSEO(html, pathname, hostHeader) {
     out = out.replace(/<meta property="og:title" content="[^"]*" \/>/, `<meta property="og:title" content="${t}" />`);
     out = out.replace(/<meta property="og:description" content="[^"]*" \/>/, `<meta property="og:description" content="${d}" />`);
     out = out.replace(/<meta property="og:url" content="[^"]*" \/>/, `<meta property="og:url" content="${u}" />`);
+    out = out.replace(/<meta property="og:type" content="[^"]*" \/>/, `<meta property="og:type" content="${ogType}" />`);
+    if (ogImage) {
+      out = out.replace(/<meta property="og:image" content="[^"]*" \/>/, `<meta property="og:image" content="${escapeHtmlAttr(ogImage)}" />`);
+    }
     out = out.replace(/<link rel="canonical" href="[^"]*" \/>/, `<link rel="canonical" href="${u}" />`);
+  }
+  if (matchedArticle) {
+    const safeJson = JSON.stringify(matchedArticle).replace(/<\/script/gi, '<\\/script');
+    out = out.replace('</head>', `  <script>window.__SSR_ARTICLE__ = ${safeJson};</script>\n</head>`);
   }
   return out;
 }
 
-const server = http.createServer((req, res) => {
+const server = http.createServer(async (req, res) => {
   const reqUrl = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`);
   const pathname = decodeURIComponent(reqUrl.pathname);
 
@@ -325,6 +464,7 @@ const server = http.createServer((req, res) => {
   }
 
   if (pathname === '/sitemap.xml') {
+    await getArticlesCached();
     const origin = getOriginFromHost(req.headers.host);
     res.writeHead(200, { 'Content-Type': 'application/xml; charset=utf-8' });
     res.end(buildSitemapXml(origin));
@@ -338,7 +478,7 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  fs.stat(filePath, (err, stat) => {
+  fs.stat(filePath, async (err, stat) => {
     const isSpaFallback = err || !stat.isFile();
     if (isSpaFallback) {
       filePath = INDEX_PATH;
@@ -349,6 +489,14 @@ const server = http.createServer((req, res) => {
     if (ext === '.html') {
       headers['Cache-Control'] = 'no-cache, no-store, must-revalidate';
     }
+    let matchedArticle = null;
+    if (filePath === INDEX_PATH && pathname.startsWith('/bai-viet/')) {
+      const rawSlug = pathname.slice('/bai-viet/'.length).replace(/\/+$/, '');
+      if (rawSlug) {
+        const articles = await getArticlesCached();
+        matchedArticle = findArticleBySlug(articles, rawSlug);
+      }
+    }
     fs.readFile(filePath, (readErr, data) => {
       if (readErr) {
         res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' });
@@ -356,7 +504,7 @@ const server = http.createServer((req, res) => {
         return;
       }
       if (filePath === INDEX_PATH) {
-        const html = injectServerSEO(data.toString('utf8'), pathname, req.headers.host);
+        const html = injectServerSEO(data.toString('utf8'), pathname, req.headers.host, matchedArticle);
         res.writeHead(200, headers);
         res.end(html);
         return;
