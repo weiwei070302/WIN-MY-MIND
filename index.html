@@ -4391,6 +4391,8 @@
       }
       if (tabName === 'minigames') {
         if (typeof initMiniGamesTab === 'function') initMiniGamesTab();
+      } else if (typeof clearMgTimers === 'function') {
+        clearMgTimers();
       }
       if (tabName === 'profile') {
         renderProfileHistory();
@@ -7131,11 +7133,7 @@
           </div>
           <div class="text-center text-xs font-bold text-subtle">Hãy quan sát hình ảnh...</div>
         `;
-        const fill = document.getElementById('mg-timer-fill');
-        const txt = document.getElementById('mg-timer-text');
-        if (fill) fill.style.width = '100%';
-        if (txt) txt.textContent = `${(r.viewMs / 1000).toFixed(1)}s`;
-        mgAuxTimeout = setTimeout(() => {
+        startMgCountdown(r.viewMs / 1000, () => {
           mgSession.canInteract = true;
           mgSession.roundStartTs = performance.now();
           mgSession.lastTapTs = mgSession.roundStartTs;
@@ -7148,7 +7146,7 @@
             </div>
           `;
           startMgCountdown(r.answerSec, () => finishMiniGameRound(true));
-        }, r.viewMs);
+        });
       } else if (g.id === 'snap_frame_phrase') {
         mgSession.canInteract = false;
         mgSession.currentWordsOrder = [...r.words];
@@ -7158,13 +7156,13 @@
           </div>
           <div class="text-center text-xs font-bold text-subtle">Ghi nhận khoảnh khắc...</div>
         `;
-        mgAuxTimeout = setTimeout(() => {
+        startMgCountdown(r.viewMs / 1000, () => {
           mgSession.canInteract = true;
           mgSession.roundStartTs = performance.now();
           mgSession.lastTapTs = mgSession.roundStartTs;
           renderSnapFramePhraseChoices(r);
           startMgCountdown(r.answerSec, () => finishMiniGameRound(true));
-        }, r.viewMs);
+        });
       }
     }
 
