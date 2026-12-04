@@ -66,7 +66,7 @@
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     html, body {
       max-width: 100%;
-      overflow-x: hidden;
+      overflow-x: clip;
       overscroll-behavior-x: none;
       touch-action: manipulation;
     }
@@ -311,7 +311,7 @@
     }
     .rich-sticky-head {
       position: sticky;
-      top: 68px;
+      top: var(--header-h, 70px);
       z-index: 25;
       background: #fff;
       border-radius: 14px 14px 0 0;
@@ -1903,7 +1903,16 @@
       window.execRichCmd(editorId, 'insertHTML', html);
     };
 
+    function syncStickyHeaderOffset() {
+      const hdr = document.querySelector('header');
+      if (hdr) {
+        document.documentElement.style.setProperty('--header-h', `${hdr.offsetHeight}px`);
+      }
+    }
+    window.addEventListener('resize', syncStickyHeaderOffset);
+
     function initRichEditors() {
+      syncStickyHeaderOffset();
       const configs = [
         { id: 'editor-hero-desc', initial: siteConfig.heroDesc },
         { id: 'editor-hero-desc-zh', initial: siteConfig.heroDescZh },
