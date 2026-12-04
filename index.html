@@ -1138,7 +1138,19 @@
             <h1 class="font-serif text-3xl font-bold mt-1" data-i18n="mg_title">4 Mini-Game Khám Phá Nhẹ Nhàng</h1>
             <p class="text-sm text-muted mt-2" data-i18n="mg_sub">Trò chơi tương tác giải trí — khám phá thói quen phản xạ ngôn ngữ, ẩn dụ biểu tượng và ấn tượng đầu tiên. Không phải trắc nghiệm chuẩn hóa hay chẩn đoán lâm sàng.</p>
           </div>
-          <button type="button" id="mg-sound-toggle" class="btn-soft" onclick="toggleMgSound()" style="font-size:12.5px;">Âm thanh: Bật</button>
+          <div class="flex flex-wrap items-center gap-2">
+            <label style="display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--border-soft);border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:600;color:var(--text-main);">
+              <span>Thời gian:</span>
+              <select id="mg-time-scale-select" onchange="setMgTimeScale(this.value)" style="border:none;background:transparent;font-weight:700;color:#6E5A7A;cursor:pointer;outline:none;">
+                <option value="0.75">Nhanh (0.75x)</option>
+                <option value="1" selected>Tiêu chuẩn (1.0x)</option>
+                <option value="1.5">Thong thả (1.5x)</option>
+                <option value="2">Thoải mái (2.0x)</option>
+                <option value="custom">Tùy chỉnh...</option>
+              </select>
+            </label>
+            <button type="button" id="mg-sound-toggle" class="btn-soft" onclick="toggleMgSound()" style="font-size:12.5px;">Âm thanh: Bật</button>
+          </div>
         </div>
       </div>
 
@@ -7139,6 +7151,49 @@
       try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) {}
     }
 
+    let mgTimeScale = Number(localStorage.getItem('wmm_mg_time_scale')) || 1;
+    function syncMgTimeScaleSelect() {
+      const sel = document.getElementById('mg-time-scale-select');
+      if (!sel) return;
+      const str = String(mgTimeScale);
+      const hasOpt = [...sel.options].some(o => o.value === str);
+      if (!hasOpt) {
+        const opt = document.createElement('option');
+        opt.value = str;
+        opt.textContent = `Tùy chỉnh (${mgTimeScale}x)`;
+        sel.insertBefore(opt, sel.querySelector('option[value="custom"]'));
+      }
+      sel.value = str;
+    }
+
+    window.setMgTimeScale = (val) => {
+      let next = Number(val);
+      if (val === 'custom') {
+        const raw = prompt('Nhập hệ số thời gian cho Mini-Game (từ 0.5 đến 4.0, VD: 1.5 là chậm hơn 1.5 lần):', String(mgTimeScale));
+        if (!raw) {
+          syncMgTimeScaleSelect();
+          return;
+        }
+        next = parseFloat(raw);
+      }
+      if (Number.isNaN(next) || next < 0.5 || next > 4) {
+        alert('Vui lòng nhập hệ số hợp lệ từ 0.5 đến 4.0.');
+        syncMgTimeScaleSelect();
+        return;
+      }
+      mgTimeScale = Math.round(next * 100) / 100;
+      try { localStorage.setItem('wmm_mg_time_scale', String(mgTimeScale)); } catch (e) {}
+      syncMgTimeScaleSelect();
+      playMgTone(620, 0.05);
+    };
+
+    document.addEventListener('pointerdown', (e) => {
+      const btn = e.target.closest('button, .btn-primary, .btn-soft, .btn-outline, .nav-btn');
+      if (!btn) return;
+      if (btn.classList.contains('mg-chip') || btn.classList.contains('mg-icon-btn') || btn.id === 'mg-lock-btn' || btn.id === 'mg-sound-toggle') return;
+      playMgTone(480, 0.035, 'sine');
+    });
+
     window.toggleMgSound = () => {
       mgSoundEnabled = !mgSoundEnabled;
       const btn = document.getElementById('mg-sound-toggle');
@@ -7395,6 +7450,7 @@
 
     window.initMiniGamesTab = async () => {
       clearMgTimers();
+      syncMgTimeScaleSelect();
       const launcher = document.getElementById('mg-launcher-grid');
       const stage = document.getElementById('mg-stage');
       const report = document.getElementById('mg-report');
@@ -7551,17 +7607,17 @@
       if (g.id === 'word_snap') {
         mgSession.currentWordsOrder = [...r.words];
         renderWordSnapRound(r);
-        startMgCountdown(r.durationSec, () => finishMiniGameRound(true));
+        startMgCountdown(r.durationSec * mgTimeScale, () => finishMiniGameRound(true));
       } else if (g.id === 'icon_cipher') {
         mgSession.currentIconsOrder = [...r.icons];
         renderIconCipherRound(r);
-        startMgCountdown(r.durationSec, () => finishMiniGameRound(true));
+        startMgCountdown(r.durationSec * mgTimeScale, () => finishMiniGameRound(true));
         if (r.shuffleAtMs) {
           mgAuxTimeout = setTimeout(() => {
             if (!mgSession.canInteract) return;
             mgSession.currentIconsOrder = [...mgSession.currentIconsOrder].sort(() => Math.random() - 0.5);
             renderIconCipherRound(r);
-          }, r.shuffleAtMs);
+          }, Math.round(r.shuffleAtMs * mgTimeScale));
         }
       } else if (g.id === 'first_glance') {
         mgSession.canInteract = false;
@@ -7574,7 +7630,7 @@
           </div>
           <div class="text-center text-xs font-bold text-subtle">Hãy quan sát hình ảnh...</div>
         `;
-        startMgCountdown(r.viewMs / 1000, () => {
+        startMgCountdown((r.viewMs / 1000) * mgTimeScale, () => {
           mgSession.canInteract = true;
           mgSession.roundStartTs = performance.now();
           mgSession.lastTapTs = mgSession.roundStartTs;
@@ -7586,7 +7642,7 @@
               `).join('')}
             </div>
           `;
-          startMgCountdown(r.answerSec, () => finishMiniGameRound(true));
+          startMgCountdown(r.answerSec * mgTimeScale, () => finishMiniGameRound(true));
         });
       } else if (g.id === 'snap_frame_phrase') {
         mgSession.canInteract = false;
@@ -7597,12 +7653,12 @@
           </div>
           <div class="text-center text-xs font-bold text-subtle">Ghi nhận khoảnh khắc...</div>
         `;
-        startMgCountdown(r.viewMs / 1000, () => {
+        startMgCountdown((r.viewMs / 1000) * mgTimeScale, () => {
           mgSession.canInteract = true;
           mgSession.roundStartTs = performance.now();
           mgSession.lastTapTs = mgSession.roundStartTs;
           renderSnapFramePhraseChoices(r);
-          startMgCountdown(r.answerSec, () => finishMiniGameRound(true));
+          startMgCountdown(r.answerSec * mgTimeScale, () => finishMiniGameRound(true));
         });
       }
     }
