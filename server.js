@@ -22,29 +22,40 @@ const MIME_TYPES = {
 };
 
 const ROUTE_SEO = {
+  '/': {
+    title: 'Win My Mind — Trung tâm Tâm lý Học & Luyện tập PFC',
+    desc: 'Khám phá hệ thống 17 thang đo tâm lý chuẩn hóa, thư viện khoa học thần kinh và phòng lab rèn luyện 4 trụ cột vỏ não trước trán (PFC) 10 cấp độ.',
+    keywords: 'Win My Mind, tâm lý học, thang đo tâm lý, MBTI, GAD-7, PHQ-9, vỏ não trước trán, PFC, rèn luyện nhận thức'
+  },
   '/thu-vien': {
     title: 'Thư viện Tâm lý & Thang đo | Win My Mind',
-    desc: 'Thư viện bài viết chuyên sâu về khoa học thần kinh và hệ thống 17 thang đo tâm lý chuẩn hóa tại Win My Mind.'
+    desc: 'Thư viện bài viết chuyên sâu về khoa học thần kinh và hệ thống 17 thang đo tâm lý chuẩn hóa tại Win My Mind.',
+    keywords: 'thư viện tâm lý, thang đo tâm lý, khoa học thần kinh, Win My Mind'
   },
   '/bai-viet': {
     title: 'Thư viện Bài viết Tâm lý & Khoa học Thần kinh | Win My Mind',
-    desc: 'Đọc các bài viết chuyên sâu về vỏ não trước trán (PFC), gắn bó và điều hòa cảm xúc tại Win My Mind.'
+    desc: 'Đọc các bài viết chuyên sâu về vỏ não trước trán (PFC), gắn bó và điều hòa cảm xúc tại Win My Mind.',
+    keywords: 'bài viết tâm lý, khoa học thần kinh, vỏ não trước trán, điều hòa cảm xúc'
   },
   '/thang-do': {
-    title: 'Hệ thống Thang đo Tâm lý Chuẩn hóa | Win My Mind',
-    desc: 'Khám phá 17 thang đo tâm lý chuẩn hóa (MBTI, Big Five, GAD-7, PHQ-9, PSS-10, Gắn bó, Tự trắc ẩn) tại Win My Mind.'
+    title: 'Hệ thống 17 Thang đo Tâm lý Chuẩn hóa | Win My Mind',
+    desc: 'Khám phá 17 thang đo tâm lý chuẩn hóa (MBTI, Big Five, GAD-7, PHQ-9, PSS-10, DASS, Gắn bó, Tự trắc ẩn) tại Win My Mind.',
+    keywords: 'thang đo tâm lý chuẩn hóa, trắc nghiệm tâm lý, MBTI, Big Five, GAD-7, PHQ-9, PSS-10, ECR-S'
   },
   '/phong-lab-pfc': {
     title: 'Phòng lab Rèn luyện Vỏ não Trước trán (PFC) | Win My Mind',
-    desc: 'Rèn luyện 4 năng lực điều hành cốt lõi (Trí nhớ làm việc, Ức chế nhiễu, Tốc độ, Linh hoạt) qua 10 cấp độ tại Win My Mind.'
+    desc: 'Rèn luyện 4 năng lực điều hành cốt lõi (Trí nhớ làm việc, Ức chế nhiễu, Tốc độ, Linh hoạt) qua 10 cấp độ tại Win My Mind.',
+    keywords: 'phòng lab PFC, luyện tập vỏ não trước trán, N-Back, Stroop, Flanker, Schulte, rèn luyện trí nhớ'
   },
   '/cua-hang': {
     title: 'Cửa hàng Công cụ Thực hành & Sổ tay Tâm lý | Win My Mind',
-    desc: 'Khám phá sổ tay theo dõi cảm xúc, thẻ bài nhận diện nhu cầu tâm lý và cẩm nang thực hành tại Win My Mind.'
+    desc: 'Khám phá sổ tay theo dõi cảm xúc, thẻ bài nhận diện nhu cầu tâm lý và cẩm nang thực hành tại Win My Mind.',
+    keywords: 'cửa hàng tâm lý, sổ tay cảm xúc, thẻ bài trị liệu, Win My Mind'
   },
   '/ho-so': {
     title: 'Hồ sơ Cá nhân & Lịch sử Luyện tập | Win My Mind',
-    desc: 'Theo dõi lịch sử làm thang đo tâm lý và tiến độ rèn luyện vỏ não trước trán (PFC) của bạn trên Win My Mind.'
+    desc: 'Theo dõi lịch sử làm thang đo tâm lý và tiến độ rèn luyện vỏ não trước trán (PFC) của bạn trên Win My Mind.',
+    keywords: 'hồ sơ cá nhân, lịch sử thang đo, tiến độ PFC, Win My Mind'
   },
   '/bai-viet/vo-nao-truoc-tran-pfc-dieu-hoa-cam-xuc-va-su-tap-trung-nhu-the-nao': {
     title: 'Vỏ não trước trán (PFC) điều hòa cảm xúc và sự tập trung như thế nào? | Win My Mind',
@@ -60,6 +71,129 @@ const ROUTE_SEO = {
   }
 };
 
+const SCALE_SEO = {
+  bigfive: {
+    title: 'Big Five (BFI-10) — Trắc nghiệm 5 Yếu tố Nhân cách | Win My Mind',
+    desc: 'Đánh giá 5 chiều kích nhân cách cốt lõi (Cởi mở, Tận tâm, Hướng ngoại, Dễ chịu, Nhạy cảm cảm xúc) theo chuẩn tâm lý học hiện đại.',
+    keywords: 'Big Five, BFI-10, 5 yếu tố nhân cách, trắc nghiệm tính cách'
+  },
+  attachment: {
+    title: 'Attachment Style (ECR-S) — Trắc nghiệm Phong cách Gắn bó | Win My Mind',
+    desc: 'Khám phá kiểu gắn bó của bạn trong các mối quan hệ thân mật (An toàn, Lo âu, Né tránh) dựa trên thang đo ECR-S.',
+    keywords: 'Attachment Style, ECR-S, phong cách gắn bó, tâm lý mối quan hệ'
+  },
+  eq: {
+    title: 'Emotional Intelligence (WLEIS) — Đánh giá Trí tuệ Cảm xúc | Win My Mind',
+    desc: 'Đo lường năng lực nhận diện, thấu hiểu và điều tiết cảm xúc của bản thân và người khác theo thang đo WLEIS.',
+    keywords: 'EQ, WLEIS, trí tuệ cảm xúc, trắc nghiệm EQ'
+  },
+  scs: {
+    title: 'Self-Compassion (SCS-SF) — Thang đo Lòng Tự Trắc Ẩn | Win My Mind',
+    desc: 'Đánh giá mức độ tử tế với bản thân, chánh niệm và kết nối nhân tính chung theo thang đo Self-Compassion Scale.',
+    keywords: 'Self-Compassion, SCS-SF, lòng tự trắc ẩn, chánh niệm'
+  },
+  rosenberg: {
+    title: 'Self-Esteem (Rosenberg RSES) — Thang đo Lòng Tự Trọng | Win My Mind',
+    desc: 'Đánh giá mức độ tự trọng và giá trị bản thân bằng thang đo chuẩn quốc tế Rosenberg Self-Esteem Scale.',
+    keywords: 'Rosenberg RSES, lòng tự trọng, Self-Esteem, trắc nghiệm tâm lý'
+  },
+  mbti: {
+    title: 'MBTI — Trắc nghiệm 16 Nhóm Tính cách (20 câu) | Win My Mind',
+    desc: 'Khám phá nhóm tính cách MBTI (INTJ, INFP, ENFJ, ISTJ...) kèm phân tích nghề nghiệp, điểm mạnh và minh họa mèo MBTI.',
+    keywords: 'MBTI, 16 nhóm tính cách, trắc nghiệm MBTI, khám phá bản thân'
+  },
+  gad7: {
+    title: 'GAD-7 — Thang đo Sàng lọc Lo âu Lan tỏa | Win My Mind',
+    desc: 'Sàng lọc nhanh mức độ rối loạn lo âu lan tỏa trong 2 tuần qua theo chuẩn lâm sàng GAD-7.',
+    keywords: 'GAD-7, sàng lọc lo âu, rối loạn lo âu, thang đo tâm lý'
+  },
+  phq9: {
+    title: 'PHQ-9 — Thang đo Sàng lọc Trầm cảm | Win My Mind',
+    desc: 'Đánh giá mức độ triệu chứng trầm cảm theo 9 tiêu chí lâm sàng PHQ-9 và nhận gợi ý chăm sóc sức khỏe tinh thần.',
+    keywords: 'PHQ-9, sàng lọc trầm cảm, sức khỏe tinh thần, thang đo tâm lý'
+  },
+  pss10: {
+    title: 'PSS-10 — Thang đo Căng thẳng Cảm nhận (Stress) | Win My Mind',
+    desc: 'Đo lường mức độ căng thẳng (stress) mà bạn cảm nhận trong cuộc sống hàng tháng qua theo thang đo PSS-10.',
+    keywords: 'PSS-10, đánh giá stress, căng thẳng cảm nhận, thang đo tâm lý'
+  },
+  burnout: {
+    title: 'Burnout Assessment (CBI) — Đánh giá Kiệt sức Nghề nghiệp & Cá nhân | Win My Mind',
+    desc: 'Nhận diện dấu hiệu kiệt sức thể chất và tinh thần (Burnout) dựa trên Copenhagen Burnout Inventory.',
+    keywords: 'Burnout, CBI, kiệt sức nghề nghiệp, kiệt sức tinh thần'
+  },
+  erq: {
+    title: 'ERQ-10 — Thang đo Chiến lược Điều hòa Cảm xúc | Win My Mind',
+    desc: 'Tìm hiểu xu hướng Tái đánh giá nhận thức hay Kìm nén biểu lộ cảm xúc của bạn qua thang đo ERQ-10.',
+    keywords: 'ERQ-10, điều hòa cảm xúc, tái đánh giá nhận thức, tâm lý học'
+  },
+  cog_wm: {
+    title: 'Working Memory — Lượng giá Trí nhớ Làm việc | Win My Mind',
+    desc: 'Đánh giá khả năng lưu giữ và xử lý thông tin tức thời của vỏ não trước trán (PFC).',
+    keywords: 'Working Memory, trí nhớ làm việc, đánh giá nhận thức, PFC'
+  },
+  cog_stroop: {
+    title: 'Stroop Test — Kiểm soát Ức chế Xung đột Nhận thức | Win My Mind',
+    desc: 'Đo tốc độ phản ứng và năng lực ức chế nhiễu thông tin bằng bài kiểm tra Stroop chuẩn khoa học thần kinh.',
+    keywords: 'Stroop Test, ức chế nhiễu, kiểm soát nhận thức, PFC'
+  },
+  cog_nback: {
+    title: 'N-Back Task — Cập nhật Bộ nhớ Liên tục | Win My Mind',
+    desc: 'Đánh giá trí nhớ làm việc không gian và khả năng cập nhật thông tin liên tục theo mô hình N-Back.',
+    keywords: 'N-Back, trí nhớ làm việc, luyện tập não bộ, PFC'
+  },
+  cog_rt: {
+    title: 'Reaction Time — Lượng giá Tốc độ Phản xạ & Xử lý | Win My Mind',
+    desc: 'Đo thời gian phản xạ thị giác và tốc độ xử lý tín hiệu thần kinh của bạn.',
+    keywords: 'Reaction Time, tốc độ phản xạ, xử lý thông tin, nhận thức'
+  },
+  cog_att: {
+    title: 'Attention Test — Đánh giá Chú ý Bền vững & Chọn lọc | Win My Mind',
+    desc: 'Kiểm tra khả năng duy trì sự tập trung và lọc bỏ yếu tố gây xao nhãng.',
+    keywords: 'Attention Test, sự tập trung, chú ý chọn lọc, PFC'
+  },
+  cog_flex: {
+    title: 'Cognitive Flexibility — Đánh giá Linh hoạt Nhận thức | Win My Mind',
+    desc: 'Đo lường khả năng chuyển đổi quy tắc tư duy nhanh chóng và thích nghi trước tình huống mới.',
+    keywords: 'Cognitive Flexibility, linh hoạt nhận thức, chức năng điều hành, PFC'
+  }
+};
+
+const PFC_GAME_SEO = {
+  'wm-nback': {
+    title: 'N-Back (Trí nhớ Vị trí) — Phòng lab PFC 10 Cấp độ | Win My Mind',
+    desc: 'Rèn luyện trí nhớ làm việc không gian (Working Memory) qua 10 cấp độ từ dễ đến nâng cao tại Phòng lab PFC.'
+  },
+  'wm-corsi': {
+    title: 'Corsi Block (Chuỗi khối Không gian) — Phòng lab PFC | Win My Mind',
+    desc: 'Luyện tập ghi nhớ chuỗi vị trí không gian tuần tự để tăng cường sức chứa vỏ não trước trán.'
+  },
+  'inh-flanker': {
+    title: 'Flanker (Lọc nhiễu Mũi tên) — Phòng lab PFC | Win My Mind',
+    desc: 'Rèn luyện khả năng ức chế thông tin gây nhiễu xung quanh và tập trung vào mục tiêu chính.'
+  },
+  'inh-stroop': {
+    title: 'Stroop (Đọc màu chữ) — Phòng lab PFC | Win My Mind',
+    desc: 'Tăng cường khả năng kiểm soát xung đột nhận thức giữa nghĩa từ và màu sắc hiển thị.'
+  },
+  'inh-gonogo': {
+    title: 'Go / No-Go (Kiểm soát Xung động) — Phòng lab PFC | Win My Mind',
+    desc: 'Luyện tập phản xạ nhanh đúng lúc và phanh kịp thời trước tín hiệu nhiễu.'
+  },
+  'spd-schulte': {
+    title: 'Bảng Schulte (Tìm số Tốc độ) — Phòng lab PFC | Win My Mind',
+    desc: 'Mở rộng trường nhìn ngoại vi và tăng tốc độ quét thị giác, xử lý thông tin.'
+  },
+  'flx-tmt': {
+    title: 'Nối điểm Số – Chữ (TMT-B) — Phòng lab PFC | Win My Mind',
+    desc: 'Rèn luyện khả năng chuyển đổi linh hoạt giữa hai chuỗi tư duy Số và Chữ cái.'
+  },
+  'flx-switch': {
+    title: 'Task Switching (Chẵn/Lẻ & In/Thường) — Phòng lab PFC | Win My Mind',
+    desc: 'Luyện tập chuyển đổi quy tắc phân loại tức thời để nâng cao độ dẻo dai nhận thức.'
+  }
+};
+
 function escapeHtmlAttr(str) {
   return String(str || '')
     .replace(/&/g, '&amp;')
@@ -68,31 +202,77 @@ function escapeHtmlAttr(str) {
     .replace(/>/g, '&gt;');
 }
 
-function injectServerSEO(html, pathname, hostHeader) {
-  const cleanPath = pathname === '/' ? '/' : pathname.replace(/\/+$/, '');
-  const origin = hostHeader && !hostHeader.startsWith('localhost') && !hostHeader.startsWith('127.0.0.1')
+function getOriginFromHost(hostHeader) {
+  return hostHeader && !hostHeader.startsWith('localhost') && !hostHeader.startsWith('127.0.0.1')
     ? `https://${hostHeader}`
     : 'https://winmymind.com';
+}
+
+function buildSitemapXml(origin) {
+  const today = new Date().toISOString().slice(0, 10);
+  const urls = [
+    { loc: '/', changefreq: 'daily', priority: '1.0' },
+    { loc: '/thang-do', changefreq: 'weekly', priority: '0.95' },
+    { loc: '/phong-lab-pfc', changefreq: 'weekly', priority: '0.95' },
+    { loc: '/bai-viet', changefreq: 'daily', priority: '0.95' },
+    { loc: '/thu-vien', changefreq: 'weekly', priority: '0.85' },
+    { loc: '/cua-hang', changefreq: 'weekly', priority: '0.8' },
+    { loc: '/ho-so', changefreq: 'monthly', priority: '0.6' }
+  ];
+
+  Object.keys(SCALE_SEO).forEach(id => {
+    urls.push({ loc: `/thang-do/${id}`, changefreq: 'weekly', priority: '0.9' });
+  });
+  Object.keys(PFC_GAME_SEO).forEach(slug => {
+    urls.push({ loc: `/phong-lab-pfc/${slug}`, changefreq: 'weekly', priority: '0.85' });
+  });
+  Object.keys(ROUTE_SEO).forEach(route => {
+    if (route.startsWith('/bai-viet/')) {
+      urls.push({ loc: route, changefreq: 'weekly', priority: '0.85' });
+    }
+  });
+
+  const items = urls.map(u => `  <url>
+    <loc>${escapeHtmlAttr(origin + u.loc)}</loc>
+    <lastmod>${today}</lastmod>
+    <changefreq>${u.changefreq}</changefreq>
+    <priority>${u.priority}</priority>
+  </url>`).join('\n');
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${items}
+</urlset>
+`;
+}
+
+function injectServerSEO(html, pathname, hostHeader) {
+  const cleanPath = pathname === '/' ? '/' : pathname.replace(/\/+$/, '');
+  const origin = getOriginFromHost(hostHeader);
   const fullUrl = `${origin}${cleanPath}`;
 
   let meta = ROUTE_SEO[cleanPath];
   if (!meta && cleanPath.startsWith('/thang-do/')) {
-    const scaleId = cleanPath.slice('/thang-do/'.length).toUpperCase();
-    meta = {
-      title: `Thang đo ${scaleId} — Đánh giá Tâm lý Chuẩn hóa | Win My Mind`,
-      desc: `Thực hiện thang đo tâm lý chuẩn hóa ${scaleId} và nhận báo cáo phân tích chi tiết tại Win My Mind.`
+    const rawId = cleanPath.slice('/thang-do/'.length);
+    const scaleKey = rawId.toLowerCase();
+    meta = SCALE_SEO[scaleKey] || {
+      title: `Thang đo ${rawId.toUpperCase()} — Đánh giá Tâm lý Chuẩn hóa | Win My Mind`,
+      desc: `Thực hiện thang đo tâm lý chuẩn hóa ${rawId.toUpperCase()} và nhận báo cáo phân tích chi tiết tại Win My Mind.`,
+      keywords: `${rawId}, thang đo tâm lý, trắc nghiệm tâm lý, Win My Mind`
     };
   } else if (!meta && cleanPath.startsWith('/phong-lab-pfc/')) {
-    const gameId = cleanPath.slice('/phong-lab-pfc/'.length).toUpperCase();
-    meta = {
-      title: `Bài tập ${gameId} — Phòng lab PFC 10 Cấp độ | Win My Mind`,
-      desc: `Luyện tập vỏ não trước trán (PFC) với bài tập ${gameId} tại Win My Mind.`
+    const rawSlug = cleanPath.slice('/phong-lab-pfc/'.length).toLowerCase().replace(/_/g, '-');
+    meta = PFC_GAME_SEO[rawSlug] || {
+      title: `Bài tập ${rawSlug.toUpperCase()} — Phòng lab PFC 10 Cấp độ | Win My Mind`,
+      desc: `Luyện tập vỏ não trước trán (PFC) với bài tập ${rawSlug.toUpperCase()} tại Win My Mind.`,
+      keywords: `${rawSlug}, phòng lab PFC, rèn luyện não bộ, Win My Mind`
     };
   } else if (!meta && cleanPath.startsWith('/bai-viet/')) {
     const slugTitle = cleanPath.slice('/bai-viet/'.length).replace(/-/g, ' ');
     meta = {
       title: `${slugTitle} | Win My Mind`,
-      desc: 'Đọc bài viết chuyên sâu về tâm lý học và khoa học thần kinh tại Win My Mind.'
+      desc: 'Đọc bài viết chuyên sâu về tâm lý học và khoa học thần kinh tại Win My Mind.',
+      keywords: `${slugTitle}, bài viết tâm lý, Win My Mind`
     };
   }
 
@@ -110,6 +290,9 @@ function injectServerSEO(html, pathname, hostHeader) {
     const u = escapeHtmlAttr(fullUrl);
     out = out.replace(/<title>[\s\S]*?<\/title>/, `<title>${t}</title>`);
     out = out.replace(/<meta name="description" content="[^"]*" \/>/, `<meta name="description" content="${d}" />`);
+    if (meta.keywords) {
+      out = out.replace(/<meta name="keywords" content="[^"]*" \/>/, `<meta name="keywords" content="${escapeHtmlAttr(meta.keywords)}" />`);
+    }
     out = out.replace(/<meta property="og:title" content="[^"]*" \/>/, `<meta property="og:title" content="${t}" />`);
     out = out.replace(/<meta property="og:description" content="[^"]*" \/>/, `<meta property="og:description" content="${d}" />`);
     out = out.replace(/<meta property="og:url" content="[^"]*" \/>/, `<meta property="og:url" content="${u}" />`);
@@ -125,6 +308,20 @@ const server = http.createServer((req, res) => {
   if (pathname === '/health') {
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
     res.end(JSON.stringify({ status: 'ok' }));
+    return;
+  }
+
+  if (pathname === '/robots.txt') {
+    const origin = getOriginFromHost(req.headers.host);
+    res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end(`User-agent: *\nAllow: /\nDisallow: /admin\n\nSitemap: ${origin}/sitemap.xml\n`);
+    return;
+  }
+
+  if (pathname === '/sitemap.xml') {
+    const origin = getOriginFromHost(req.headers.host);
+    res.writeHead(200, { 'Content-Type': 'application/xml; charset=utf-8' });
+    res.end(buildSitemapXml(origin));
     return;
   }
 

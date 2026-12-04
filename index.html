@@ -3567,7 +3567,16 @@
         description: `Thực hiện thang đo tâm lý chuẩn hóa ${sc.nameVi} (${sc.questionsVi.length} câu hỏi, tác giả ${sc.author}) và nhận báo cáo phân tích tại Win My Mind.`,
         keywords: `${sc.nameVi}, ${sc.id}, thang đo tâm lý, ${sc.groupVi}, Win My Mind`,
         path: scPath,
-        type: 'article'
+        type: 'article',
+        schema: {
+          "@context": "https://schema.org",
+          "@type": "Quiz",
+          "name": sc.nameVi,
+          "description": `Thang đo tâm lý chuẩn hóa ${sc.nameVi} (${sc.questionsVi.length} câu hỏi).`,
+          "educationalAlignment": { "@type": "AlignmentObject", "alignmentType": "educationalSubject", "targetName": sc.groupVi },
+          "author": { "@type": "Organization", "name": sc.author || "Win My Mind" },
+          "publisher": { "@type": "Organization", "name": "Win My Mind", "url": "https://winmymind.com" }
+        }
       });
       window.scrollTo({ top: 0, behavior: 'smooth' });
     };
@@ -4236,7 +4245,15 @@
         title: `${gameName} (Level ${lvl}) — Phòng lab PFC`,
         description: `Luyện tập vỏ não trước trán (PFC) với bài tập ${gameName} cấp độ ${lvl}/10 tại Win My Mind.`,
         keywords: `${gameName}, phòng lab PFC, luyện tập vỏ não trước trán, rèn luyện trí nhớ, Win My Mind`,
-        path: gPath
+        path: gPath,
+        schema: {
+          "@context": "https://schema.org",
+          "@type": "LearningResource",
+          "name": `${gameName} — Phòng lab PFC`,
+          "description": `Bài tập rèn luyện vỏ não trước trán (PFC) cấp độ ${lvl}/10 tại Win My Mind.`,
+          "learningResourceType": "Cognitive Training Exercise",
+          "provider": { "@type": "Organization", "name": "Win My Mind", "url": "https://winmymind.com" }
+        }
       });
     }
 
