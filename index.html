@@ -5581,9 +5581,13 @@
         localStorage.setItem('wmm_articles', JSON.stringify(articlesList));
         localStorage.setItem('wmm_products', JSON.stringify(productsList));
       } catch (e) {}
-      if (!db || !fbFirestoreMod) return;
+      if (!db || !fbFirestoreMod) return true;
       const statusEl = document.getElementById('cloud-sync-status');
       try {
+        const approxSize = JSON.stringify({ siteConfig, articlesList, productsList }).length;
+        if (approxSize > 980000) {
+          throw Object.assign(new Error('Dữ liệu vượt quá giới hạn 1MB của Firestore (thường do dán ảnh quá lớn vào bài viết).'), { code: 'doc-too-large' });
+        }
         const { doc, setDoc } = fbFirestoreMod;
         await Promise.race([
           setDoc(doc(db, 'public_site', 'main_config'), {
@@ -5592,18 +5596,20 @@
             productsList,
             updatedAt: Date.now()
           }, { merge: true }),
-          new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 3500))
+          new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 12000))
         ]);
         if (statusEl) {
           statusEl.style.color = '#6EE7B7';
           statusEl.textContent = 'Cloud Firestore: Đã đồng bộ dữ liệu lên máy tính & điện thoại.';
         }
+        return true;
       } catch (e) {
         console.warn("Firestore sync warning:", e);
         if (statusEl) {
           statusEl.style.color = '#FCD34D';
-          statusEl.textContent = `Lưu cục bộ thành công (Lưu ý Cloud: ${e.code || 'Kiểm tra Firestore Rules'}).`;
+          statusEl.textContent = `Lưu cục bộ thành công (Lưu ý Cloud: ${e.code || e.message || 'Kiểm tra Firestore Rules'}).`;
         }
+        return false;
       }
     }
 
@@ -6311,20 +6317,23 @@
         articlesList[editingArticleIdx] = {
           ...old,
           ...newObj,
-          catZh: old.catZh && old.catZh !== old.cat ? old.catZh : cat,
-          titleZh: old.titleZh && old.titleZh !== old.title ? old.titleZh : title
+          catZh: catZh || ((old.catZh && old.catZh !== old.cat) ? old.catZh : ''),
+          titleZh: titleZh || ((old.titleZh && old.titleZh !== old.title) ? old.titleZh : '')
         };
-        showAdminNotice(`Đã cập nhật bài viết (/bai-viet/${slug})!`);
       } else {
         articlesList.unshift(newObj);
-        showAdminNotice(`Đã đăng bài viết mới (/bai-viet/${slug})!`);
       }
 
-      cancelEditArticle();
       localStorage.setItem('wmm_articles', JSON.stringify(articlesList));
       renderArticles();
       renderAdminLists();
-      await syncPublicDataToFirestore();
+      const synced = await syncPublicDataToFirestore();
+      if (synced) {
+        showAdminNotice(editingArticleIdx >= 0 ? `Đã cập nhật & đồng bộ bài viết (/bai-viet/${slug})!` : `Đã đăng & đồng bộ bài viết mới (/bai-viet/${slug})!`);
+        cancelEditArticle();
+      } else {
+        showAdminNotice('Đã lưu tạm trên trình duyệt nhưng CHƯA đồng bộ được lên Cloud (có thể do mạng yếu hoặc ảnh dán trong bài quá nặng > 1MB).');
+      }
     };
 
     window.deleteArticle = async (idx) => {
