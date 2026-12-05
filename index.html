@@ -5596,7 +5596,7 @@
             productsList,
             updatedAt: Date.now()
           }, { merge: true }),
-          new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 12000))
+          new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 7000))
         ]);
         if (statusEl) {
           statusEl.style.color = '#6EE7B7';
@@ -6277,62 +6277,88 @@
     };
 
     window.saveNewArticle = async () => {
-      const cat = document.getElementById('art-cat').value.trim() || 'Tâm lý học';
-      const title = document.getElementById('art-title').value.trim();
-      const rawSlug = document.getElementById('art-slug').value.trim();
-      const keywords = document.getElementById('art-keywords').value.trim();
-      const rawMetaTitle = document.getElementById('art-meta-title').value.trim();
-      const rawMetaDesc = document.getElementById('art-meta-desc').value.trim();
-      const summary = document.getElementById('editor-art-summary-area').innerHTML;
-      const body = document.getElementById('editor-art-body-area').innerHTML;
+      const btn = document.getElementById('art-save-btn');
+      const prevBtnText = btn ? btn.textContent : 'Đăng bài viết lên Trang chính';
+      const cat = (document.getElementById('art-cat')?.value || '').trim() || 'Tâm lý học';
+      const titleEl = document.getElementById('art-title');
+      const title = (titleEl?.value || '').trim();
+      const rawSlug = (document.getElementById('art-slug')?.value || '').trim();
+      const keywords = (document.getElementById('art-keywords')?.value || '').trim();
+      const rawMetaTitle = (document.getElementById('art-meta-title')?.value || '').trim();
+      const rawMetaDesc = (document.getElementById('art-meta-desc')?.value || '').trim();
+      const summary = document.getElementById('editor-art-summary-area')?.innerHTML || '';
+      const body = document.getElementById('editor-art-body-area')?.innerHTML || '';
       const catZh = (document.getElementById('art-cat-zh')?.value || '').trim();
       const titleZh = (document.getElementById('art-title-zh')?.value || '').trim();
       const rawSummaryZh = document.getElementById('editor-art-summary-zh-area')?.innerHTML || '';
       const rawBodyZh = document.getElementById('editor-art-body-zh-area')?.innerHTML || '';
       const summaryZh = stripHtmlText(rawSummaryZh) ? rawSummaryZh : '';
       const bodyZh = stripHtmlText(rawBodyZh) ? rawBodyZh : '';
-      if (!title) return showAdminNotice('Vui lòng nhập tiêu đề bài viết!');
-
-      const slug = getUniqueArticleSlug(rawSlug || title, editingArticleIdx);
-      const metaTitle = rawMetaTitle || title;
-      const metaDesc = rawMetaDesc || stripHtmlText(summary).slice(0, 160) || stripHtmlText(body).slice(0, 160);
-
-      const newObj = {
-        cat,
-        catZh,
-        title,
-        titleZh,
-        slug,
-        keywords,
-        metaTitle,
-        metaDesc,
-        summary,
-        summaryZh,
-        body,
-        bodyZh
-      };
-
-      if (editingArticleIdx >= 0 && editingArticleIdx < articlesList.length) {
-        const old = articlesList[editingArticleIdx] || {};
-        articlesList[editingArticleIdx] = {
-          ...old,
-          ...newObj,
-          catZh: catZh || ((old.catZh && old.catZh !== old.cat) ? old.catZh : ''),
-          titleZh: titleZh || ((old.titleZh && old.titleZh !== old.title) ? old.titleZh : '')
-        };
-      } else {
-        articlesList.unshift(newObj);
+      if (!title) {
+        if (titleEl) {
+          titleEl.focus();
+          titleEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        return showAdminNotice('Vui lòng nhập tiêu đề bài viết!');
       }
 
-      localStorage.setItem('wmm_articles', JSON.stringify(articlesList));
-      renderArticles();
-      renderAdminLists();
-      const synced = await syncPublicDataToFirestore();
-      if (synced) {
-        showAdminNotice(editingArticleIdx >= 0 ? `Đã cập nhật & đồng bộ bài viết (/bai-viet/${slug})!` : `Đã đăng & đồng bộ bài viết mới (/bai-viet/${slug})!`);
-        cancelEditArticle();
-      } else {
-        showAdminNotice('Đã lưu tạm trên trình duyệt nhưng CHƯA đồng bộ được lên Cloud (có thể do mạng yếu hoặc ảnh dán trong bài quá nặng > 1MB).');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Đang lưu & đồng bộ lên Cloud...';
+      }
+      showAdminNotice('Đang lưu bài viết...');
+
+      try {
+        const slug = getUniqueArticleSlug(rawSlug || title, editingArticleIdx);
+        const metaTitle = rawMetaTitle || title;
+        const metaDesc = rawMetaDesc || stripHtmlText(summary).slice(0, 160) || stripHtmlText(body).slice(0, 160);
+
+        const newObj = {
+          cat,
+          catZh,
+          title,
+          titleZh,
+          slug,
+          keywords,
+          metaTitle,
+          metaDesc,
+          summary,
+          summaryZh,
+          body,
+          bodyZh
+        };
+
+        const wasEditing = editingArticleIdx >= 0 && editingArticleIdx < articlesList.length;
+        if (wasEditing) {
+          const old = articlesList[editingArticleIdx] || {};
+          articlesList[editingArticleIdx] = {
+            ...old,
+            ...newObj,
+            catZh: catZh || ((old.catZh && old.catZh !== old.cat) ? old.catZh : ''),
+            titleZh: titleZh || ((old.titleZh && old.titleZh !== old.title) ? old.titleZh : '')
+          };
+        } else {
+          articlesList.unshift(newObj);
+        }
+
+        try {
+          localStorage.setItem('wmm_articles', JSON.stringify(articlesList));
+        } catch (storageErr) {}
+        renderArticles();
+        renderAdminLists();
+        const synced = await syncPublicDataToFirestore();
+        if (synced) {
+          showAdminNotice(wasEditing ? `Đã cập nhật & đồng bộ bài viết (/bai-viet/${slug})!` : `Đã đăng & đồng bộ bài viết mới (/bai-viet/${slug})!`);
+          cancelEditArticle();
+        } else {
+          showAdminNotice('Đã lưu tạm trên trình duyệt nhưng CHƯA đồng bộ được lên Cloud (có thể do mạng yếu hoặc ảnh dán trong bài quá nặng > 1MB).');
+        }
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          if (editingArticleIdx >= 0) btn.textContent = 'Cập nhật bài viết';
+          else btn.textContent = prevBtnText.includes('Đang lưu') ? 'Đăng bài viết lên Trang chính' : prevBtnText;
+        }
       }
     };
 
