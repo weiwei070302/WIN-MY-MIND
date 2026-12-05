@@ -5575,29 +5575,76 @@
       renderAdminAllTextsList(q);
     };
 
+    function cleanArticlesForStorage(list) {
+      return (Array.isArray(list) ? list : []).map(a => {
+        if (!a || typeof a !== 'object') return a;
+        const copy = { ...a };
+        delete copy.__translatingZh;
+        if (copy.catZh && copy.catZh === copy.cat) copy.catZh = '';
+        if (copy.titleZh && copy.titleZh === copy.title) copy.titleZh = '';
+        if (copy.summaryZh && copy.summaryZh === copy.summary) copy.summaryZh = '';
+        if (copy.bodyZh && copy.bodyZh === copy.body) copy.bodyZh = '';
+        return copy;
+      });
+    }
+
     async function syncPublicDataToFirestore() {
+      const cleanedArticles = cleanArticlesForStorage(articlesList);
       try {
         localStorage.setItem('wmm_site_config', JSON.stringify(siteConfig));
-        localStorage.setItem('wmm_articles', JSON.stringify(articlesList));
+        localStorage.setItem('wmm_articles', JSON.stringify(cleanedArticles));
         localStorage.setItem('wmm_products', JSON.stringify(productsList));
       } catch (e) {}
       if (!db || !fbFirestoreMod) return true;
       const statusEl = document.getElementById('cloud-sync-status');
       try {
-        const approxSize = JSON.stringify({ siteConfig, articlesList, productsList }).length;
-        if (approxSize > 980000) {
-          throw Object.assign(new Error('Dữ liệu vượt quá giới hạn 1MB của Firestore (thường do dán ảnh quá lớn vào bài viết).'), { code: 'doc-too-large' });
-        }
         const { doc, setDoc } = fbFirestoreMod;
-        await Promise.race([
-          setDoc(doc(db, 'public_site', 'main_config'), {
-            siteConfig,
-            articlesList,
-            productsList,
-            updatedAt: Date.now()
-          }, { merge: true }),
-          new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 7000))
-        ]);
+        const baseSize = JSON.stringify({ siteConfig, productsList }).length;
+        const fullSize = baseSize + JSON.stringify(cleanedArticles).length;
+        if (fullSize <= 850000) {
+          await Promise.race([
+            setDoc(doc(db, 'public_site', 'main_config'), {
+              siteConfig,
+              articlesList: cleanedArticles,
+              articlesShardCount: 0,
+              productsList,
+              updatedAt: Date.now()
+            }, { merge: true }),
+            new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 9000))
+          ]);
+        } else {
+          // Split articles into <= 420KB shards so Firestore 1MB limit is never exceeded
+          const shards = [];
+          let curShard = [];
+          let curLen = 0;
+          for (const art of cleanedArticles) {
+            const artLen = JSON.stringify(art).length;
+            if (curShard.length && curLen + artLen > 420000) {
+              shards.push(curShard);
+              curShard = [];
+              curLen = 0;
+            }
+            curShard.push(art);
+            curLen += artLen;
+          }
+          if (curShard.length) shards.push(curShard);
+
+          await Promise.race([
+            Promise.all([
+              ...shards.map((items, sIdx) =>
+                setDoc(doc(db, 'public_site', `articles_shard_${sIdx}`), { items, updatedAt: Date.now() })
+              ),
+              setDoc(doc(db, 'public_site', 'main_config'), {
+                siteConfig,
+                articlesList: [],
+                articlesShardCount: shards.length,
+                productsList,
+                updatedAt: Date.now()
+              }, { merge: true })
+            ]),
+            new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 12000))
+          ]);
+        }
         if (statusEl) {
           statusEl.style.color = '#6EE7B7';
           statusEl.textContent = 'Cloud Firestore: Đã đồng bộ dữ liệu lên máy tính & điện thoại.';
@@ -6365,10 +6412,18 @@
     window.deleteArticle = async (idx) => {
       if (editingArticleIdx === idx) cancelEditArticle();
       articlesList.splice(idx, 1);
-      localStorage.setItem('wmm_articles', JSON.stringify(articlesList));
+      try {
+        localStorage.setItem('wmm_articles', JSON.stringify(articlesList));
+      } catch (e) {}
       renderArticles();
       renderAdminLists();
-      await syncPublicDataToFirestore();
+      showAdminNotice('Đang xóa bài viết & đồng bộ Cloud...');
+      const synced = await syncPublicDataToFirestore();
+      if (synced) {
+        showAdminNotice('Đã xóa bài viết & đồng bộ lên Cloud!');
+      } else {
+        showAdminNotice('Đã xóa tạm trên trình duyệt nhưng CHƯA đồng bộ được lên Cloud.');
+      }
     };
 
     window.saveNewProduct = async () => {
@@ -8935,13 +8990,32 @@
       }
 
       if (db && fbFirestoreMod) {
-        const { doc, onSnapshot } = fbFirestoreMod;
-        onSnapshot(doc(db, 'public_site', 'main_config'), (snap) => {
+        const { doc, getDoc, onSnapshot } = fbFirestoreMod;
+        onSnapshot(doc(db, 'public_site', 'main_config'), async (snap) => {
           const statusEl = document.getElementById('cloud-sync-status');
           if (snap.exists()) {
             const d = snap.data();
             if (d.siteConfig) siteConfig = { ...siteConfig, ...d.siteConfig };
-            if (Array.isArray(d.articlesList) && d.articlesList.length) articlesList = d.articlesList;
+            if (Array.isArray(d.articlesList) && d.articlesList.length) {
+              articlesList = d.articlesList;
+            } else if (d.articlesShardCount > 0) {
+              try {
+                const shardSnaps = await Promise.all(
+                  Array.from({ length: d.articlesShardCount }, (_, idx) =>
+                    getDoc(doc(db, 'public_site', `articles_shard_${idx}`))
+                  )
+                );
+                const merged = [];
+                shardSnaps.forEach(s => {
+                  if (s.exists() && Array.isArray(s.data().items)) {
+                    merged.push(...s.data().items);
+                  }
+                });
+                if (merged.length) articlesList = merged;
+              } catch (shardErr) {
+                console.warn('Article shard load warning:', shardErr);
+              }
+            }
             if (Array.isArray(d.productsList) && d.productsList.length) productsList = d.productsList;
             applySiteConfigToUI();
             initRichEditors();

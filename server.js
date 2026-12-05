@@ -250,18 +250,18 @@ function decodeFirestoreVal(val) {
   return undefined;
 }
 
-const FIRESTORE_DOC_URL = 'https://firestore.googleapis.com/v1/projects/win-my-mind/databases/(default)/documents/public_site/main_config';
+const FIRESTORE_BASE_URL = 'https://firestore.googleapis.com/v1/projects/win-my-mind/databases/(default)/documents/public_site';
+const FIRESTORE_DOC_URL = `${FIRESTORE_BASE_URL}/main_config`;
 let cachedArticles = [];
 let lastArticlesFetchTs = 0;
 let inflightArticlesPromise = null;
 
-function fetchFirestoreArticles() {
-  if (inflightArticlesPromise) return inflightArticlesPromise;
-  inflightArticlesPromise = new Promise((resolve) => {
-    const req = https.get(FIRESTORE_DOC_URL, { timeout: 2500 }, (resp) => {
+function fetchJsonGet(url, timeoutMs = 2500) {
+  return new Promise((resolve) => {
+    const req = https.get(url, { timeout: timeoutMs }, (resp) => {
       if (resp.statusCode !== 200) {
         resp.resume();
-        resolve(cachedArticles);
+        resolve(null);
         return;
       }
       let raw = '';
@@ -269,25 +269,50 @@ function fetchFirestoreArticles() {
       resp.on('data', chunk => { raw += chunk; });
       resp.on('end', () => {
         try {
-          const parsed = JSON.parse(raw);
-          const listVal = parsed && parsed.fields && parsed.fields.articlesList;
-          const decoded = decodeFirestoreVal(listVal);
-          if (Array.isArray(decoded) && decoded.length) {
-            cachedArticles = decoded;
-            lastArticlesFetchTs = Date.now();
-          }
-        } catch (e) {}
-        resolve(cachedArticles);
+          resolve(JSON.parse(raw));
+        } catch (e) {
+          resolve(null);
+        }
       });
     });
-    req.on('timeout', () => {
-      req.destroy();
-      resolve(cachedArticles);
-    });
-    req.on('error', () => {
-      resolve(cachedArticles);
-    });
-  }).finally(() => {
+    req.on('timeout', () => { req.destroy(); resolve(null); });
+    req.on('error', () => { resolve(null); });
+  });
+}
+
+function fetchFirestoreArticles() {
+  if (inflightArticlesPromise) return inflightArticlesPromise;
+  inflightArticlesPromise = (async () => {
+    try {
+      const parsed = await fetchJsonGet(FIRESTORE_DOC_URL, 2500);
+      if (!parsed || !parsed.fields) return cachedArticles;
+      const listVal = parsed.fields.articlesList;
+      const decoded = decodeFirestoreVal(listVal);
+      if (Array.isArray(decoded) && decoded.length) {
+        cachedArticles = decoded;
+        lastArticlesFetchTs = Date.now();
+        return cachedArticles;
+      }
+      const shardCount = Number(decodeFirestoreVal(parsed.fields.articlesShardCount) || 0);
+      if (shardCount > 0) {
+        const shardDocs = await Promise.all(
+          Array.from({ length: shardCount }, (_, idx) =>
+            fetchJsonGet(`${FIRESTORE_BASE_URL}/articles_shard_${idx}`, 2500)
+          )
+        );
+        const merged = [];
+        shardDocs.forEach(doc => {
+          const items = doc && doc.fields && decodeFirestoreVal(doc.fields.items);
+          if (Array.isArray(items)) merged.push(...items);
+        });
+        if (merged.length) {
+          cachedArticles = merged;
+          lastArticlesFetchTs = Date.now();
+        }
+      }
+    } catch (e) {}
+    return cachedArticles;
+  })().finally(() => {
     inflightArticlesPromise = null;
   });
   return inflightArticlesPromise;
