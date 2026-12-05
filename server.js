@@ -2,6 +2,7 @@ const http = require('http');
 const https = require('https');
 const fs = require('fs');
 const path = require('path');
+const zlib = require('zlib');
 
 const PORT = Number(process.env.PORT) || 3000;
 const ROOT_DIR = __dirname;
@@ -447,9 +448,17 @@ function injectServerSEO(html, pathname, hostHeader, matchedArticle = null) {
 }
 
 const server = http.createServer(async (req, res) => {
+  const host = req.headers.host || 'localhost';
+  const xfProto = String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim().toLowerCase();
+  if (xfProto === 'http' && !host.startsWith('localhost') && !host.startsWith('127.0.0.1')) {
+    res.writeHead(301, { Location: `https://${host}${req.url || '/'}` });
+    res.end();
+    return;
+  }
+
   let pathname = '/';
   try {
-    const reqUrl = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`);
+    const reqUrl = new URL(req.url || '/', `http://${host}`);
     pathname = decodeURIComponent(reqUrl.pathname);
   } catch (e) {
     pathname = (req.url || '/').split('?')[0] || '/';
@@ -546,8 +555,10 @@ const server = http.createServer(async (req, res) => {
     const ext = path.extname(filePath).toLowerCase();
     const contentType = MIME_TYPES[ext] || 'application/octet-stream';
     const headers = { 'Content-Type': contentType };
-    if (ext === '.html') {
+    if (ext === '.html' || pathname === '/sw.js') {
       headers['Cache-Control'] = 'no-cache, no-store, must-revalidate';
+    } else if (['.png', '.ico', '.svg', '.webp', '.json'].includes(ext)) {
+      headers['Cache-Control'] = 'public, max-age=86400';
     }
     let matchedArticle = null;
     if (filePath === INDEX_PATH && pathname.startsWith('/bai-viet/')) {
@@ -563,14 +574,32 @@ const server = http.createServer(async (req, res) => {
         res.end('Internal Server Error');
         return;
       }
+      const acceptEnc = String(req.headers['accept-encoding'] || '');
+      const canGzip = /\bgzip\b/i.test(acceptEnc) && ['.html', '.js', '.css', '.json', '.xml', '.txt', '.svg'].includes(ext);
+      const sendPayload = (buf) => {
+        if (canGzip) {
+          zlib.gzip(buf, (gzErr, gzBuf) => {
+            if (!gzErr) {
+              headers['Content-Encoding'] = 'gzip';
+              headers['Vary'] = 'Accept-Encoding';
+              res.writeHead(200, headers);
+              res.end(gzBuf);
+              return;
+            }
+            res.writeHead(200, headers);
+            res.end(buf);
+          });
+        } else {
+          res.writeHead(200, headers);
+          res.end(buf);
+        }
+      };
       if (filePath === INDEX_PATH) {
         const html = injectServerSEO(data.toString('utf8'), pathname, req.headers.host, matchedArticle);
-        res.writeHead(200, headers);
-        res.end(html);
+        sendPayload(Buffer.from(html, 'utf8'));
         return;
       }
-      res.writeHead(200, headers);
-      res.end(data);
+      sendPayload(data);
     });
   });
 });
