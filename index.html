@@ -1911,8 +1911,15 @@
         </div>
 
         <!-- Dedicated Founder Page (/founder) CMS -->
-        <div style="padding:16px;border-radius:14px;background:#FAF8FB;border:1px solid #EAE2EF;" class="space-y-3">
-          <div class="text-xs font-bold" style="color:#4A3759;letter-spacing:0.06em;">🌿 NỘI DUNG TRANG GIỚI THIỆU FOUNDER (/founder)</div>
+        <div style="padding:18px;border-radius:16px;background:#FAF8FB;border:1.5px solid #DFCFE4;" class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs font-bold" style="color:#4A3759;letter-spacing:0.06em;">🌿 TRÌNH SOẠN THẢO TRANG GIỚI THIỆU FOUNDER (/founder)</div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" class="btn-soft" style="padding:5px 12px;font-size:12px;" onclick="switchTab('founder')">👁️ Xem trang /founder</button>
+              <button type="button" class="btn-primary" style="padding:5px 14px;font-size:12px;" onclick="saveCMSConfig()">💾 Lưu &amp; Đồng bộ</button>
+            </div>
+          </div>
+
           <div class="grid-2">
             <div>
               <label class="text-xs font-bold text-main">Tên Nhà sáng lập (Founder)</label>
@@ -1923,16 +1930,85 @@
               <input id="cms-founder-role" type="text" class="input-field mt-1" value="Người kiến tạo không gian Tâm lý học &amp; Rèn luyện Não bộ dựa trên Khoa học" />
             </div>
           </div>
+
           <div>
-            <label class="text-xs font-bold text-main">Câu trích dẫn nổi bật (Quote)</label>
+            <label class="text-xs font-bold text-main">Câu trích dẫn nổi bật ở Hero (Quote — Có thanh công cụ)</label>
             <div id="editor-founder-quote" class="mt-1"></div>
           </div>
-          <div>
-            <label class="text-xs font-bold text-main">Câu chuyện Sáng lập (Vì sao Win My Mind ra đời?)</label>
-            <div id="editor-founder-story" class="mt-1"></div>
+
+          <div style="border-top:1px dashed #DFCFE4;padding-top:12px;" class="space-y-2.5">
+            <div class="text-xs font-bold" style="color:#6E5A7A;">DẢI TRIẾT LÝ KIẾN TẠO &amp; 3 NGUYÊN TẮC CỐT LÕI</div>
+            <div>
+              <label class="text-xs font-bold text-main">Câu Tuyên ngôn Triết lý (Nền tím đậm)</label>
+              <input id="cms-founder-manifesto" type="text" class="input-field mt-1" value="“Tâm trí không cần bị ép buộc sửa chữa — nó chỉ cần được lắng nghe bằng ngôn ngữ của khoa học và sự tử tế.”" />
+            </div>
+            <div class="grid-3" style="gap:10px;">
+              <div style="background:#fff;border:1px solid #EAE2EF;border-radius:10px;padding:10px;" class="space-y-1.5">
+                <label class="text-xs font-bold text-accent">Nguyên tắc 01</label>
+                <input id="cms-founder-p0-title" type="text" class="input-field" style="padding:6px 8px;font-size:12px;" placeholder="Tiêu đề 01" />
+                <textarea id="cms-founder-p0-desc" rows="2" class="input-field" style="padding:6px 8px;font-size:12px;" placeholder="Mô tả 01"></textarea>
+              </div>
+              <div style="background:#fff;border:1px solid #EAE2EF;border-radius:10px;padding:10px;" class="space-y-1.5">
+                <label class="text-xs font-bold text-accent">Nguyên tắc 02</label>
+                <input id="cms-founder-p1-title" type="text" class="input-field" style="padding:6px 8px;font-size:12px;" placeholder="Tiêu đề 02" />
+                <textarea id="cms-founder-p1-desc" rows="2" class="input-field" style="padding:6px 8px;font-size:12px;" placeholder="Mô tả 02"></textarea>
+              </div>
+              <div style="background:#fff;border:1px solid #EAE2EF;border-radius:10px;padding:10px;" class="space-y-1.5">
+                <label class="text-xs font-bold text-accent">Nguyên tắc 03</label>
+                <input id="cms-founder-p2-title" type="text" class="input-field" style="padding:6px 8px;font-size:12px;" placeholder="Tiêu đề 03" />
+                <textarea id="cms-founder-p2-desc" rows="2" class="input-field" style="padding:6px 8px;font-size:12px;" placeholder="Mô tả 03"></textarea>
+              </div>
+            </div>
           </div>
-          <div>
-            <label class="text-xs font-bold text-main">Lời nhắn gửi từ Nhà sáng lập</label>
+
+          <div style="border-top:1px dashed #DFCFE4;padding-top:12px;" class="space-y-2.5">
+            <div class="text-xs font-bold" style="color:#6E5A7A;">CHƯƠNG I • BÀI TỰ SỰ FOUNDER</div>
+            <div>
+              <label class="text-xs font-bold text-main">Câu dẫn nổi bật ở cột trái (Pull-quote)</label>
+              <input id="cms-founder-pullquote" type="text" class="input-field mt-1" value="“Đưa tri thức tâm lý ra khỏi sách vở, trở thành một góc nhỏ gần gũi, dễ chạm và bớt đáng sợ hơn.”" />
+            </div>
+            <div>
+              <label class="text-xs font-bold text-main">Nội dung Câu chuyện Sáng lập (Có thanh công cụ Font, Màu, Size...)</label>
+              <div id="editor-founder-story" class="mt-1"></div>
+            </div>
+          </div>
+
+          <div style="border-top:1px dashed #DFCFE4;padding-top:12px;" class="space-y-2.5">
+            <div class="text-xs font-bold" style="color:#6E5A7A;">DẤU ẤN HÀNH TRÌNH (4 GIAI ĐOẠN I — II — III — IV)</div>
+            <div class="grid-2" style="gap:10px;">
+              <div style="background:#fff;border:1px solid #EAE2EF;border-radius:10px;padding:10px;" class="space-y-1.5">
+                <div class="grid-2" style="gap:6px;">
+                  <input id="cms-founder-tl0-step" type="text" class="input-field" style="padding:5px 8px;font-size:12px;" placeholder="Giai đoạn 01" />
+                  <input id="cms-founder-tl0-title" type="text" class="input-field" style="padding:5px 8px;font-size:12px;" placeholder="Tiêu đề I" />
+                </div>
+                <textarea id="cms-founder-tl0-desc" rows="2" class="input-field" style="padding:5px 8px;font-size:12px;" placeholder="Mô tả giai đoạn 1"></textarea>
+              </div>
+              <div style="background:#fff;border:1px solid #EAE2EF;border-radius:10px;padding:10px;" class="space-y-1.5">
+                <div class="grid-2" style="gap:6px;">
+                  <input id="cms-founder-tl1-step" type="text" class="input-field" style="padding:5px 8px;font-size:12px;" placeholder="Giai đoạn 02" />
+                  <input id="cms-founder-tl1-title" type="text" class="input-field" style="padding:5px 8px;font-size:12px;" placeholder="Tiêu đề II" />
+                </div>
+                <textarea id="cms-founder-tl1-desc" rows="2" class="input-field" style="padding:5px 8px;font-size:12px;" placeholder="Mô tả giai đoạn 2"></textarea>
+              </div>
+              <div style="background:#fff;border:1px solid #EAE2EF;border-radius:10px;padding:10px;" class="space-y-1.5">
+                <div class="grid-2" style="gap:6px;">
+                  <input id="cms-founder-tl2-step" type="text" class="input-field" style="padding:5px 8px;font-size:12px;" placeholder="Giai đoạn 03" />
+                  <input id="cms-founder-tl2-title" type="text" class="input-field" style="padding:5px 8px;font-size:12px;" placeholder="Tiêu đề III" />
+                </div>
+                <textarea id="cms-founder-tl2-desc" rows="2" class="input-field" style="padding:5px 8px;font-size:12px;" placeholder="Mô tả giai đoạn 3"></textarea>
+              </div>
+              <div style="background:#fff;border:1px solid #EAE2EF;border-radius:10px;padding:10px;" class="space-y-1.5">
+                <div class="grid-2" style="gap:6px;">
+                  <input id="cms-founder-tl3-step" type="text" class="input-field" style="padding:5px 8px;font-size:12px;" placeholder="Giai đoạn 04" />
+                  <input id="cms-founder-tl3-title" type="text" class="input-field" style="padding:5px 8px;font-size:12px;" placeholder="Tiêu đề IV" />
+                </div>
+                <textarea id="cms-founder-tl3-desc" rows="2" class="input-field" style="padding:5px 8px;font-size:12px;" placeholder="Mô tả giai đoạn 4"></textarea>
+              </div>
+            </div>
+          </div>
+
+          <div style="border-top:1px dashed #DFCFE4;padding-top:12px;">
+            <label class="text-xs font-bold text-main">Thư ngỏ — Lời nhắn gửi từ Nhà sáng lập (Có thanh công cụ)</label>
             <div id="editor-founder-letter" class="mt-1"></div>
           </div>
         </div>
@@ -6287,27 +6363,43 @@
         : storyRaw.split(/\n+/).map(p => p.trim()).filter(Boolean)
             .map(p => `<p class="text-base text-muted" style="line-height:1.8;">${p}</p>`).join('');
 
+      const defaultPillarsVi = [
+        { t: 'Khoa học nhưng Dễ hiểu', d: 'Mọi bài tập và báo cáo đều dựa trên y văn uy tín, nhưng được diễn giải bằng ngôn ngữ gần gũi, trực quan.' },
+        { t: 'Thấu cảm, Không Phán xét', d: 'Không gắn nhãn đúng/sai hay gây áp lực thời gian; tôn trọng nhịp độ riêng của từng người dùng.' },
+        { t: 'Bền bỉ từng Bước nhỏ', d: 'Tin vào khả năng tái tạo thần kinh (Neuroplasticity) qua những bước tiến nhỏ mỗi ngày.' }
+      ];
       const pillars = isZh ? [
         { t: '01. 科学严谨却通俗易懂', d: '所有练习与解析均基于权威文献，并以清晰直观的图文呈现在用户面前。' },
         { t: '02. 共情理解，不带评判', d: '不设高压倒计时与绝对对错，尊重每一位使用者的节奏。' },
         { t: '03. 温和而持久的进步', d: '相信神经可塑性（Neuroplasticity），每天一小步也能带来长久改变。' }
-      ] : [
-        { t: '01. Khoa học nhưng Dễ hiểu', d: 'Mọi bài tập và báo cáo đều dựa trên y văn uy tín, nhưng được diễn giải bằng ngôn ngữ gần gũi, trực quan.' },
-        { t: '02. Thấu cảm, Không Phán xét', d: 'Không gắn nhãn đúng/sai hay gây áp lực thời gian; tôn trọng nhịp độ riêng của từng người dùng.' },
-        { t: '03. Bền bỉ từng Bước nhỏ', d: 'Tin vào khả năng tái tạo thần kinh (Neuroplasticity) qua những bước tiến nhỏ mỗi ngày.' }
-      ];
+      ] : defaultPillarsVi.map((def, idx) => ({
+        t: siteConfig.founderPillars?.[idx]?.t || def.t,
+        d: siteConfig.founderPillars?.[idx]?.d || def.d
+      }));
 
-      const timeline = isZh ? [
-        { s: '阶段 01', t: '学术文献梳理', d: '整合标准化心理量表、CBT 认知模型与前额叶神经科学研究。' },
-        { s: '阶段 02', t: '10 级 PFC 实验室', d: '打造四大执行功能支柱与实时脑区激活图谱，让训练部位一目了然。' },
-        { s: '阶段 03', t: 'CBT 觉察小游戏', d: '设计无压力的视觉与语言反应练习，帮助觉察自动化思维习惯。' },
-        { s: '阶段 04', t: '全龄陪伴体验', d: '优化大字图解与 Audii AI 助手，让年轻人与长辈都能轻松上手。' }
-      ] : [
+      const defaultTlVi = [
         { s: 'Giai đoạn 01', t: 'Nghiên cứu Y văn', d: 'Tổng hợp hệ thống thang đo tâm lý chuẩn hóa & nghiên cứu CBT, Rorschach, Khoa học thần kinh PFC.' },
         { s: 'Giai đoạn 02', t: 'Phòng lab PFC 10 Cấp độ', d: 'Thiết kế 4 trụ cột năng lực điều hành với hình giải phẫu vùng não chớp đèn trực quan.' },
         { s: 'Giai đoạn 03', t: 'Mini-Game Tri giác CBT', d: 'Xây dựng các bài tập nhẹ nhàng giúp nhận diện thói quen suy nghĩ tự động và cách não đọc hình ảnh.' },
         { s: 'Giai đoạn 04', t: 'Đồng hành cùng Mọi thế hệ', d: 'Tối ưu chữ rõ, ví dụ trực quan và trợ lý Audii AI để cả người trẻ lẫn người lớn tuổi đều dễ dùng.' }
       ];
+      const timeline = isZh ? [
+        { s: '阶段 01', t: '学术文献梳理', d: '整合标准化心理量表、CBT 认知模型与前额叶神经科学研究。' },
+        { s: '阶段 02', t: '10 级 PFC 实验室', d: '打造四大执行功能支柱与实时脑区激活图谱，让训练部位一目了然。' },
+        { s: '阶段 03', t: 'CBT 觉察小游戏', d: '设计无压力的视觉与语言反应练习，帮助觉察自动化思维习惯。' },
+        { s: '阶段 04', t: '全龄陪伴体验', d: '优化大字图解与 Audii AI 助手，让年轻人与长辈都能轻松上手。' }
+      ] : defaultTlVi.map((def, idx) => ({
+        s: siteConfig.founderTimeline?.[idx]?.s || def.s,
+        t: siteConfig.founderTimeline?.[idx]?.t || def.t,
+        d: siteConfig.founderTimeline?.[idx]?.d || def.d
+      }));
+
+      const manifesto = isZh
+        ? '“心灵不需要被强行修正，它只需要被科学理解与温柔倾听。”'
+        : (siteConfig.founderManifesto || '“Tâm trí không cần bị ép buộc sửa chữa — nó chỉ cần được lắng nghe bằng ngôn ngữ của khoa học và sự tử tế.”');
+      const pullQuote = isZh
+        ? '“让心理学知识走出书本，成为温暖而易触及的日常陪伴。”'
+        : (siteConfig.founderPullQuote || '“Đưa tri thức tâm lý ra khỏi sách vở, trở thành một góc nhỏ gần gũi, dễ chạm và bớt đáng sợ hơn.”');
 
       root.innerHTML = `
         <style>
@@ -6392,7 +6484,7 @@
               ${isZh ? '核心理念' : 'TRIẾT LÝ KIẾN TẠO'}
             </div>
             <div class="font-serif" style="font-style:italic;font-size:clamp(22px, 2.8vw, 30px);line-height:1.42;color:#FFFFFF;">
-              ${isZh ? '“心灵不需要被强行修正，它只需要被科学理解与温柔倾听。”' : '“Tâm trí không cần bị ép buộc sửa chữa — nó chỉ cần được lắng nghe bằng ngôn ngữ của khoa học và sự tử tế.”'}
+              ${manifesto}
             </div>
           </div>
           <div class="grid-3" style="gap:24px;padding-top:26px;border-top:1px solid rgba(255,255,255,0.14);">
@@ -6418,7 +6510,7 @@
               </h2>
               <div style="width:42px;height:2px;background:#C08497;"></div>
               <div class="font-serif" style="font-style:italic;font-size:16.5px;line-height:1.55;color:#6E5A7A;">
-                ${isZh ? '“让心理学知识走出书本，成为温暖而易触及的日常陪伴。”' : '“Đưa tri thức tâm lý ra khỏi sách vở, trở thành một góc nhỏ gần gũi, dễ chạm và bớt đáng sợ hơn.”'}
+                ${pullQuote}
               </div>
             </div>
             <div class="founder-essay" style="font-size:16px;color:#3E3148;line-height:1.92;max-width:680px;">
@@ -6722,6 +6814,35 @@
       if (fStoryArea && document.activeElement !== fStoryArea) fStoryArea.innerHTML = siteConfig.founderStory || '';
       const fLetterArea = document.getElementById('editor-founder-letter-area');
       if (fLetterArea && document.activeElement !== fLetterArea) fLetterArea.innerHTML = siteConfig.founderLetter || '';
+      const fMan = document.getElementById('cms-founder-manifesto');
+      if (fMan) fMan.value = siteConfig.founderManifesto || '“Tâm trí không cần bị ép buộc sửa chữa — nó chỉ cần được lắng nghe bằng ngôn ngữ của khoa học và sự tử tế.”';
+      const fPull = document.getElementById('cms-founder-pullquote');
+      if (fPull) fPull.value = siteConfig.founderPullQuote || '“Đưa tri thức tâm lý ra khỏi sách vở, trở thành một góc nhỏ gần gũi, dễ chạm và bớt đáng sợ hơn.”';
+      const defP = [
+        { t: 'Khoa học nhưng Dễ hiểu', d: 'Mọi bài tập và báo cáo đều dựa trên y văn uy tín, nhưng được diễn giải bằng ngôn ngữ gần gũi, trực quan.' },
+        { t: 'Thấu cảm, Không Phán xét', d: 'Không gắn nhãn đúng/sai hay gây áp lực thời gian; tôn trọng nhịp độ riêng của từng người dùng.' },
+        { t: 'Bền bỉ từng Bước nhỏ', d: 'Tin vào khả năng tái tạo thần kinh (Neuroplasticity) qua những bước tiến nhỏ mỗi ngày.' }
+      ];
+      [0, 1, 2].forEach(i => {
+        const pt = document.getElementById(`cms-founder-p${i}-title`);
+        const pd = document.getElementById(`cms-founder-p${i}-desc`);
+        if (pt) pt.value = siteConfig.founderPillars?.[i]?.t || defP[i].t;
+        if (pd) pd.value = siteConfig.founderPillars?.[i]?.d || defP[i].d;
+      });
+      const defTl = [
+        { s: 'Giai đoạn 01', t: 'Nghiên cứu Y văn', d: 'Tổng hợp hệ thống thang đo tâm lý chuẩn hóa & nghiên cứu CBT, Rorschach, Khoa học thần kinh PFC.' },
+        { s: 'Giai đoạn 02', t: 'Phòng lab PFC 10 Cấp độ', d: 'Thiết kế 4 trụ cột năng lực điều hành với hình giải phẫu vùng não chớp đèn trực quan.' },
+        { s: 'Giai đoạn 03', t: 'Mini-Game Tri giác CBT', d: 'Xây dựng các bài tập nhẹ nhàng giúp nhận diện thói quen suy nghĩ tự động và cách não đọc hình ảnh.' },
+        { s: 'Giai đoạn 04', t: 'Đồng hành cùng Mọi thế hệ', d: 'Tối ưu chữ rõ, ví dụ trực quan và trợ lý Audii AI để cả người trẻ lẫn người lớn tuổi đều dễ dùng.' }
+      ];
+      [0, 1, 2, 3].forEach(i => {
+        const ts = document.getElementById(`cms-founder-tl${i}-step`);
+        const tt = document.getElementById(`cms-founder-tl${i}-title`);
+        const td = document.getElementById(`cms-founder-tl${i}-desc`);
+        if (ts) ts.value = siteConfig.founderTimeline?.[i]?.s || defTl[i].s;
+        if (tt) tt.value = siteConfig.founderTimeline?.[i]?.t || defTl[i].t;
+        if (td) td.value = siteConfig.founderTimeline?.[i]?.d || defTl[i].d;
+      });
       if (currentTab === 'founder' && typeof renderFounderPage === 'function') renderFounderPage();
       const cmsHero = document.getElementById('cms-hero-title');
       if (cmsHero) cmsHero.value = siteConfig.heroTitle || '';
@@ -7636,6 +7757,17 @@
       siteConfig.founderQuote = document.getElementById('editor-founder-quote-area')?.innerHTML || siteConfig.founderQuote || '';
       siteConfig.founderStory = document.getElementById('editor-founder-story-area')?.innerHTML || siteConfig.founderStory || '';
       siteConfig.founderLetter = document.getElementById('editor-founder-letter-area')?.innerHTML || siteConfig.founderLetter || '';
+      siteConfig.founderManifesto = (document.getElementById('cms-founder-manifesto')?.value || '').trim();
+      siteConfig.founderPullQuote = (document.getElementById('cms-founder-pullquote')?.value || '').trim();
+      siteConfig.founderPillars = [0, 1, 2].map(i => ({
+        t: (document.getElementById(`cms-founder-p${i}-title`)?.value || '').trim(),
+        d: (document.getElementById(`cms-founder-p${i}-desc`)?.value || '').trim()
+      }));
+      siteConfig.founderTimeline = [0, 1, 2, 3].map(i => ({
+        s: (document.getElementById(`cms-founder-tl${i}-step`)?.value || '').trim(),
+        t: (document.getElementById(`cms-founder-tl${i}-title`)?.value || '').trim(),
+        d: (document.getElementById(`cms-founder-tl${i}-desc`)?.value || '').trim()
+      }));
       siteConfig.heroTitle = document.getElementById('cms-hero-title').value.trim();
       siteConfig.heroTitleZh = document.getElementById('cms-hero-title-zh').value.trim();
       siteConfig.heroDesc = document.getElementById('editor-hero-desc-area').innerHTML;
