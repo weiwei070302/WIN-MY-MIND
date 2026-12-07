@@ -1932,6 +1932,11 @@
           </div>
 
           <div>
+            <label class="text-xs font-bold text-main">🔍 Từ khóa SEO &amp; Tên gọi khác (cách nhau dấu phẩy — giúp Google hiện trang khi tìm tên bạn)</label>
+            <input id="cms-founder-seo-keywords" type="text" class="input-field mt-1" placeholder="Ví dụ: Nguyễn Văn A, Winhmy, Nhà sáng lập Win My Mind, Chuyên gia tâm lý..." />
+          </div>
+
+          <div>
             <label class="text-xs font-bold text-main">Câu trích dẫn nổi bật ở Hero (Quote — Có thanh công cụ)</label>
             <div id="editor-founder-quote" class="mt-1"></div>
           </div>
@@ -6619,10 +6624,15 @@
         pushCleanUrl('/founder', skipUrlUpdate);
         const fName = siteConfig.founderName || 'Nhà sáng lập Win My Mind';
         const fRole = siteConfig.founderRole || 'Người kiến tạo không gian Tâm lý học & Rèn luyện Não bộ dựa trên Khoa học';
+        const fExtraKw = String(siteConfig.founderSeoKeywords || '').trim();
+        const altNames = fExtraKw ? fExtraKw.split(',').map(x => x.trim()).filter(Boolean) : [];
+        const tmpDiv = document.createElement('div');
+        tmpDiv.innerHTML = siteConfig.founderStory || '';
+        const cleanStory = (tmpDiv.textContent || tmpDiv.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 260);
         updatePageSEO({
           title: `${fName} — Nhà sáng lập Win My Mind`,
-          description: siteConfig.founderRole || 'Câu chuyện Nhà sáng lập Win My Mind — Hành trình kiến tạo không gian tâm lý học chuẩn hóa, CBT và rèn luyện vỏ não trước trán (PFC) dựa trên khoa học & thấu cảm.',
-          keywords: 'nhà sáng lập Win My Mind, founder Win My Mind, câu chuyện sáng lập, tâm lý học khoa học, rèn luyện PFC',
+          description: `${fName} — ${fRole}.${cleanStory ? ' ' + cleanStory : ''}`.slice(0, 165),
+          keywords: [fName, fExtraKw, 'nhà sáng lập Win My Mind', 'founder Win My Mind', 'Win My Mind'].filter(Boolean).join(', '),
           path: '/founder',
           schema: {
             "@context": "https://schema.org",
@@ -6631,8 +6641,10 @@
             "mainEntity": {
               "@type": "Person",
               "name": fName,
+              ...(altNames.length ? { "alternateName": altNames } : {}),
               "jobTitle": fRole,
-              "description": (siteConfig.founderStory || '').slice(0, 280),
+              "description": cleanStory,
+              "url": "https://winmymind.com/founder",
               "worksFor": { "@type": "Organization", "name": "Win My Mind", "url": "https://winmymind.com" }
             }
           }
@@ -6808,6 +6820,8 @@
       if (cmsFName) cmsFName.value = siteConfig.founderName || 'Nhà sáng lập Win My Mind';
       const cmsFRole = document.getElementById('cms-founder-role');
       if (cmsFRole) cmsFRole.value = siteConfig.founderRole || '';
+      const cmsFSeo = document.getElementById('cms-founder-seo-keywords');
+      if (cmsFSeo) cmsFSeo.value = siteConfig.founderSeoKeywords || '';
       const fQuoteArea = document.getElementById('editor-founder-quote-area');
       if (fQuoteArea && document.activeElement !== fQuoteArea) fQuoteArea.innerHTML = siteConfig.founderQuote || '';
       const fStoryArea = document.getElementById('editor-founder-story-area');
@@ -7754,6 +7768,7 @@
       siteConfig.founderCaption = document.getElementById('cms-founder-caption').value.trim();
       siteConfig.founderName = (document.getElementById('cms-founder-name')?.value || '').trim() || 'Nhà sáng lập Win My Mind';
       siteConfig.founderRole = (document.getElementById('cms-founder-role')?.value || '').trim();
+      siteConfig.founderSeoKeywords = (document.getElementById('cms-founder-seo-keywords')?.value || '').trim();
       siteConfig.founderQuote = document.getElementById('editor-founder-quote-area')?.innerHTML || siteConfig.founderQuote || '';
       siteConfig.founderStory = document.getElementById('editor-founder-story-area')?.innerHTML || siteConfig.founderStory || '';
       siteConfig.founderLetter = document.getElementById('editor-founder-letter-area')?.innerHTML || siteConfig.founderLetter || '';

@@ -258,6 +258,7 @@ function decodeFirestoreVal(val) {
 const FIRESTORE_BASE_URL = 'https://firestore.googleapis.com/v1/projects/win-my-mind/databases/(default)/documents/public_site';
 const FIRESTORE_DOC_URL = `${FIRESTORE_BASE_URL}/main_config`;
 let cachedArticles = [];
+let cachedSiteConfig = null;
 let lastArticlesFetchTs = 0;
 let inflightArticlesPromise = null;
 
@@ -291,6 +292,10 @@ function fetchFirestoreArticles() {
     try {
       const parsed = await fetchJsonGet(FIRESTORE_DOC_URL, 4000);
       if (!parsed || !parsed.fields) return cachedArticles;
+      if (parsed.fields.siteConfig) {
+        const sc = decodeFirestoreVal(parsed.fields.siteConfig);
+        if (sc && typeof sc === 'object') cachedSiteConfig = sc;
+      }
       const listVal = parsed.fields.articlesList;
       const decoded = decodeFirestoreVal(listVal);
       if (Array.isArray(decoded) && decoded.length) {
@@ -404,7 +409,27 @@ function injectServerSEO(html, pathname, hostHeader, matchedArticle = null) {
   let ogType = 'website';
   let ogImage = '';
 
-  if (matchedArticle && cleanPath.startsWith('/bai-viet/')) {
+  if (cleanPath === '/founder') {
+    ogType = 'profile';
+    const sc = cachedSiteConfig || {};
+    const fName = String(sc.founderName || '').trim() || 'Nhà sáng lập Win My Mind';
+    const fRole = String(sc.founderRole || '').trim() || 'Người kiến tạo không gian Tâm lý học & Rèn luyện Não bộ dựa trên Khoa học';
+    const fStoryText = stripHtmlText(sc.founderStory || '');
+    const fExtraKw = String(sc.founderSeoKeywords || '').trim();
+    const fDesc = `${fName} — ${fRole}.${fStoryText ? ' ' + fStoryText : ''}`.slice(0, 165);
+    const fKw = [fName, fExtraKw, 'nhà sáng lập Win My Mind', 'founder Win My Mind', 'Win My Mind'].filter(Boolean).join(', ');
+    const rawPhoto = String(sc.founderPhotoUrl || '').trim();
+    if (/^https?:\/\//i.test(rawPhoto)) {
+      ogImage = rawPhoto;
+    } else {
+      ogImage = `${origin}/og-default-cover.png`;
+    }
+    meta = {
+      title: `${fName} — Nhà sáng lập Win My Mind | Win My Mind`,
+      desc: fDesc,
+      keywords: fKw
+    };
+  } else if (matchedArticle && cleanPath.startsWith('/bai-viet/')) {
     ogType = 'article';
     const artTitle = (matchedArticle.metaTitle || '').trim() || matchedArticle.title || 'Bài viết Tâm lý';
     const rawDesc = (matchedArticle.metaDesc || '').trim()
@@ -476,6 +501,29 @@ function injectServerSEO(html, pathname, hostHeader, matchedArticle = null) {
       out = out.replace(/<meta property="og:image" content="[^"]*" \/>/, `<meta property="og:image" content="${escapeHtmlAttr(ogImage)}" />`);
     }
     out = out.replace(/<link rel="canonical" href="[^"]*" \/>/, `<link rel="canonical" href="${u}" />`);
+  }
+  if (cleanPath === '/founder') {
+    const sc = cachedSiteConfig || {};
+    const fName = String(sc.founderName || '').trim() || 'Nhà sáng lập Win My Mind';
+    const fRole = String(sc.founderRole || '').trim() || 'Người kiến tạo không gian Tâm lý học & Rèn luyện Não bộ dựa trên Khoa học';
+    const fStoryText = stripHtmlText(sc.founderStory || '').slice(0, 280);
+    const altNames = String(sc.founderSeoKeywords || '').split(',').map(x => x.trim()).filter(Boolean);
+    const personSchema = {
+      '@context': 'https://schema.org',
+      '@type': 'ProfilePage',
+      url: `${origin}/founder`,
+      mainEntity: {
+        '@type': 'Person',
+        name: fName,
+        ...(altNames.length ? { alternateName: altNames } : {}),
+        jobTitle: fRole,
+        ...(fStoryText ? { description: fStoryText } : {}),
+        url: `${origin}/founder`,
+        worksFor: { '@type': 'Organization', name: 'Win My Mind', url: origin }
+      }
+    };
+    const safeSchema = JSON.stringify(personSchema).replace(/<\/script/gi, '<\\/script');
+    out = out.replace('</head>', `  <script type="application/ld+json">${safeSchema}</script>\n</head>`);
   }
   if (matchedArticle) {
     const safeJson = JSON.stringify(matchedArticle).replace(/<\/script/gi, '<\\/script');
@@ -637,6 +685,9 @@ const server = http.createServer(async (req, res) => {
       headers['Cache-Control'] = 'no-cache, no-store, must-revalidate';
     } else if (['.png', '.ico', '.svg', '.webp', '.json'].includes(ext)) {
       headers['Cache-Control'] = 'public, max-age=86400';
+    }
+    if (filePath === INDEX_PATH && pathname === '/founder') {
+      await getArticlesCached();
     }
     let matchedArticle = null;
     if (filePath === INDEX_PATH && pathname.startsWith('/bai-viet/')) {
