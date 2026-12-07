@@ -8486,10 +8486,11 @@
       const lvl = pfcProgress.currentLevel || 1;
       const subObj = pfcPillars[activePillar].subs.find(x => x.id === activeSubGame) || pfcPillars[activePillar].subs[0];
 
+      const nBackVal = lvl <= 3 ? 1 : (lvl <= 7 ? 2 : 3);
       const descMap = {
         wm_nback: isZh
-          ? `网格将每隔约 2 秒闪烁一次。当亮起的位置与 <strong>${lvl <= 3 ? 1 : 2} 步之前</strong>完全相同时，请立即点击下方唯一的「✓ 位置匹配」按钮。`
-          : `Các ô vuông sẽ chớp nháy từng nhịp. Chỉ khi ô sáng lên <strong>trùng đúng vị trí của ${lvl <= 3 ? 1 : 2} bước trước đó</strong>, bạn mới bấm nút <strong>✓ Khớp vị trí</strong> duy nhất bên dưới.`,
+          ? `网格将每隔约 2 秒闪烁一次。当亮起的位置与 <strong>${nBackVal} 步之前</strong>完全相同时，请立即点击下方唯一的「✓ 位置匹配」按钮。`
+          : `Các ô vuông sẽ chớp nháy từng nhịp (~2 giây/nhịp). Chỉ khi ô sáng lên <strong>trùng đúng vị trí của ${nBackVal} bước trước đó</strong>, bạn mới bấm nút <strong>✓ Khớp vị trí</strong> duy nhất bên dưới.`,
         wm_corsi: isZh
           ? `观察方块依次亮起的顺序，然后按完全相同的顺序点击还原（共 4 轮渐进难度）。`
           : `Quan sát thứ tự các khối sáng lên rồi chạm lại theo đúng thứ tự đó (gồm 4 vòng tăng dần độ dài chuỗi).`,
@@ -8513,8 +8514,30 @@
           : `Phản hồi nhanh theo quy tắc hiển thị phía trên (phân loại Chẵn/Lẻ hoặc Chữ In/Thường, 10 lượt).`
       };
 
+      const nbackExampleHtml = activeSubGame === 'wm_nback' ? (isZh ? `
+        <div style="text-align:left;background:#FAF8FB;border:1px solid #EAE2EE;border-radius:14px;padding:12px 14px;font-size:12.5px;color:#4A3759;line-height:1.55;" class="space-y-1.5">
+          <div class="font-bold" style="color:var(--accent);">📖 ${nBackVal}-Back 详细玩法示例：</div>
+          <div><b>1. 观察九宫格：</b>每 2 秒亮起 1 个格子，<b>不要直接点击格子</b>。</div>
+          <div><b>2. 与 ${nBackVal} 步前对比：</b>${nBackVal === 1 ? '第 1 步亮 [A] → 第 2 步又亮 [A] ⇒ <b>相同，立即点击下方「✓ 位置匹配」</b>！若亮 [B] 则不点。' : nBackVal === 2 ? '第 1 步亮 [A] → 第 2 步亮 [B] → 第 3 步亮 [A] ⇒ <b>与第 1 步（2步前）相同，点击「✓ 位置匹配」</b>！' : '第 1 步亮 [A] → [B] → [C] → 第 4 步亮 [A] ⇒ <b>与第 1 步（3步前）相同，点击「✓ 位置匹配」</b>！'}</div>
+          <div><b>3. 计分规则：</b>仅在匹配时点 1 次；不匹配请保持不动（误点会扣分）。</div>
+        </div>
+      ` : `
+        <div style="text-align:left;background:#FAF8FB;border:1px solid #EAE2EE;border-radius:14px;padding:12px 14px;font-size:12.5px;color:#4A3759;line-height:1.55;" class="space-y-1.5">
+          <div class="font-bold" style="color:var(--accent);">📖 Cách chơi cụ thể (${nBackVal}-Back):</div>
+          <div><b>1. Quan sát lưới 3×3:</b> Mỗi ~2 giây có 1 ô sáng lên rồi tắt. <b>Bạn KHÔNG bấm vào ô trên lưới</b>.</div>
+          <div><b>2. So sánh với ${nBackVal} bước trước:</b> ${
+            nBackVal === 1
+              ? 'Ví dụ: Nhịp 1 sáng <b>Ô [A]</b> → Nhịp 2 sáng lại đúng <b>Ô [A]</b> ⇒ <b>Giống ngay nhịp trước → Bấm «✓ Khớp vị trí»!</b> Nếu ra Ô [B] khác thì <b>không bấm</b>.'
+              : nBackVal === 2
+              ? 'Ví dụ: Nhịp 1 sáng <b>Ô [A]</b> → Nhịp 2 sáng Ô [B] → Nhịp 3 sáng lại <b>Ô [A]</b> ⇒ <b>Giống với 2 bước trước (Nhịp 1) → Bấm «✓ Khớp vị trí»!</b> (bỏ qua nhịp giữa).'
+              : 'Ví dụ: Nhịp 1 sáng <b>Ô [A]</b> → Nhịp 2 [B] → Nhịp 3 [C] → Nhịp 4 sáng lại <b>Ô [A]</b> ⇒ <b>Giống với 3 bước trước (Nhịp 1) → Bấm «✓ Khớp vị trí»!</b>'
+          }</div>
+          <div><b>3. Lưu ý:</b> ${nBackVal} nhịp đầu tiên là bước nạp trí nhớ (chưa bấm). Chỉ bấm nút khi trùng; nếu không trùng hãy <b>giữ yên, không bấm</b> (bấm nhầm bị trừ điểm).</div>
+        </div>
+      `) : '';
+
       arena.innerHTML = `
-        <div class="text-center space-y-4" style="max-width:480px;padding:12px;">
+        <div class="text-center space-y-4" style="max-width:520px;padding:12px;">
           <div style="display:inline-block;background:var(--bg-soft);color:var(--accent);padding:5px 14px;border-radius:999px;font-size:12px;font-weight:700;">
             Level ${lvl} • ${isZh ? subObj.nameZh : subObj.nameVi}
           </div>
@@ -8524,6 +8547,7 @@
               : (isZh ? subObj.nameZh : subObj.nameVi)}
           </h3>
           <p class="text-sm text-muted">${descMap[activeSubGame] || ''}</p>
+          ${nbackExampleHtml}
           <div class="pt-2">
             <button type="button" class="btn-primary" style="padding:13px 28px;font-size:15px;" onclick="startActiveSubGame()">
               ▶ ${isLevelStart
@@ -8796,8 +8820,8 @@
           matchBtn.style.background = 'var(--accent)';
           matchBtn.disabled = turn < nBack;
           hintEl.textContent = turn < nBack
-            ? (isZh ? `记忆阶段 (${turn + 1}/${nBack})...` : `Đang nạp mẫu ghi nhớ (${turn + 1}/${nBack})...`)
-            : (isZh ? '若与前位置相同请点击「✓ 位置匹配」' : 'Bấm «✓ Khớp vị trí» nếu trùng ô vừa nhớ');
+            ? (isZh ? `记忆阶段 (${turn + 1}/${nBack})：请记住此位置，暂不点击` : `Đang nạp trí nhớ (${turn + 1}/${nBack}): hãy nhớ ô này, chưa cần bấm nút`)
+            : (isZh ? `第 ${turn + 1} 步：与第 ${turn + 1 - nBack} 步位置相同吗？相同请点击` : `Nhịp ${turn + 1}: Có trùng vị trí ở Nhịp ${turn + 1 - nBack} không? Trùng → bấm «✓ Khớp vị trí»`);
 
           updateHudStats(turn + 1, totalTurns, hits);
           const cell = document.getElementById(`nb-cell-${seq[turn]}`);
