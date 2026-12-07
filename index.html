@@ -9336,6 +9336,25 @@
       5: { vi: 'Cao thủ', zh: '大师' }
     };
 
+    function getMgDefaultLevels(gameId) {
+      const isVisual = gameId === 'first_glance';
+      const isIcons = gameId === 'icon_cipher';
+      return {
+        1: { label: 'Cơ bản', extraNoise: 0, shuffleMode: 'none', visualEffect: 'none' },
+        2: { label: 'Khởi động+', extraNoise: isIcons ? 2 : (isVisual ? 0 : 1), shuffleMode: 'initial', visualEffect: isVisual ? 'zoom' : 'none' },
+        3: { label: 'Thử thách', extraNoise: isIcons ? 3 : (isVisual ? 1 : 2), shuffleMode: isVisual ? 'initial' : 'mid', visualEffect: isVisual ? 'mirror_vignette' : 'none' },
+        4: { label: 'Khó', extraNoise: isIcons ? 4 : 2, shuffleMode: 'every2', visualEffect: isVisual ? 'grayscale_low' : 'none' },
+        5: { label: 'Cao thủ', extraNoise: isIcons ? 8 : (isVisual ? 2 : 3), shuffleMode: 'every1', visualEffect: isVisual ? 'spotlight' : 'none' }
+      };
+    }
+
+    function getMgLevelConfig(g, lv) {
+      const defs = getMgDefaultLevels(g?.id);
+      const base = defs[lv] || defs[1];
+      const custom = g?.levels?.[lv] || g?.levels?.[String(lv)];
+      return custom ? { ...base, ...custom } : base;
+    }
+
     window.setMgLevel = (lv) => {
       mgLevel = Math.min(5, Math.max(1, Number(lv) || 1));
       try { localStorage.setItem('wmm_mg_level', String(mgLevel)); } catch (e) {}
@@ -9506,6 +9525,21 @@
       if (swEl) g.sciWhat = swEl.value.trim();
       if (sgEl) g.sciGoal = sgEl.value.trim();
       if (ssEl) g.sciScience = ssEl.value.trim();
+
+      const defsLv = getMgDefaultLevels(g.id);
+      g.levels = g.levels || {};
+      [1, 2, 3, 4, 5].forEach(lv => {
+        const lLbl = document.getElementById(`mg-adm-lv-${lv}-label`);
+        const lNoise = document.getElementById(`mg-adm-lv-${lv}-noise`);
+        const lShuf = document.getElementById(`mg-adm-lv-${lv}-shuffle`);
+        const lVis = document.getElementById(`mg-adm-lv-${lv}-visual`);
+        g.levels[lv] = {
+          label: (lLbl?.value || '').trim() || defsLv[lv].label,
+          extraNoise: Math.max(0, Math.min(10, parseInt(lNoise?.value ?? defsLv[lv].extraNoise, 10) || 0)),
+          shuffleMode: lShuf?.value || defsLv[lv].shuffleMode,
+          visualEffect: lVis?.value || defsLv[lv].visualEffect
+        };
+      });
 
       g.rounds.forEach((r, idx) => {
         const hEl = document.getElementById(`mg-adm-r${idx}-hint`);
@@ -9691,6 +9725,34 @@
             <b>✓ Đã bật hệ thống 5 Level độ khó tăng dần</b> (giữ nguyên thời gian mỗi vòng, tự thêm từ nhiễu / đảo vị trí ở Level 2–5).
           </div>`;
 
+      const levelsConfigHtml = [1, 2, 3, 4, 5].map(lv => {
+        const lc = getMgLevelConfig(g, lv);
+        const isVisGame = g.id === 'first_glance' || g.id === 'snap_frame_phrase';
+        return `
+          <div class="grid-4" style="display:grid;grid-template-columns:64px 1.2fr 0.9fr 1.2fr ${isVisGame ? '1.2fr' : ''};gap:8px;align-items:center;padding:8px 10px;background:#fff;border:1px solid #EAE2EF;border-radius:10px;">
+            <div class="text-xs font-bold" style="color:#6E5A7A;">Level ${lv}</div>
+            <input id="mg-adm-lv-${lv}-label" type="text" class="input-field" style="padding:5px 8px;font-size:12px;" value="${(lc.label || '').replace(/"/g, '&quot;')}" title="Tên Level" />
+            <input id="mg-adm-lv-${lv}-noise" type="number" min="0" max="10" class="input-field" style="padding:5px 8px;font-size:12px;" value="${lc.extraNoise}" title="Số từ nhiễu / bẫy / icon thêm" />
+            <select id="mg-adm-lv-${lv}-shuffle" class="input-field" style="padding:5px 8px;font-size:12px;" title="Chế độ đảo vị trí">
+              <option value="none" ${lc.shuffleMode==='none'?'selected':''}>Giữ nguyên</option>
+              <option value="initial" ${lc.shuffleMode==='initial'?'selected':''}>Đảo đầu vòng</option>
+              <option value="mid" ${lc.shuffleMode==='mid'?'selected':''}>Đảo giữa vòng</option>
+              <option value="every2" ${lc.shuffleMode==='every2'?'selected':''}>Đảo mỗi 2 chạm / 1.8s</option>
+              <option value="every1" ${lc.shuffleMode==='every1'?'selected':''}>Đảo mỗi chạm / 1.2s</option>
+            </select>
+            ${isVisGame ? `
+              <select id="mg-adm-lv-${lv}-visual" class="input-field" style="padding:5px 8px;font-size:12px;" title="Hiệu ứng thị giác">
+                <option value="none" ${lc.visualEffect==='none'?'selected':''}>Rõ nét gốc</option>
+                <option value="zoom" ${lc.visualEffect==='zoom'?'selected':''}>Thu phóng + lưới</option>
+                <option value="mirror_vignette" ${lc.visualEffect==='mirror_vignette'?'selected':''}>Lật ảnh + viền tối</option>
+                <option value="grayscale_low" ${lc.visualEffect==='grayscale_low'?'selected':''}>Đơn sắc tương phản thấp</option>
+                <option value="spotlight" ${lc.visualEffect==='spotlight'?'selected':''}>Khe sáng Spotlight</option>
+              </select>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
       edHost.innerHTML = `
         ${levelNoteHtml}
         <div style="background:#FAF8FB;border:1px solid #EAE2EE;border-radius:14px;padding:14px;" class="space-y-3">
@@ -9733,6 +9795,10 @@
               <textarea id="mg-adm-sci-science" rows="2" class="input-field mt-1">${(g.sciScience || defSci.science || '').replace(/</g, '&lt;')}</textarea>
             </div>
           </div>
+        </div>
+        <div style="background:#FAF8FB;border:1px solid #EAE2EE;border-radius:14px;padding:14px;" class="space-y-2">
+          <div class="text-xs font-bold" style="color:#4A3759;">CÀI ĐẶT 5 LEVEL ĐỘ KHÓ (Tên Level · Số nhiễu/bẫy · Đảo vị trí${(g.id === 'first_glance' || g.id === 'snap_frame_phrase') ? ' · Hiệu ứng hình' : ''})</div>
+          <div class="space-y-2" style="overflow-x:auto;">${levelsConfigHtml}</div>
         </div>
         <div class="space-y-3">${roundsHtml}</div>
         ${meaningsHtml}
@@ -9949,7 +10015,7 @@
         }
         const sci = MG_SCI_DETAILS[g.id];
         const lvPills = [1, 2, 3, 4, 5].map(lv => {
-          const lbl = MG_LEVEL_LABELS[lv]?.[isZh ? 'zh' : 'vi'] || `Lv ${lv}`;
+          const lbl = (!isZh && getMgLevelConfig(g, lv).label) || MG_LEVEL_LABELS[lv]?.[isZh ? 'zh' : 'vi'] || `Lv ${lv}`;
           return `<button type="button" data-mg-lv="${lv}" class="btn-soft" style="padding:6px 12px;font-size:12px;border-radius:999px;" onclick="setMgLevel(${lv});document.getElementById('mg-stage-round').textContent='${isZh ? `准备就绪 · ${g.rounds.length} 轮 · Level ` : `Sẵn sàng · ${g.rounds.length} vòng · Level `}'+mgLevel+'${isZh ? '' : '/5'}';">Lv ${lv} · ${lbl}</button>`;
         }).join('');
         area.innerHTML = `
@@ -10110,36 +10176,38 @@
       { id: 'decoy_lantern', label: 'Chiếc đèn lồng đỏ lơ lửng trong sương', lens: 'detail', focus: 'emotion', isDecoy: true }
     ];
 
-    function wrapMgSvgWithLevelDifficulty(svgStr, lv) {
-      if (lv <= 1) return svgStr;
+    function wrapMgSvgWithLevelDifficulty(svgStr, lvOrEffect) {
+      const effectMap = { 1: 'none', 2: 'zoom', 3: 'mirror_vignette', 4: 'grayscale_low', 5: 'spotlight' };
+      const effect = typeof lvOrEffect === 'string' ? lvOrEffect : (effectMap[lvOrEffect] || 'none');
+      if (!effect || effect === 'none') return svgStr;
       let filterCss = '';
       let transformCss = '';
-      if (lv === 2) {
+      if (effect === 'zoom') {
         transformCss = 'transform:scale(1.14);';
-      } else if (lv === 3) {
+      } else if (effect === 'mirror_vignette') {
         filterCss = 'opacity:0.9;';
         transformCss = 'transform:scaleX(-1) rotate(-3deg);';
-      } else if (lv === 4) {
+      } else if (effect === 'grayscale_low') {
         filterCss = 'filter:grayscale(92%) contrast(0.76) brightness(0.95);';
         transformCss = 'transform:scaleX(-1) rotate(3deg);';
-      } else if (lv >= 5) {
+      } else if (effect === 'spotlight') {
         filterCss = 'filter:grayscale(100%) contrast(0.72);';
         transformCss = 'transform:scaleX(-1) rotate(-4deg) scale(1.08);';
       }
-      const vignetteMask = lv === 3
+      const vignetteMask = effect === 'mirror_vignette'
         ? `<div style="position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle, rgba(20,14,28,0) 38%, rgba(20,14,28,0.68) 100%);"></div>`
         : '';
-      const spotlightMask = lv >= 5
+      const spotlightMask = effect === 'spotlight'
         ? `<div style="position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle 115px at 52% 46%, rgba(15,10,22,0) 45%, rgba(15,10,22,0.88) 100%);animation:mgPulse 0.9s infinite alternate;"></div>`
         : '';
-      const overlayLines = lv >= 2
-        ? `<svg viewBox="0 0 260 160" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:${lv >= 4 ? '0.32' : '0.2'};">
+      const isHigh = effect === 'grayscale_low' || effect === 'spotlight';
+      const isMidOrHigh = isHigh || effect === 'mirror_vignette';
+      const overlayLines = `<svg viewBox="0 0 260 160" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:${isHigh ? '0.32' : '0.2'};">
             <line x1="0" y1="40" x2="260" y2="120" stroke="#6E5A7A" stroke-width="1.5" stroke-dasharray="4 4"/>
             <line x1="260" y1="30" x2="0" y2="135" stroke="#6E5A7A" stroke-width="1.5" stroke-dasharray="5 5"/>
-            ${lv >= 3 ? `<circle cx="48" cy="36" r="14" fill="none" stroke="#6E5A7A" stroke-width="1.5"/><circle cx="212" cy="126" r="18" fill="none" stroke="#6E5A7A" stroke-width="1.5"/>` : ''}
-            ${lv >= 4 ? `<line x1="130" y1="0" x2="130" y2="160" stroke="#6E5A7A" stroke-width="1.2" stroke-dasharray="3 3"/><line x1="0" y1="80" x2="260" y2="80" stroke="#6E5A7A" stroke-width="1.2" stroke-dasharray="3 3"/>` : ''}
-          </svg>`
-        : '';
+            ${isMidOrHigh ? `<circle cx="48" cy="36" r="14" fill="none" stroke="#6E5A7A" stroke-width="1.5"/><circle cx="212" cy="126" r="18" fill="none" stroke="#6E5A7A" stroke-width="1.5"/>` : ''}
+            ${isHigh ? `<line x1="130" y1="0" x2="130" y2="160" stroke="#6E5A7A" stroke-width="1.2" stroke-dasharray="3 3"/><line x1="0" y1="80" x2="260" y2="80" stroke="#6E5A7A" stroke-width="1.2" stroke-dasharray="3 3"/>` : ''}
+          </svg>`;
       return `
         <div style="position:relative;overflow:hidden;border-radius:12px;">
           <div style="${filterCss}${transformCss}transition:transform 0.2s;">${svgStr}</div>
@@ -10162,6 +10230,8 @@
       const r = g.rounds[idx];
       const isZh = currentLang === 'zh';
       const lv = mgLevel;
+      const lvCfg = getMgLevelConfig(g, lv);
+      mgSession.currentLevelCfg = lvCfg;
       mgSession.selectedValues = [];
       mgSession.selectionOrder = [];
       mgSession.reactionTimesMs = [];
@@ -10183,18 +10253,18 @@
 
       if (g.id === 'word_snap') {
         let words = [...r.words];
-        if (lv >= 2) {
-          const extraCount = lv === 2 ? 1 : lv <= 4 ? 2 : 3;
-          for (let k = 0; k < extraCount; k++) {
-            const nw = MG_EXTRA_NOISE_WORDS[k];
-            if (nw && !words.some(w => w.text === nw.text)) words.push({ ...nw });
-          }
+        const extraCount = Math.min(Number(lvCfg.extraNoise) || 0, MG_EXTRA_NOISE_WORDS.length);
+        for (let k = 0; k < extraCount; k++) {
+          const nw = MG_EXTRA_NOISE_WORDS[k];
+          if (nw && !words.some(w => w.text === nw.text)) words.push({ ...nw });
+        }
+        if (lvCfg.shuffleMode && lvCfg.shuffleMode !== 'none') {
           words = words.sort(() => Math.random() - 0.5);
         }
         mgSession.currentWordsOrder = words;
         renderWordSnapRound(r);
         startMgCountdown(r.durationSec * timeScale, () => finishMiniGameRound(true));
-        if (lv === 3) {
+        if (lvCfg.shuffleMode === 'mid') {
           mgAuxTimeout = setTimeout(() => {
             if (!mgSession.canInteract) return;
             mgSession.currentWordsOrder = [...mgSession.currentWordsOrder].sort(() => Math.random() - 0.5);
@@ -10203,23 +10273,26 @@
         }
       } else if (g.id === 'icon_cipher') {
         let icons = [...r.icons];
-        if (lv >= 2 && g.meanings) {
+        const extraIcons = Number(lvCfg.extraNoise) || 0;
+        if (extraIcons > 0 && g.meanings) {
           const pool = Object.keys(g.meanings).filter(ic => !icons.includes(ic));
-          const addCount = lv === 2 ? 2 : lv === 3 ? 3 : lv === 4 ? 4 : pool.length;
-          icons = [...icons, ...pool.slice(0, addCount)].sort(() => Math.random() - 0.5);
+          icons = [...icons, ...pool.slice(0, extraIcons)];
+        }
+        if (lvCfg.shuffleMode && lvCfg.shuffleMode !== 'none') {
+          icons = icons.sort(() => Math.random() - 0.5);
         }
         mgSession.currentIconsOrder = icons;
         renderIconCipherRound(r);
         startMgCountdown(r.durationSec * timeScale, () => finishMiniGameRound(true));
-        if (r.shuffleAtMs || lv === 3) {
+        if (r.shuffleAtMs || lvCfg.shuffleMode === 'mid') {
           mgAuxTimeout = setTimeout(() => {
             if (!mgSession.canInteract) return;
             mgSession.currentIconsOrder = [...mgSession.currentIconsOrder].sort(() => Math.random() - 0.5);
             renderIconCipherRound(r);
           }, Math.round((r.shuffleAtMs || 1800) * timeScale));
         }
-        if (lv >= 4) {
-          const everyMs = lv >= 5 ? 1200 : 1800;
+        if (lvCfg.shuffleMode === 'every2' || lvCfg.shuffleMode === 'every1') {
+          const everyMs = lvCfg.shuffleMode === 'every1' ? 1200 : 1800;
           mgShuffleInterval = setInterval(() => {
             if (!mgSession.canInteract) return;
             mgSession.currentIconsOrder = [...mgSession.currentIconsOrder].sort(() => Math.random() - 0.5);
@@ -10348,15 +10421,19 @@
 
         mgSession.canInteract = false;
         let choicesPool = [...activeData.choices];
-        if (lv >= 3) {
-          const decoyCount = lv === 3 ? 1 : 2;
+        const decoyCount = Math.min(Number(lvCfg.extraNoise) || 0, MG_FIRST_GLANCE_DECOYS.length);
+        if (decoyCount > 0) {
           const decoys = [...MG_FIRST_GLANCE_DECOYS].sort(() => Math.random() - 0.5).slice(0, decoyCount);
           choicesPool = [...choicesPool, ...decoys];
         }
-        mgSession.currentChoicesOrder = (r.shuffleChoices || lv >= 2)
+        mgSession.currentChoicesOrder = (r.shuffleChoices || (lvCfg.shuffleMode && lvCfg.shuffleMode !== 'none'))
           ? choicesPool.sort(() => Math.random() - 0.5)
           : choicesPool;
-        const lvHintTag = lv === 2 ? ' (Thu phóng)' : lv === 3 ? ' (Lật ảnh + 1 bẫy)' : lv === 4 ? ' (Đơn sắc + 2 bẫy)' : lv >= 5 ? ' (Khe sáng + 2 bẫy)' : '';
+        const fxLabels = { zoom: 'Thu phóng', mirror_vignette: 'Lật ảnh', grayscale_low: 'Đơn sắc', spotlight: 'Khe sáng' };
+        const hintTags = [];
+        if (fxLabels[lvCfg.visualEffect]) hintTags.push(fxLabels[lvCfg.visualEffect]);
+        if (decoyCount > 0) hintTags.push(`${decoyCount} bẫy`);
+        const lvHintTag = hintTags.length ? ` (${hintTags.join(' + ')})` : '';
         if (!isZh && lvHintTag) {
           document.getElementById('mg-stage-hint').textContent = (r.hint || '') + lvHintTag;
         }
@@ -10367,7 +10444,7 @@
         const ansSec = r.answerSec * timeScale;
         area.innerHTML = `
           <div style="border:1.5px solid var(--border-soft);border-radius:16px;padding:12px;background:#fff;">
-            ${wrapMgSvgWithLevelDifficulty(visualHtml, lv)}
+            ${wrapMgSvgWithLevelDifficulty(visualHtml, lvCfg.visualEffect || 'none')}
           </div>
           <div class="text-center text-xs font-bold text-subtle">${isZh ? `请从容观察（${viewSec.toFixed(1)} 秒）… 随后有 ${Math.round(ansSec)} 秒作答` : `👁️ Đang quan sát tranh (${viewSec.toFixed(1)} giây)... Sau đó bạn có ${Math.round(ansSec)} giây để đọc &amp; chọn`}</div>
         `;
@@ -10390,12 +10467,12 @@
       } else if (g.id === 'snap_frame_phrase') {
         mgSession.canInteract = false;
         let words = [...r.words];
-        if (lv >= 2) {
-          const extraCount = lv === 2 ? 1 : lv <= 4 ? 2 : 3;
-          for (let k = 0; k < extraCount; k++) {
-            const nw = MG_EXTRA_NOISE_WORDS[k];
-            if (nw && !words.some(w => w.text === nw.text)) words.push({ ...nw });
-          }
+        const extraCount = Math.min(Number(lvCfg.extraNoise) || 0, MG_EXTRA_NOISE_WORDS.length);
+        for (let k = 0; k < extraCount; k++) {
+          const nw = MG_EXTRA_NOISE_WORDS[k];
+          if (nw && !words.some(w => w.text === nw.text)) words.push({ ...nw });
+        }
+        if (lvCfg.shuffleMode && lvCfg.shuffleMode !== 'none') {
           words = words.sort(() => Math.random() - 0.5);
         }
         mgSession.currentWordsOrder = words;
@@ -10406,7 +10483,7 @@
         const ansSec2 = r.answerSec * timeScale;
         area.innerHTML = `
           <div style="border:1.5px solid var(--border-soft);border-radius:16px;padding:12px;background:#fff;">
-            ${wrapMgSvgWithLevelDifficulty(visualHtml2, lv >= 3 ? lv : 1)}
+            ${wrapMgSvgWithLevelDifficulty(visualHtml2, lvCfg.visualEffect || 'none')}
           </div>
           <div class="text-center text-xs font-bold text-subtle">${isZh ? `正在观察画面（${viewSec2.toFixed(1)} 秒）…` : `👁️ Đang quan sát khung hình (${viewSec2.toFixed(1)} giây)... Sau đó có ${Math.round(ansSec2)} giây chọn từ`}</div>
         `;
@@ -10416,7 +10493,7 @@
           mgSession.lastTapTs = mgSession.roundStartTs;
           renderSnapFramePhraseChoices(r);
           startMgCountdown(ansSec2, () => finishMiniGameRound(true));
-          if (lv === 4) {
+          if (lvCfg.shuffleMode === 'mid') {
             mgAuxTimeout = setTimeout(() => {
               if (!mgSession.canInteract) return;
               mgSession.currentWordsOrder = [...mgSession.currentWordsOrder].sort(() => Math.random() - 0.5);
@@ -10479,7 +10556,8 @@
         mgSession.selectionOrder.push(w.text);
         playMgTone(560 + mgSession.selectedValues.length * 40, 0.05);
       }
-      if (mgLevel >= 5 || (mgLevel === 4 && mgSession.selectionOrder.length % 2 === 0)) {
+      const shuf = mgSession.currentLevelCfg?.shuffleMode;
+      if (shuf === 'every1' || (shuf === 'every2' && mgSession.selectionOrder.length % 2 === 0)) {
         mgSession.currentWordsOrder = [...mgSession.currentWordsOrder].sort(() => Math.random() - 0.5);
       }
       renderWordSnapRound(r);
@@ -10623,7 +10701,8 @@
         mgSession.selectionOrder.push(w.text);
         playMgTone(580 + mgSession.selectedValues.length * 45, 0.06);
       }
-      if (mgLevel >= 5) {
+      const shuf = mgSession.currentLevelCfg?.shuffleMode;
+      if (shuf === 'every1' || (shuf === 'every2' && mgSession.selectionOrder.length % 2 === 0)) {
         mgSession.currentWordsOrder = [...mgSession.currentWordsOrder].sort(() => Math.random() - 0.5);
       }
       renderSnapFramePhraseChoices(r);
