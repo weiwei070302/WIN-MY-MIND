@@ -8762,52 +8762,80 @@
           : `Phản hồi nhanh theo quy tắc hiển thị phía trên (phân loại Chẵn/Lẻ hoặc Chữ In/Thường, 10 lượt).`
       };
 
-      const makeMiniGrid = (litIdx, label, highlightColor = '#6E5A7A') => `
-        <div style="display:inline-flex;flex-direction:column;align-items:center;gap:4px;">
-          <div style="display:grid;grid-template-columns:repeat(3,12px);gap:2px;padding:4px;background:#fff;border:1.5px solid #D8CFE2;border-radius:7px;">
-            ${Array.from({ length: 9 }).map((_, idx) => `<div style="width:12px;height:12px;border-radius:3px;background:${idx === litIdx ? highlightColor : '#EFEAF4'};"></div>`).join('')}
+      const makeSeqStepCard = (turnLabel, litIdx, actionText, actionBg, actionColor, subNote) => `
+        <div style="display:flex;flex-direction:column;align-items:center;gap:4px;background:#fff;border:1.5px solid #E5DFEA;border-radius:10px;padding:7px 8px;min-width:86px;flex:1 1 86px;">
+          <span style="font-size:11.5px;font-weight:800;color:#4A3759;">${turnLabel}</span>
+          <div style="display:grid;grid-template-columns:repeat(3,12px);gap:2px;padding:3px;background:#FAF8FB;border:1px solid #D8CFE2;border-radius:6px;">
+            ${Array.from({ length: 9 }).map((_, idx) => `<div style="width:12px;height:12px;border-radius:3px;background:${idx === litIdx ? actionColor : '#EFEAF4'};"></div>`).join('')}
           </div>
-          <span style="font-size:11px;font-weight:700;color:#4A3759;">${label}</span>
+          <span style="font-size:11px;font-weight:800;padding:2px 6px;border-radius:999px;background:${actionBg};color:${actionColor};text-align:center;">${actionText}</span>
+          <span style="font-size:10.5px;color:#5A4B66;text-align:center;line-height:1.3;">${subNote}</span>
         </div>
       `;
 
-      const nbackMatchDiagram = nBackVal === 1
-        ? `${makeMiniGrid(0, isZh ? '第1次' : 'Lần 1')}<span style="font-weight:800;color:#6E5A7A;">→</span>${makeMiniGrid(0, isZh ? '第2次 (同位置)' : 'Lần 2 (Y hệt)', '#059669')}`
-        : nBackVal === 2
-        ? `${makeMiniGrid(0, isZh ? '第1次' : 'Lần 1')}<span style="font-weight:800;color:#6E5A7A;">→</span>${makeMiniGrid(4, isZh ? '第2次 (中间)' : 'Lần 2 (Khác)')}<span style="font-weight:800;color:#6E5A7A;">→</span>${makeMiniGrid(0, isZh ? '第3次 (同第1次)' : 'Lần 3 (Giống Lần 1)', '#059669')}`
-        : `${makeMiniGrid(0, isZh ? '第1次' : 'Lần 1')}<span style="font-weight:800;color:#6E5A7A;">→</span>${makeMiniGrid(4, isZh ? '第2次' : 'Lần 2')}<span style="font-weight:800;color:#6E5A7A;">→</span>${makeMiniGrid(8, isZh ? '第3次' : 'Lần 3')}<span style="font-weight:800;color:#6E5A7A;">→</span>${makeMiniGrid(0, isZh ? '第4次 (同第1次)' : 'Lần 4 (Giống Lần 1)', '#059669')}`;
+      const seqStepsVi = nBackVal === 1 ? [
+        ['Lần 1', 0, '👀 Nhìn nhớ', '#F3EEF7', '#6E5A7A', 'Ghi nhớ góc trên trái'],
+        ['Lần 2', 4, '⏸️ Không bấm', '#FEF3C7', '#92400E', 'Khác Lần 1 → nhớ ô giữa'],
+        ['Lần 3', 4, '✅ BẤM NÚT!', '#ECFDF5', '#059669', 'Giống Lần 2 (ngay trước đó)'],
+        ['Lần 4', 8, '⏸️ Không bấm', '#FEF3C7', '#92400E', 'Khác Lần 3 → nhớ góc dưới'],
+        ['Lần 5', 8, '✅ BẤM NÚT!', '#ECFDF5', '#059669', 'Giống Lần 4 (ngay trước đó)']
+      ] : nBackVal === 2 ? [
+        ['Lần 1', 0, '👀 Nhìn nhớ', '#F3EEF7', '#6E5A7A', 'Nhớ góc trên trái'],
+        ['Lần 2', 4, '👀 Nhìn nhớ', '#F3EEF7', '#6E5A7A', 'Nhớ ô giữa'],
+        ['Lần 3', 0, '✅ BẤM NÚT!', '#ECFDF5', '#059669', 'Giống Lần 1 (cách 2 bước)'],
+        ['Lần 4', 4, '✅ BẤM NÚT!', '#ECFDF5', '#059669', 'Giống Lần 2 (cách 2 bước)'],
+        ['Lần 5', 8, '⏸️ Không bấm', '#FEF3C7', '#92400E', 'Khác Lần 3 → để yên tay']
+      ] : [
+        ['Lần 1', 0, '👀 Nhìn nhớ', '#F3EEF7', '#6E5A7A', 'Nhớ góc trên trái'],
+        ['Lần 2', 4, '👀 Nhìn nhớ', '#F3EEF7', '#6E5A7A', 'Nhớ ô giữa'],
+        ['Lần 3', 8, '👀 Nhìn nhớ', '#F3EEF7', '#6E5A7A', 'Nhớ góc dưới phải'],
+        ['Lần 4', 0, '✅ BẤM NÚT!', '#ECFDF5', '#059669', 'Giống Lần 1 (cách 3 bước)'],
+        ['Lần 5', 4, '✅ BẤM NÚT!', '#ECFDF5', '#059669', 'Giống Lần 2 (cách 3 bước)'],
+        ['Lần 6', 2, '⏸️ Không bấm', '#FEF3C7', '#92400E', 'Khác Lần 3 → để yên tay']
+      ];
 
-      const nbackMismatchDiagram = `${makeMiniGrid(0, isZh ? '之前' : 'Lúc trước')}<span style="font-weight:800;color:#6E5A7A;">→</span>${makeMiniGrid(8, isZh ? '这次 (不同位置)' : 'Lần này (Khác chỗ)', '#D97706')}`;
+      const seqStepsZh = nBackVal === 1 ? [
+        ['第 1 次', 0, '👀 先记住', '#F3EEF7', '#6E5A7A', '记住左上角'],
+        ['第 2 次', 4, '⏸️ 不按', '#FEF3C7', '#92400E', '与第1次不同'],
+        ['第 3 次', 4, '✅ 点击按钮', '#ECFDF5', '#059669', '与第2次(前1步)相同'],
+        ['第 4 次', 8, '⏸️ 不按', '#FEF3C7', '#92400E', '与第3次不同'],
+        ['第 5 次', 8, '✅ 点击按钮', '#ECFDF5', '#059669', '与第4次(前1步)相同']
+      ] : nBackVal === 2 ? [
+        ['第 1 次', 0, '👀 先记住', '#F3EEF7', '#6E5A7A', '记住左上角'],
+        ['第 2 次', 4, '👀 先记住', '#F3EEF7', '#6E5A7A', '记住正中间'],
+        ['第 3 次', 0, '✅ 点击按钮', '#ECFDF5', '#059669', '与第1次(前2步)相同'],
+        ['第 4 次', 4, '✅ 点击按钮', '#ECFDF5', '#059669', '与第2次(前2步)相同'],
+        ['第 5 次', 8, '⏸️ 不按', '#FEF3C7', '#92400E', '与第3次不同，保持不动']
+      ] : [
+        ['第 1 次', 0, '👀 先记住', '#F3EEF7', '#6E5A7A', '记住左上角'],
+        ['第 2 次', 4, '👀 先记住', '#F3EEF7', '#6E5A7A', '记住正中间'],
+        ['第 3 次', 8, '👀 先记住', '#F3EEF7', '#6E5A7A', '记住右下角'],
+        ['第 4 次', 0, '✅ 点击按钮', '#ECFDF5', '#059669', '与第1次(前3步)相同'],
+        ['第 5 次', 4, '✅ 点击按钮', '#ECFDF5', '#059669', '与第2次(前3步)相同'],
+        ['第 6 次', 2, '⏸️ 不按', '#FEF3C7', '#92400E', '与第3次不同，保持不动']
+      ];
 
       const nbackExampleHtml = activeSubGame === 'wm_nback' ? (isZh ? `
-        <div style="text-align:left;background:#FAF8FB;border:1.5px solid #D8CFE2;border-radius:16px;padding:14px 16px;font-size:13.5px;color:#3B2B42;line-height:1.65;" class="space-y-3">
-          <div class="font-bold" style="color:var(--accent);font-size:14.5px;">📖 详细玩法说明（适合轻松看懂）：</div>
-          <div><b>1. 只看格子，不要直接点格子：</b>屏幕中央的 9 个小方块会每隔 2 秒依次亮起 1 个然后熄灭。</div>
-          <div><b>2. 什么时候按下面紫色按钮「✓ 位置匹配」？</b><br>当刚刚亮起的方块，<b>正好落在 ${nBackVal} 步之前亮过的位置</b>时，马上按一下按钮！</div>
-          <div style="background:#ECFDF5;border:1px solid #A7F3D0;border-radius:12px;padding:10px 12px;" class="space-y-2">
-            <div class="font-bold" style="color:#065F46;font-size:13px;">✅ 情况 1：位置相同 → 点击「✓ 位置匹配」</div>
-            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">${nbackMatchDiagram}</div>
+        <div style="text-align:left;background:#FAF8FB;border:1.5px solid #D8CFE2;border-radius:16px;padding:14px 16px;font-size:13.5px;color:#3B2B42;line-height:1.6;" class="space-y-3">
+          <div class="font-bold" style="color:var(--accent);font-size:14.5px;">📖 详细玩法说明（看一遍连续示例就会）：</div>
+          <div><b>1. 只看上方 9 个小格，不要直接点击格子。</b></div>
+          <div><b>2. 每一轮都要往前对比第 ${nBackVal} 步：</b>例如连续出现下面这几轮：</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            ${seqStepsZh.map(s => makeSeqStepCard(...s)).join('')}
           </div>
-          <div style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:12px;padding:10px 12px;" class="space-y-2">
-            <div class="font-bold" style="color:#92400E;font-size:13px;">⏸️ 情况 2：位置不同 → 保持不动，不要点击！</div>
-            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">${nbackMismatchDiagram}</div>
-          </div>
-          <div style="font-size:12.5px;color:#5A4B66;">💡 <b>温馨提示：</b>前 ${nBackVal} 次亮起时按钮会暂时锁定，您只需记住位置即可，不用担心误按。</div>
+          <div style="font-size:12.5px;color:#5A4B66;">💡 <b>超简单记忆口诀：</b>不用死记从头到尾的所有格子，只需拿<b>当前刚亮起的格子</b>去和<b>${nBackVal} 步前</b>对比即可！</div>
         </div>
       ` : `
-        <div style="text-align:left;background:#FAF8FB;border:1.5px solid #D8CFE2;border-radius:16px;padding:14px 16px;font-size:13.5px;color:#3B2B42;line-height:1.65;" class="space-y-3">
-          <div class="font-bold" style="color:var(--accent);font-size:14.5px;">📖 Hướng dẫn cách chơi từng bước (rất dễ hiểu):</div>
-          <div><b>1. Mắt nhìn lưới 9 ô — Tay KHÔNG bấm vào ô:</b> Cứ mỗi 2 giây, hệ thống sẽ tự bật sáng 1 ô vuông rồi tắt đi. Cô/chú/anh/chị <b>không cần chạm vào các ô vuông</b>.</div>
-          <div><b>2. Khi nào mới bấm nút tím «✓ Khớp vị trí» ở bên dưới?</b><br>Hãy nhớ vị trí của <b>${nBackVal} lần sáng trước đó</b>. Nếu ô vừa sáng lên nằm <b>ĐÚNG NGAY CHỖ CŨ</b> thì bấm nút 1 lần!</div>
-          <div style="background:#ECFDF5;border:1px solid #A7F3D0;border-radius:12px;padding:10px 12px;" class="space-y-2">
-            <div class="font-bold" style="color:#065F46;font-size:13px;">✅ Ví dụ ĐÚNG (Trùng vị trí → Bấm nút «✓ Khớp vị trí»):</div>
-            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">${nbackMatchDiagram}</div>
+        <div style="text-align:left;background:#FAF8FB;border:1.5px solid #D8CFE2;border-radius:16px;padding:14px 16px;font-size:13.5px;color:#3B2B42;line-height:1.6;" class="space-y-3">
+          <div class="font-bold" style="color:var(--accent);font-size:14.5px;">📖 Ví dụ thực tế ${seqStepsVi.length} lần liên tiếp (xem qua là hiểu ngay):</div>
+          <div><b>1. Mắt chỉ nhìn lưới 9 ô — Tay KHÔNG bấm vào ô trên lưới.</b></div>
+          <div><b>2. Cứ mỗi lần ô sáng lên, hãy so xem nó có GIỐNG đúng vị trí của ${nBackVal} lần ngay trước đó không:</b></div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            ${seqStepsVi.map(s => makeSeqStepCard(...s)).join('')}
           </div>
-          <div style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:12px;padding:10px 12px;" class="space-y-2">
-            <div class="font-bold" style="color:#92400E;font-size:13px;">⏸️ Ví dụ KHÔNG BẤM (Khác vị trí → Để yên tay, không bấm):</div>
-            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">${nbackMismatchDiagram}</div>
+          <div style="background:#FFFFFF;border:1px solid #EAE2EE;border-radius:10px;padding:9px 12px;font-size:12.5px;color:#4A3759;">
+            💡 <b>Mẹo nhớ cực dễ cho cô/chú/bác:</b> Không cần nhớ từ đầu đến cuối! Mình chỉ cần so ô <b>vừa sáng lên</b> với ô ở <b>${nBackVal} bước ngay trước nó</b> (những lần cũ hơn nữa thì quên đi cho nhẹ đầu). Nếu giống → bấm <b>«✓ Khớp vị trí»</b>; nếu khác → <b>để yên tay không bấm</b>.
           </div>
-          <div style="font-size:12.5px;color:#5A4B66;">💡 <b>An tâm:</b> Ở <b>${nBackVal} lần sáng đầu tiên</b>, nút bấm sẽ tạm khóa để mình chỉ việc nhìn và nhớ vị trí ban đầu, không lo bấm nhầm. Chỉ cần bấm đúng khi trùng; nếu khác vị trí thì cứ để yên đợi lượt sau (bấm nhầm khi khác vị trí sẽ bị trừ điểm nhẹ).</div>
         </div>
       `) : '';
 
