@@ -1033,13 +1033,32 @@
     }
     .pfc-arena-split {
       display: grid;
-      grid-template-columns: minmax(310px, 395px) 1fr;
+      grid-template-columns: minmax(300px, 390px) 1fr;
       gap: 18px;
       align-items: start;
     }
     @media (max-width: 920px) {
       .pfc-arena-split {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(124px, 36%) 1fr;
+        gap: 10px;
+        align-items: stretch;
+      }
+      #pfc-brain-map-card {
+        padding: 10px 8px !important;
+      }
+      #pfc-game-arena {
+        padding: 12px 10px !important;
+        min-height: 290px !important;
+      }
+      .pfc-brain-summary {
+        font-size: 11px !important;
+        padding: 7px 8px !important;
+      }
+      .pfc-brain-badge-role {
+        display: none;
+      }
+      .pfc-brain-caption {
+        display: none !important;
       }
     }
 
@@ -1067,6 +1086,28 @@
     .ai-fab:hover {
       transform: translateY(-2px);
       box-shadow: 0 16px 36px rgba(15, 23, 42, 0.36);
+    }
+    @media (max-width: 760px) {
+      main.container {
+        padding-bottom: 84px;
+      }
+      .ai-fab {
+        right: 12px;
+        bottom: 14px;
+        padding: 4px;
+        gap: 0;
+        box-shadow: 0 8px 20px rgba(110, 90, 122, 0.34);
+      }
+      .ai-fab img {
+        width: 36px !important;
+        height: 36px !important;
+      }
+      .ai-fab span {
+        display: none;
+      }
+      .ai-drawer {
+        max-width: 100vw;
+      }
     }
     .ai-drawer {
       position: fixed;
@@ -8342,7 +8383,7 @@
             <span style="display:inline-block;width:10px;height:10px;border-radius:999px;background:${reg.color};margin-top:4px;flex-shrink:0;${pfcBrainPlaying ? 'animation:brainDotFlash 0.9s infinite;' : ''}"></span>
             <div>
               <div style="font-size:12px;font-weight:700;color:#3B2B42;">${isZh ? reg.nameZh : reg.nameVi}</div>
-              <div style="font-size:11.5px;color:#5A4B66;">${isZh ? reg.roleZh : reg.roleVi}</div>
+              <div class="pfc-brain-badge-role" style="font-size:11.5px;color:#5A4B66;">${isZh ? reg.roleZh : reg.roleVi}</div>
             </div>
           </div>
         `;
@@ -8367,13 +8408,13 @@
           <svg viewBox="0 0 1600 900" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;" aria-hidden="true">
             ${hotspotsHtml}
           </svg>
-          <div style="display:flex;justify-content:space-between;padding:4px 10px 6px;font-size:11px;font-weight:700;color:#6E5A7A;background:#FAF8FB;border-top:1px solid #EFEAF4;">
+          <div class="pfc-brain-caption" style="display:flex;justify-content:space-between;padding:4px 10px 6px;font-size:11px;font-weight:700;color:#6E5A7A;background:#FAF8FB;border-top:1px solid #EFEAF4;">
             <span>${isZh ? '外侧面 (Outer)' : 'Mặt ngoài (Bán cầu)'}</span>
             <span>${isZh ? '内侧切面 (Inner)' : 'Mặt cắt dọc (Bên trong)'}</span>
           </div>
         </div>
         <div class="space-y-1.5">${badgesHtml}</div>
-        <div style="font-size:12.5px;color:#3B2B42;line-height:1.5;background:#FAF8FB;border:1px solid #EAE2EE;border-radius:12px;padding:10px 12px;" class="space-y-1">
+        <div class="pfc-brain-summary space-y-1" style="font-size:12.5px;color:#3B2B42;line-height:1.5;background:#FAF8FB;border:1px solid #EAE2EE;border-radius:12px;padding:10px 12px;">
           <div>${isZh ? info.summaryZh : info.summaryVi}</div>
           <div style="color:#065F46;"><b>✨ ${isZh ? '现实益处：' : 'Lợi ích đời thực:'}</b> ${isZh ? info.benefitZh : info.benefitVi}</div>
           <div style="font-size:11px;color:#7A6B85;">📚 ${info.ref}</div>
