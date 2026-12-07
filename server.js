@@ -443,7 +443,8 @@ function injectServerSEO(html, pathname, hostHeader, matchedArticle = null) {
     if (/^https?:\/\//i.test(rawCover)) {
       ogImage = rawCover;
     } else if (/^data:image\//i.test(rawCover)) {
-      ogImage = `${origin}/og-image/${artSlug}.jpg`;
+      const covTail = rawCover.slice(-12).replace(/[^a-zA-Z0-9]/g, '') || '0';
+      ogImage = `${origin}/og-image/${artSlug}.jpg?v=${rawCover.length}_${covTail}`;
     } else {
       ogImage = `${origin}/og-default-cover.png`;
     }
@@ -663,7 +664,7 @@ const server = http.createServer(async (req, res) => {
         res.writeHead(200, {
           'Content-Type': m[1].toLowerCase(),
           'Content-Length': buf.length,
-          'Cache-Control': 'public, max-age=86400'
+          'Cache-Control': 'public, max-age=300'
         });
         res.end(buf);
         return;
@@ -676,7 +677,7 @@ const server = http.createServer(async (req, res) => {
         res.end('Not found');
         return;
       }
-      res.writeHead(200, { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=86400' });
+      res.writeHead(200, { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=300' });
       res.end(imgBuf);
     });
     return;
