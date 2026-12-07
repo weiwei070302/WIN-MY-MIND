@@ -8514,25 +8514,52 @@
           : `Phản hồi nhanh theo quy tắc hiển thị phía trên (phân loại Chẵn/Lẻ hoặc Chữ In/Thường, 10 lượt).`
       };
 
+      const makeMiniGrid = (litIdx, label, highlightColor = '#6E5A7A') => `
+        <div style="display:inline-flex;flex-direction:column;align-items:center;gap:4px;">
+          <div style="display:grid;grid-template-columns:repeat(3,12px);gap:2px;padding:4px;background:#fff;border:1.5px solid #D8CFE2;border-radius:7px;">
+            ${Array.from({ length: 9 }).map((_, idx) => `<div style="width:12px;height:12px;border-radius:3px;background:${idx === litIdx ? highlightColor : '#EFEAF4'};"></div>`).join('')}
+          </div>
+          <span style="font-size:11px;font-weight:700;color:#4A3759;">${label}</span>
+        </div>
+      `;
+
+      const nbackMatchDiagram = nBackVal === 1
+        ? `${makeMiniGrid(0, isZh ? '第1次' : 'Lần 1')}<span style="font-weight:800;color:#6E5A7A;">→</span>${makeMiniGrid(0, isZh ? '第2次 (同位置)' : 'Lần 2 (Y hệt)', '#059669')}`
+        : nBackVal === 2
+        ? `${makeMiniGrid(0, isZh ? '第1次' : 'Lần 1')}<span style="font-weight:800;color:#6E5A7A;">→</span>${makeMiniGrid(4, isZh ? '第2次 (中间)' : 'Lần 2 (Khác)')}<span style="font-weight:800;color:#6E5A7A;">→</span>${makeMiniGrid(0, isZh ? '第3次 (同第1次)' : 'Lần 3 (Giống Lần 1)', '#059669')}`
+        : `${makeMiniGrid(0, isZh ? '第1次' : 'Lần 1')}<span style="font-weight:800;color:#6E5A7A;">→</span>${makeMiniGrid(4, isZh ? '第2次' : 'Lần 2')}<span style="font-weight:800;color:#6E5A7A;">→</span>${makeMiniGrid(8, isZh ? '第3次' : 'Lần 3')}<span style="font-weight:800;color:#6E5A7A;">→</span>${makeMiniGrid(0, isZh ? '第4次 (同第1次)' : 'Lần 4 (Giống Lần 1)', '#059669')}`;
+
+      const nbackMismatchDiagram = `${makeMiniGrid(0, isZh ? '之前' : 'Lúc trước')}<span style="font-weight:800;color:#6E5A7A;">→</span>${makeMiniGrid(8, isZh ? '这次 (不同位置)' : 'Lần này (Khác chỗ)', '#D97706')}`;
+
       const nbackExampleHtml = activeSubGame === 'wm_nback' ? (isZh ? `
-        <div style="text-align:left;background:#FAF8FB;border:1px solid #EAE2EE;border-radius:14px;padding:12px 14px;font-size:12.5px;color:#4A3759;line-height:1.55;" class="space-y-1.5">
-          <div class="font-bold" style="color:var(--accent);">📖 ${nBackVal}-Back 详细玩法示例：</div>
-          <div><b>1. 观察九宫格：</b>每 2 秒亮起 1 个格子，<b>不要直接点击格子</b>。</div>
-          <div><b>2. 与 ${nBackVal} 步前对比：</b>${nBackVal === 1 ? '第 1 步亮 [A] → 第 2 步又亮 [A] ⇒ <b>相同，立即点击下方「✓ 位置匹配」</b>！若亮 [B] 则不点。' : nBackVal === 2 ? '第 1 步亮 [A] → 第 2 步亮 [B] → 第 3 步亮 [A] ⇒ <b>与第 1 步（2步前）相同，点击「✓ 位置匹配」</b>！' : '第 1 步亮 [A] → [B] → [C] → 第 4 步亮 [A] ⇒ <b>与第 1 步（3步前）相同，点击「✓ 位置匹配」</b>！'}</div>
-          <div><b>3. 计分规则：</b>仅在匹配时点 1 次；不匹配请保持不动（误点会扣分）。</div>
+        <div style="text-align:left;background:#FAF8FB;border:1.5px solid #D8CFE2;border-radius:16px;padding:14px 16px;font-size:13.5px;color:#3B2B42;line-height:1.65;" class="space-y-3">
+          <div class="font-bold" style="color:var(--accent);font-size:14.5px;">📖 详细玩法说明（适合轻松看懂）：</div>
+          <div><b>1. 只看格子，不要直接点格子：</b>屏幕中央的 9 个小方块会每隔 2 秒依次亮起 1 个然后熄灭。</div>
+          <div><b>2. 什么时候按下面紫色按钮「✓ 位置匹配」？</b><br>当刚刚亮起的方块，<b>正好落在 ${nBackVal} 步之前亮过的位置</b>时，马上按一下按钮！</div>
+          <div style="background:#ECFDF5;border:1px solid #A7F3D0;border-radius:12px;padding:10px 12px;" class="space-y-2">
+            <div class="font-bold" style="color:#065F46;font-size:13px;">✅ 情况 1：位置相同 → 点击「✓ 位置匹配」</div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">${nbackMatchDiagram}</div>
+          </div>
+          <div style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:12px;padding:10px 12px;" class="space-y-2">
+            <div class="font-bold" style="color:#92400E;font-size:13px;">⏸️ 情况 2：位置不同 → 保持不动，不要点击！</div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">${nbackMismatchDiagram}</div>
+          </div>
+          <div style="font-size:12.5px;color:#5A4B66;">💡 <b>温馨提示：</b>前 ${nBackVal} 次亮起时按钮会暂时锁定，您只需记住位置即可，不用担心误按。</div>
         </div>
       ` : `
-        <div style="text-align:left;background:#FAF8FB;border:1px solid #EAE2EE;border-radius:14px;padding:12px 14px;font-size:12.5px;color:#4A3759;line-height:1.55;" class="space-y-1.5">
-          <div class="font-bold" style="color:var(--accent);">📖 Cách chơi cụ thể (${nBackVal}-Back):</div>
-          <div><b>1. Quan sát lưới 3×3:</b> Mỗi ~2 giây có 1 ô sáng lên rồi tắt. <b>Bạn KHÔNG bấm vào ô trên lưới</b>.</div>
-          <div><b>2. So sánh với ${nBackVal} bước trước:</b> ${
-            nBackVal === 1
-              ? 'Ví dụ: Nhịp 1 sáng <b>Ô [A]</b> → Nhịp 2 sáng lại đúng <b>Ô [A]</b> ⇒ <b>Giống ngay nhịp trước → Bấm «✓ Khớp vị trí»!</b> Nếu ra Ô [B] khác thì <b>không bấm</b>.'
-              : nBackVal === 2
-              ? 'Ví dụ: Nhịp 1 sáng <b>Ô [A]</b> → Nhịp 2 sáng Ô [B] → Nhịp 3 sáng lại <b>Ô [A]</b> ⇒ <b>Giống với 2 bước trước (Nhịp 1) → Bấm «✓ Khớp vị trí»!</b> (bỏ qua nhịp giữa).'
-              : 'Ví dụ: Nhịp 1 sáng <b>Ô [A]</b> → Nhịp 2 [B] → Nhịp 3 [C] → Nhịp 4 sáng lại <b>Ô [A]</b> ⇒ <b>Giống với 3 bước trước (Nhịp 1) → Bấm «✓ Khớp vị trí»!</b>'
-          }</div>
-          <div><b>3. Lưu ý:</b> ${nBackVal} nhịp đầu tiên là bước nạp trí nhớ (chưa bấm). Chỉ bấm nút khi trùng; nếu không trùng hãy <b>giữ yên, không bấm</b> (bấm nhầm bị trừ điểm).</div>
+        <div style="text-align:left;background:#FAF8FB;border:1.5px solid #D8CFE2;border-radius:16px;padding:14px 16px;font-size:13.5px;color:#3B2B42;line-height:1.65;" class="space-y-3">
+          <div class="font-bold" style="color:var(--accent);font-size:14.5px;">📖 Hướng dẫn cách chơi từng bước (rất dễ hiểu):</div>
+          <div><b>1. Mắt nhìn lưới 9 ô — Tay KHÔNG bấm vào ô:</b> Cứ mỗi 2 giây, hệ thống sẽ tự bật sáng 1 ô vuông rồi tắt đi. Cô/chú/anh/chị <b>không cần chạm vào các ô vuông</b>.</div>
+          <div><b>2. Khi nào mới bấm nút tím «✓ Khớp vị trí» ở bên dưới?</b><br>Hãy nhớ vị trí của <b>${nBackVal} lần sáng trước đó</b>. Nếu ô vừa sáng lên nằm <b>ĐÚNG NGAY CHỖ CŨ</b> thì bấm nút 1 lần!</div>
+          <div style="background:#ECFDF5;border:1px solid #A7F3D0;border-radius:12px;padding:10px 12px;" class="space-y-2">
+            <div class="font-bold" style="color:#065F46;font-size:13px;">✅ Ví dụ ĐÚNG (Trùng vị trí → Bấm nút «✓ Khớp vị trí»):</div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">${nbackMatchDiagram}</div>
+          </div>
+          <div style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:12px;padding:10px 12px;" class="space-y-2">
+            <div class="font-bold" style="color:#92400E;font-size:13px;">⏸️ Ví dụ KHÔNG BẤM (Khác vị trí → Để yên tay, không bấm):</div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">${nbackMismatchDiagram}</div>
+          </div>
+          <div style="font-size:12.5px;color:#5A4B66;">💡 <b>An tâm:</b> Ở <b>${nBackVal} lần sáng đầu tiên</b>, nút bấm sẽ tạm khóa để mình chỉ việc nhìn và nhớ vị trí ban đầu, không lo bấm nhầm. Chỉ cần bấm đúng khi trùng; nếu khác vị trí thì cứ để yên đợi lượt sau (bấm nhầm khi khác vị trí sẽ bị trừ điểm nhẹ).</div>
         </div>
       `) : '';
 
@@ -8771,8 +8798,10 @@
         arena.innerHTML = `
           <div style="width:100%;max-width:420px;">
             ${buildHudHtml(0, totalTurns, 0, 0)}
-            <div class="text-center text-xs font-bold text-subtle mb-2">
-              ${isZh ? `${nBack}-Back 模式：仅当位置与 ${nBack} 步前相同时点击` : `Chế độ ${nBack}-Back: Chỉ bấm nút bên dưới khi trùng vị trí ${nBack} bước trước`}
+            <div class="text-center text-xs font-bold text-subtle mb-2" style="font-size:13px;line-height:1.45;">
+              ${isZh
+                ? `👀 <b>只看格子不点击格子</b> · 仅当位置与 <b>${nBack} 步前</b>相同时，点击下方按钮`
+                : `👀 <b>Chỉ nhìn ô sáng (KHÔNG bấm vào ô)</b><br>Chỉ bấm nút tím bên dưới khi ô sáng <b>trùng đúng vị trí ${nBack} lần trước</b>`}
             </div>
             <div id="nb-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:270px;margin:0 auto;">
               ${Array.from({ length: 9 }).map((_, i) => `
@@ -8783,7 +8812,7 @@
               <button type="button" id="nb-match-btn" class="btn-primary" style="padding:14px 32px;font-size:15px;width:100%;max-width:270px;" disabled>
                 ✓ ${isZh ? '位置匹配' : 'Khớp vị trí'}
               </button>
-              <div id="nb-status-hint" class="text-xs text-subtle mt-2">${isZh ? '请先记住前几步位置...' : 'Hãy ghi nhớ các nhịp đầu tiên...'}</div>
+              <div id="nb-status-hint" class="text-xs text-subtle mt-2" style="font-size:13px;font-weight:600;">${isZh ? '请先记住前几步位置...' : 'Hãy nhìn và nhớ vị trí ô sáng đầu tiên...'}</div>
             </div>
           </div>
         `;
@@ -8803,7 +8832,7 @@
           } else {
             falseAlarms++;
             matchBtn.style.background = '#DC2626';
-            hintEl.textContent = isZh ? '✕ 当前位置与之前不同' : '✕ Chưa trùng vị trí trước đó.';
+            hintEl.textContent = isZh ? '✕ 当前位置与之前不同' : '✕ Ô này khác chỗ rồi, không cần bấm nhé.';
           }
           updateHudStats(turn + 1, totalTurns, hits);
         };
@@ -8820,8 +8849,8 @@
           matchBtn.style.background = 'var(--accent)';
           matchBtn.disabled = turn < nBack;
           hintEl.textContent = turn < nBack
-            ? (isZh ? `记忆阶段 (${turn + 1}/${nBack})：请记住此位置，暂不点击` : `Đang nạp trí nhớ (${turn + 1}/${nBack}): hãy nhớ ô này, chưa cần bấm nút`)
-            : (isZh ? `第 ${turn + 1} 步：与第 ${turn + 1 - nBack} 步位置相同吗？相同请点击` : `Nhịp ${turn + 1}: Có trùng vị trí ở Nhịp ${turn + 1 - nBack} không? Trùng → bấm «✓ Khớp vị trí»`);
+            ? (isZh ? `记忆阶段 (${turn + 1}/${nBack})：请记住此位置，暂不点击` : `Lần ${turn + 1}/${nBack}: Hãy nhìn nhớ chỗ ô sáng này (chưa cần bấm nút)`)
+            : (isZh ? `第 ${turn + 1} 步：与第 ${turn + 1 - nBack} 步位置相同吗？相同请点击` : `Lần ${turn + 1}: Có nằm ĐÚNG CHỖ của Lần ${turn + 1 - nBack} không? Giống → Bấm nút!`);
 
           updateHudStats(turn + 1, totalTurns, hits);
           const cell = document.getElementById(`nb-cell-${seq[turn]}`);
