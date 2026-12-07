@@ -9450,7 +9450,7 @@
     async function loadGamesConfig(forceFetchDefault = false) {
       if (!forceFetchDefault && siteConfig.customGamesConfig && Array.isArray(siteConfig.customGamesConfig.games)) {
         const fg = siteConfig.customGamesConfig.games.find(x => x.id === 'first_glance');
-        if (fg && Array.isArray(fg.rounds) && fg.rounds[0] && !fg.rounds[0].img) {
+        if (fg && Array.isArray(fg.rounds) && (fg.rounds.length !== 3 || !fg.rounds[0]?.img)) {
           try {
             const res = await fetch('/gamesConfig.json', { cache: 'no-cache' });
             if (res.ok) {
@@ -10098,87 +10098,123 @@
         }
       } else if (g.id === 'first_glance') {
         const EXTRA_ROUNDS = {
-          6: {
+          ink7: {
+            img: '/assets/illusions/inkblot_7.jpg',
+            choices: [
+              { id: 'two_people_clap', label: 'Hai người hoặc hai chú gấu đang chạm tay hợp tác', lens: 'macro', focus: 'emotion', cbtStyle: 'adaptive_reframe' },
+              { id: 'butterfly_center', label: 'Hình bướm nhỏ đối xứng ở phần giữa', lens: 'detail', focus: 'structure', cbtStyle: 'balanced' },
+              { id: 'two_fighting', label: 'Hai sinh vật đang giằng co hoặc xung đột với nhau', lens: 'macro', focus: 'emotion', cbtStyle: 'threat_vigilant' },
+              { id: 'dark_splatter', label: 'Vết mực đen nặng nề và các đốm tách rời', lens: 'detail', focus: 'structure', cbtStyle: 'tension_focus' }
+            ]
+          },
+          ill6: {
             img: '/assets/illusions/illusion_6.jpg',
             choices: [
-              { id: 'hourglass', label: 'Đồng hồ cát khổng lồ giữa vách đá', lens: 'macro', focus: 'structure' },
-              { id: 'two_cliff_faces', label: 'Hai khuôn mặt đá nhìn đối diện nhau', lens: 'macro', focus: 'emotion' },
-              { id: 'sunrise_hiker', label: 'Người leo núi giơ tay đón bình minh', lens: 'detail', focus: 'emotion' },
-              { id: 'night_thinker', label: 'Người ngồi trầm tư dưới bầu trời sao', lens: 'detail', focus: 'structure' }
+              { id: 'hourglass_balance', label: 'Đồng hồ cát cân bằng giữa hai nửa ngày và đêm', lens: 'macro', focus: 'structure', cbtStyle: 'balanced' },
+              { id: 'sunrise_hiker', label: 'Người leo núi giơ tay đón ánh bình minh đầy hy vọng', lens: 'detail', focus: 'emotion', cbtStyle: 'adaptive_reframe' },
+              { id: 'two_cliff_faces', label: 'Hai khuôn mặt đá lạnh lùng đối diện nhau', lens: 'macro', focus: 'emotion', cbtStyle: 'threat_vigilant' },
+              { id: 'night_thinker', label: 'Người ngồi cô đơn bên vách đá tối', lens: 'detail', focus: 'emotion', cbtStyle: 'tension_focus' }
             ]
           },
-          7: {
+          ink6: {
+            img: '/assets/illusions/inkblot_6.jpg',
+            choices: [
+              { id: 'two_people_bow', label: 'Hai người đang cúi chào hoặc trò chuyện lịch sự', lens: 'macro', focus: 'emotion', cbtStyle: 'adaptive_reframe' },
+              { id: 'bowtie_center', label: 'Chiếc nơ đỏ/đen cân đối ngay chính giữa', lens: 'detail', focus: 'structure', cbtStyle: 'balanced' },
+              { id: 'two_skeletons', label: 'Hai hình bóng gầy guộc tách biệt nhau', lens: 'macro', focus: 'emotion', cbtStyle: 'threat_vigilant' },
+              { id: 'broken_shapes', label: 'Các mảnh hình rời rạc không liên kết', lens: 'detail', focus: 'structure', cbtStyle: 'tension_focus' }
+            ]
+          },
+          ink1: {
+            img: '/assets/illusions/inkblot_1.jpg',
+            choices: [
+              { id: 'giant_threatening', label: 'Một người khổng lồ hoặc quái vật đáng sợ nhìn từ dưới lên', lens: 'macro', focus: 'emotion', cbtStyle: 'threat_vigilant' },
+              { id: 'animal_hide', label: 'Tấm da thú hoặc hình đối xứng vững chãi', lens: 'macro', focus: 'structure', cbtStyle: 'balanced' },
+              { id: 'strong_protector', label: 'Hình tượng người bảo vệ vững vàng, che chở', lens: 'macro', focus: 'emotion', cbtStyle: 'adaptive_reframe' },
+              { id: 'heavy_boots', label: 'Đôi ủng nặng nề ở hai bên mép dưới', lens: 'detail', focus: 'structure', cbtStyle: 'tension_focus' }
+            ]
+          },
+          ill7: {
             img: '/assets/illusions/illusion_7.jpg',
             choices: [
-              { id: 'mist_face', label: 'Khuôn mặt nhắm mắt ẩn trong làn mây', lens: 'macro', focus: 'emotion' },
-              { id: 'arching_trees', label: 'Hai tán cây cổ thụ uốn cong đối xứng', lens: 'macro', focus: 'structure' },
-              { id: 'pier_person', label: 'Người ngồi một mình trên cầu gỗ giữa hồ', lens: 'detail', focus: 'emotion' },
-              { id: 'lake_reflection', label: 'Mặt hồ phẳng lặng phản chiếu núi mờ', lens: 'detail', focus: 'structure' }
+              { id: 'mist_face_calm', label: 'Khuôn mặt nhắm mắt bình an ẩn trong làn mây', lens: 'macro', focus: 'emotion', cbtStyle: 'adaptive_reframe' },
+              { id: 'arching_trees', label: 'Hai tán cây cổ thụ đối xứng soi bóng mặt hồ', lens: 'macro', focus: 'structure', cbtStyle: 'balanced' },
+              { id: 'pier_alone', label: 'Người ngồi lẻ loi trên cầu gỗ giữa mặt hồ lạnh', lens: 'detail', focus: 'emotion', cbtStyle: 'tension_focus' },
+              { id: 'dark_twisted_roots', label: 'Những rễ cây tối sẫm và cành khô đan chéo', lens: 'detail', focus: 'structure', cbtStyle: 'threat_vigilant' }
             ]
           },
-          8: {
-            img: '/assets/illusions/illusion_8.jpg',
+          ink3: {
+            img: '/assets/illusions/inkblot_3.jpg',
             choices: [
-              { id: 'waterfall_face', label: 'Khuôn mặt tỏa sáng bên dòng thác vàng', lens: 'macro', focus: 'emotion' },
-              { id: 'golden_cascade', label: 'Thác nước ánh nắng đổ xuống vách rêu', lens: 'macro', focus: 'structure' },
-              { id: 'drinking_deer', label: 'Chú hươu đang cúi xuống uống nước suối', lens: 'detail', focus: 'emotion' },
-              { id: 'sunlit_forest', label: 'Những thân cây và tia nắng xuyên rừng', lens: 'detail', focus: 'structure' }
+              { id: 'butterfly_wings', label: 'Một chú bướm lớn đang dang rộng đôi cánh', lens: 'macro', focus: 'structure', cbtStyle: 'balanced' },
+              { id: 'bat_shadow', label: 'Con dơi đen sẫm giang cánh bao trùm', lens: 'macro', focus: 'emotion', cbtStyle: 'threat_vigilant' },
+              { id: 'soaring_bird', label: 'Cánh chim tự do bay vút lên cao', lens: 'macro', focus: 'emotion', cbtStyle: 'adaptive_reframe' },
+              { id: 'white_gaps', label: 'Các khoảng trống trắng sắc nhọn ở giữa', lens: 'detail', focus: 'structure', cbtStyle: 'tension_focus' }
             ]
           },
-          9: {
+          ink5: {
+            img: '/assets/illusions/inkblot_5.jpg',
+            choices: [
+              { id: 'totem_pole', label: 'Cột biểu tượng văn hóa hoặc cây đàn đối xứng', lens: 'macro', focus: 'structure', cbtStyle: 'balanced' },
+              { id: 'dragonfly_light', label: 'Chuồn chuồn hoặc chiếc lá lớn vươn lên', lens: 'detail', focus: 'emotion', cbtStyle: 'adaptive_reframe' },
+              { id: 'sharp_thorns', label: 'Mũi nhọn hoặc sinh vật có sừng gai góc', lens: 'detail', focus: 'structure', cbtStyle: 'threat_vigilant' },
+              { id: 'split_axis', label: 'Trục giữa tối sẫm chia cắt hai nửa', lens: 'detail', focus: 'emotion', cbtStyle: 'tension_focus' }
+            ]
+          },
+          ill9: {
             img: '/assets/illusions/illusion_9.jpg',
             choices: [
-              { id: 'black_profiles', label: 'Hai bóng khuôn mặt đen đối diện nhau', lens: 'macro', focus: 'emotion' },
-              { id: 'mountain_peak', label: 'Đỉnh núi trắng sắc nét ở chính giữa', lens: 'macro', focus: 'structure' },
-              { id: 'victory_climber', label: 'Người leo núi đứng giơ hai tay chiến thắng', lens: 'detail', focus: 'emotion' },
-              { id: 'white_contrast', label: 'Mảng tương phản Đen – Trắng tối giản', lens: 'detail', focus: 'structure' }
+              { id: 'victory_climber', label: 'Người leo núi đứng trên đỉnh cao giơ tay chiến thắng', lens: 'detail', focus: 'emotion', cbtStyle: 'adaptive_reframe' },
+              { id: 'mountain_contrast', label: 'Đỉnh núi trắng cân đối giữa hai mảng đen', lens: 'macro', focus: 'structure', cbtStyle: 'balanced' },
+              { id: 'watching_shadows', label: 'Hai bóng đen khổng lồ áp sát hai bên', lens: 'macro', focus: 'emotion', cbtStyle: 'threat_vigilant' },
+              { id: 'precarious_peak', label: 'Mỏm đá chênh vênh dễ trượt ngã', lens: 'detail', focus: 'structure', cbtStyle: 'tension_focus' }
             ]
           },
-          10: {
-            img: '/assets/illusions/illusion_10.jpg',
+          ink2: {
+            img: '/assets/illusions/inkblot_2.jpg',
             choices: [
-              { id: 'coastal_face', label: 'Khuôn mặt bình yên tạo từ thân cây ven biển', lens: 'macro', focus: 'emotion' },
-              { id: 'windy_tree', label: 'Cây cổ thụ nghiêng mình trước gió biển', lens: 'macro', focus: 'structure' },
-              { id: 'cliff_traveler', label: 'Người lữ hành bước đi trên triền núi', lens: 'detail', focus: 'structure' },
-              { id: 'soaring_gull', label: 'Cánh chim hải âu bay trên nền trời hồng', lens: 'detail', focus: 'emotion' }
+              { id: 'two_women_talk', label: 'Hai người phụ nữ đang quay mặt trò chuyện thân mật', lens: 'macro', focus: 'emotion', cbtStyle: 'adaptive_reframe' },
+              { id: 'symmetric_clouds', label: 'Những đám mây hoặc hòn đảo đối xứng nhẹ nhàng', lens: 'macro', focus: 'structure', cbtStyle: 'balanced' },
+              { id: 'disconnected_heads', label: 'Các mảnh hình tách rời, lơ lửng không điểm tựa', lens: 'detail', focus: 'structure', cbtStyle: 'tension_focus' },
+              { id: 'arguing_faces', label: 'Hai gương mặt cau có đang tranh luận', lens: 'detail', focus: 'emotion', cbtStyle: 'threat_vigilant' }
             ]
           },
-          11: {
+          ill11: {
             img: '/assets/illusions/illusion_11.jpg',
             choices: [
-              { id: 'tree_face', label: 'Khuôn mặt ẩn trong tán lá cây rực sáng', lens: 'macro', focus: 'emotion' },
-              { id: 'golden_door', label: 'Cánh cửa ánh sáng vàng dưới gốc cây', lens: 'detail', focus: 'emotion' },
-              { id: 'distant_city', label: 'Thành phố hiện đại bên vịnh biển xa', lens: 'macro', focus: 'structure' },
-              { id: 'waterfall_cliff', label: 'Dòng thác nhỏ chảy bên vách đá trái', lens: 'detail', focus: 'structure' }
+              { id: 'golden_door_hope', label: 'Cánh cửa ánh sáng mở ra thành phố tương lai', lens: 'detail', focus: 'emotion', cbtStyle: 'adaptive_reframe' },
+              { id: 'tree_face_calm', label: 'Khuôn mặt thanh thản hòa quyện vào tán cây xanh', lens: 'macro', focus: 'emotion', cbtStyle: 'balanced' },
+              { id: 'steep_cliff', label: 'Vách đá dựng đứng hiểm trở bên trái', lens: 'detail', focus: 'structure', cbtStyle: 'threat_vigilant' },
+              { id: 'small_traveler', label: 'Người lữ hành nhỏ bé trước ngưỡng cửa lớn', lens: 'detail', focus: 'emotion', cbtStyle: 'tension_focus' }
             ]
           },
-          12: {
+          ill12: {
             img: '/assets/illusions/illusion_12.jpg',
             choices: [
-              { id: 'shore_face', label: 'Gương mặt mờ ảo bên rặng thông sương', lens: 'macro', focus: 'emotion' },
-              { id: 'snow_peaks', label: 'Dãy núi tuyết hùng vĩ phía xa', lens: 'macro', focus: 'structure' },
-              { id: 'rowboat', label: 'Con thuyền nhỏ chèo giữa mặt hồ tĩnh', lens: 'detail', focus: 'emotion' },
-              { id: 'pine_reflection', label: 'Bóng hàng thông in xuống mặt nước', lens: 'detail', focus: 'structure' }
+              { id: 'calm_rowboat', label: 'Con thuyền nhỏ bình yên chèo giữa hồ nước trong', lens: 'detail', focus: 'emotion', cbtStyle: 'adaptive_reframe' },
+              { id: 'snow_mountains', label: 'Dãy núi tuyết phản chiếu cân đối trên mặt hồ', lens: 'macro', focus: 'structure', cbtStyle: 'balanced' },
+              { id: 'mist_face_watching', label: 'Gương mặt ẩn hiện trong sương mù đang dõi theo', lens: 'macro', focus: 'emotion', cbtStyle: 'threat_vigilant' },
+              { id: 'sharp_rocks', label: 'Những tảng đá góc cạnh bên bờ tối', lens: 'detail', focus: 'structure', cbtStyle: 'tension_focus' }
             ]
           },
-          13: {
+          ill13: {
             img: '/assets/illusions/illusion_13.jpg',
             choices: [
-              { id: 'mind_canyon', label: 'Hình đầu người mở ra con đường bên trong', lens: 'macro', focus: 'structure' },
-              { id: 'crossroads_person', label: 'Người lữ hành đứng trước ngã ba đường', lens: 'detail', focus: 'emotion' },
-              { id: 'storm_vs_sun', label: 'Bầu trời chia đôi: Bão tố vs. Bình minh', lens: 'macro', focus: 'emotion' },
-              { id: 'lightning', label: 'Tia sét lóe sáng trong đám mây xanh', lens: 'detail', focus: 'structure' }
+              { id: 'sunrise_path', label: 'Con đường vàng dẫn về phía bình minh ấm áp', lens: 'detail', focus: 'emotion', cbtStyle: 'adaptive_reframe' },
+              { id: 'mind_crossroads', label: 'Hình đầu người mở ra ngã ba lựa chọn cân bằng', lens: 'macro', focus: 'structure', cbtStyle: 'balanced' },
+              { id: 'storm_lightning', label: 'Đám mây giông và tia sét dữ dội bên trái', lens: 'macro', focus: 'emotion', cbtStyle: 'threat_vigilant' },
+              { id: 'hesitant_traveler', label: 'Người đứng khựng lại do dự trước ngã rẽ', lens: 'detail', focus: 'emotion', cbtStyle: 'tension_focus' }
             ]
           }
         };
         const LEVEL_IMG_MAP = {
-          2: [6, 7, 8, 9, 10],
-          3: [11, 12, 13, 6, 8],
-          4: [9, 13, 7, 11, 10],
-          5: [12, 8, 10, 13, 6]
+          2: ['ink7', 'ill6', 'ink6'],
+          3: ['ink1', 'ill7', 'ink3'],
+          4: ['ink5', 'ill9', 'ink2'],
+          5: ['ill11', 'ill12', 'ill13']
         };
-        const overrideId = LEVEL_IMG_MAP[lv]?.[idx];
-        const activeData = (overrideId && EXTRA_ROUNDS[overrideId]) ? EXTRA_ROUNDS[overrideId] : r;
+        const overrideKey = LEVEL_IMG_MAP[lv]?.[idx];
+        const activeData = (overrideKey && EXTRA_ROUNDS[overrideKey]) ? EXTRA_ROUNDS[overrideKey] : r;
 
         mgSession.canInteract = false;
         let choicesPool = [...activeData.choices];
@@ -10195,7 +10231,7 @@
           document.getElementById('mg-stage-hint').textContent = (r.hint || '') + lvHintTag;
         }
         const visualHtml = activeData.img
-          ? `<img src="${activeData.img}" alt="Tranh ảo giác thị giác" style="width:100%;max-height:300px;object-fit:contain;border-radius:12px;display:block;margin:0 auto;" />`
+          ? `<img src="${activeData.img}" alt="Tranh ảo giác & vết mực nhận thức" style="width:100%;max-height:300px;object-fit:contain;border-radius:12px;display:block;margin:0 auto;" />`
           : (r.svg || '');
         area.innerHTML = `
           <div style="border:1.5px solid var(--border-soft);border-radius:16px;padding:12px;background:#fff;">
@@ -10555,15 +10591,57 @@
         const picked = tList.flatMap(t => t.selected_values);
         const macroCnt = picked.filter(c => c.lens === 'macro').length;
         const detailCnt = picked.filter(c => c.lens === 'detail').length;
-        const emoCnt = picked.filter(c => c.focus === 'emotion').length;
-        const strCnt = picked.filter(c => c.focus === 'structure').length;
-        const lensTxt = macroCnt >= detailCnt ? 'Bao quát tổng thể trước' : 'Bắt chi tiết nhỏ trước';
-        const focusTxt = emoCnt >= strCnt ? 'Nhạy với sắc thái cảm xúc/ánh sáng' : 'Nhạy với đường nét/cấu trúc';
+        const cbtCounts = { balanced: 0, adaptive_reframe: 0, threat_vigilant: 0, tension_focus: 0 };
+        let decoyHits = 0;
+        picked.forEach(c => {
+          if (c.isDecoy) decoyHits++;
+          else if (c.cbtStyle && cbtCounts[c.cbtStyle] !== undefined) cbtCounts[c.cbtStyle]++;
+        });
+        const topStyle = Object.entries(cbtCounts).sort((a, b) => b[1] - a[1])[0]?.[0] || 'balanced';
+        const cbtProfiles = {
+          adaptive_reframe: {
+            name: 'Tái cấu trúc Nhận thức Linh hoạt (Adaptive Cognitive Reframing)',
+            desc: 'Khi đối diện hình ảnh mơ hồ trong thời gian ngắn, bạn có xu hướng tự động tìm kiếm tín hiệu kết nối, hy vọng hoặc ý nghĩa nâng đỡ — một dấu hiệu của khả năng điều hòa cảm xúc tích cực trong mô hình CBT.',
+            tip: 'Duy trì thói quen kiểm chứng thực tế song song với góc nhìn tích cực để cân bằng giữa lạc quan và chuẩn bị ứng phó.'
+          },
+          balanced: {
+            name: 'Đánh giá Khách quan & Cân bằng (Balanced Cognitive Appraisal)',
+            desc: 'Bạn ưu tiên quan sát cấu trúc, sự đối xứng và các yếu tố trung tính của kích thích thị giác thay vì gán nhãn cảm xúc cực đoan ngay lập tức (Clark & Beck, 2010).',
+            tip: 'Khi gặp tình huống căng thẳng ngoài đời thực, hãy tiếp tục sử dụng kỹ thuật "Mô tả sự kiện thuần túy" (Fact vs. Interpretation) trước khi kết luận.'
+          },
+          threat_vigilant: {
+            name: 'Thiên lệch Chú ý Cảnh giác (Threat-Focused Attentional Bias)',
+            desc: 'Trong điều kiện áp lực thời gian, hệ thống nhận thức của bạn nhanh chóng quét và ưu tiên các tín hiệu tối, đối đầu hoặc tiềm ẩn rủi ro (Mathews & MacLeod, 2005). Đây là cơ chế phòng vệ tự nhiên nhưng có thể làm tăng mức độ lo âu nếu diễn ra thường xuyên.',
+            tip: 'Áp dụng kỹ thuật CBT "Kiểm chứng bằng chứng" (Evidence Testing): tự hỏi "Có bằng chứng khách quan nào cho thấy điều mình vừa nghĩ là nguy hiểm, và có cách diễn giải trung tính nào khác không?"'
+          },
+          tension_focus: {
+            name: 'Nhạy cảm Chi tiết & Áp lực (Detail-Scanning & Tension Appraisal)',
+            desc: 'Bạn dễ chú ý đến các chi tiết tách rời, đơn độc hoặc điểm khuyết nhỏ trong bức tranh. Theo CBT (Beck, 1979), việc phóng đại chi tiết căng thẳng (selective abstraction) có thể khiến bạn bỏ qua bức tranh tổng thể an toàn hơn.',
+            tip: 'Thực hành bài tập "Mở rộng khung hình" (Zoom Out): khi thấy bứt rứt vì một chi tiết nhỏ, hãy lùi lại liệt kê 3 yếu tố ổn định khác đang hiện diện cùng lúc.'
+          }
+        };
+        const prof = cbtProfiles[topStyle] || cbtProfiles.balanced;
+        const lensTxt = macroCnt >= detailCnt ? 'Xử lý Toàn cục (Global/Holistic Processing)' : 'Quét Chi tiết Cục bộ (Local/Detail Scanning)';
+        const decoyNote = mgLevel >= 3
+          ? `<p><b>• Độ chính xác nhận diện (Level ${mgLevel}):</b> ${decoyHits === 0 ? 'Xuất sắc — không bị đánh lừa bởi đáp án nhiễu.' : `Chọn nhầm ${decoyHits} đáp án bẫy (cho thấy áp lực thời gian dễ kích hoạt suy đoán nhanh — Cognitive Heuristic).`}</p>`
+          : '';
         insightsHtml = `
-          <div class="space-y-2 text-sm text-muted">
-            <p><b>• Lăng kính nhìn đầu tiên:</b> <b>${lensTxt}</b> (${macroCnt} tổng thể · ${detailCnt} chi tiết) và <b>${focusTxt}</b>.</p>
-            <p><b>• Tốc độ &amp; độ dứt khoát:</b> Trung bình <b>${(avgRtMs / 1000).toFixed(2)} giây/lựa chọn</b> với ${totalUndos} lần đổi ý.</p>
-            <p><b>• Nhận xét ngắn gọn:</b> Khi tiếp nhận thông tin mới chỉ trong ~1 giây, mắt bạn tự động neo vào điểm bạn thấy an toàn hoặc nổi bật nhất — đó là thói quen quan sát rất tự nhiên.</p>
+          <div class="space-y-3 text-sm text-muted">
+            <div style="background:#F4F1F6;border-left:4px solid #6E5A7A;padding:12px 14px;border-radius:10px;">
+              <div class="text-xs font-bold" style="color:#6E5A7A;">HỒ SƠ NHẬN THỨC TỰ ĐỘNG (CBT)</div>
+              <div class="font-bold text-base mt-1" style="color:#241C29;">${prof.name}</div>
+              <p class="mt-1" style="line-height:1.6;">${prof.desc}</p>
+            </div>
+            <p><b>• Xu hướng chú ý thị giác:</b> <b>${lensTxt}</b> (${macroCnt} tổng thể · ${detailCnt} chi tiết) · Tốc độ phản ứng TB: <b>${(avgRtMs / 1000).toFixed(2)}s</b>.</p>
+            ${decoyNote}
+            <p><b>• Thực hành CBT gợi ý:</b> ${prof.tip}</p>
+            <div style="background:#FAF8FC;border:1px solid var(--border-soft);border-radius:10px;padding:10px 12px;font-size:12px;line-height:1.55;">
+              <div class="font-bold" style="color:#4A3759;margin-bottom:4px;">📚 Tài liệu tham khảo khoa học chính thống:</div>
+              <div>1. Beck, A. T., Rush, A. J., Shaw, B. F., &amp; Emery, G. (1979). <i>Cognitive Therapy of Depression</i>. Guilford Press.</div>
+              <div>2. Clark, D. A., &amp; Beck, A. T. (2010). <i>Cognitive Therapy of Anxiety Disorders: Science and Practice</i>. Guilford Press.</div>
+              <div>3. Mathews, A., &amp; MacLeod, C. (2005). Cognitive vulnerability to emotional disorders. <i>Annual Review of Clinical Psychology</i>, 1, 167–195.</div>
+              <div>4. Mihura, J. L., Meyer, G. J., Dumitrascu, N., &amp; Bombel, G. (2013). The validity of individual Rorschach variables. <i>Psychological Bulletin</i>, 139(3), 548–605.</div>
+            </div>
           </div>
         `;
       } else if (g.id === 'snap_frame_phrase') {
@@ -10583,13 +10661,13 @@
 
       reportEl.innerHTML = `
         <div style="background:linear-gradient(135deg, #FFF8F4 0%, #F5ECF7 100%);border:1px solid #EADBE3;border-radius:16px;padding:18px 20px;">
-          <div class="text-xs font-bold text-subtle">KẾT QUẢ KHÁM PHÁ NHẸ NHÀNG · ${g.title.toUpperCase()} · LEVEL ${mgLevel}/5</div>
+          <div class="text-xs font-bold text-subtle">KẾT QUẢ PHÂN TÍCH · ${g.title.toUpperCase()} · LEVEL ${mgLevel}/5</div>
           <h2 class="font-serif text-2xl font-bold mt-1" style="color:#3B2B42;">${titleBadge}</h2>
           <p class="text-sm text-muted mt-1">${badgeSub}</p>
         </div>
 
         <div>
-          <div class="text-xs font-bold text-subtle mb-2">CHỈ SỐ TÓM TẮT QUA 5 VÒNG (LEVEL ${mgLevel}/5)</div>
+          <div class="text-xs font-bold text-subtle mb-2">CHỈ SỐ TÓM TẮT QUA ${tList.length} VÒNG (LEVEL ${mgLevel}/5)</div>
           <div class="grid-3" style="margin-bottom:14px;">
             <div style="background:var(--bg-soft);padding:12px;border-radius:12px;text-align:center;">
               <div class="text-xs text-subtle">Tốc độ TB</div>

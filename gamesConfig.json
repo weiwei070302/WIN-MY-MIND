@@ -146,76 +146,48 @@
     {
       "id": "first_glance",
       "title": "Chớp Mắt Thấy Gì?",
-      "badge": "Thị giác & Ấn tượng đầu",
+      "badge": "CBT & Nhận thức Thị giác",
       "icon": "👁️",
-      "shortDesc": "Quan sát tranh ảo giác thị giác đa tầng trong chớp mắt, rồi chọn hình ảnh đầu tiên bạn bắt được.",
-      "durationLabel": "~45 giây · 5 vòng",
+      "shortDesc": "Quan sát tranh đa tầng & vết mực Rorschach trong chớp mắt (5 Level × 3 vòng) để nhận diện xu hướng chú ý và diễn giải nhận thức theo Liệu pháp Nhận thức - Hành vi (CBT).",
+      "durationLabel": "~30 giây · 3 vòng",
       "rounds": [
         {
           "round": 1,
           "viewMs": 2200,
           "answerSec": 7,
-          "hint": "Vòng 1: Quan sát bức tranh đa tầng trong ~2.2 giây...",
+          "hint": "Vòng 1/3: Quan sát bức tranh trong ~2.2 giây...",
           "img": "/assets/illusions/illusion_1.jpg",
           "choices": [
-            { "id": "two_faces", "label": "Hai khuôn mặt đối diện nhau trong bóng tối", "lens": "macro", "focus": "emotion" },
-            { "id": "golden_vase", "label": "Chiếc cốc vàng rực ánh hoàng hôn ở giữa", "lens": "macro", "focus": "structure" },
-            { "id": "sailboat", "label": "Chiếc thuyền buồm nhỏ trên mặt biển", "lens": "detail", "focus": "emotion" },
-            { "id": "lighthouse", "label": "Ngọn hải đăng trên vách đá phía trên", "lens": "detail", "focus": "structure" }
+            { "id": "two_faces_tension", "label": "Hai khuôn mặt đối diện nhau có vẻ căng thẳng, đối đầu", "lens": "macro", "focus": "emotion", "cbtStyle": "threat_vigilant" },
+            { "id": "golden_vase", "label": "Chiếc cốc vàng rực rỡ cân đối ở chính giữa", "lens": "macro", "focus": "structure", "cbtStyle": "balanced" },
+            { "id": "sailboat_hope", "label": "Chiếc thuyền buồm nhỏ bình yên trôi trên biển hoàng hôn", "lens": "detail", "focus": "emotion", "cbtStyle": "adaptive_reframe" },
+            { "id": "lighthouse_alert", "label": "Ngọn hải đăng đơn độc trên vách đá cao", "lens": "detail", "focus": "structure", "cbtStyle": "tension_focus" }
           ]
         },
         {
           "round": 2,
           "viewMs": 1800,
           "answerSec": 7,
-          "hint": "Vòng 2: Thời gian xem còn ~1.8 giây!",
-          "img": "/assets/illusions/illusion_2.jpg",
+          "hint": "Vòng 2/3: Hình vết mực đối xứng — Ấn tượng đầu tiên là gì?",
+          "img": "/assets/illusions/inkblot_4.jpg",
           "choices": [
-            { "id": "woman_face", "label": "Khuôn mặt người phụ nữ nhắm mắt bình yên", "lens": "macro", "focus": "emotion" },
-            { "id": "ancient_tree", "label": "Cây cổ thụ lớn mọc trên sườn đồi rêu", "lens": "macro", "focus": "structure" },
-            { "id": "lone_traveler", "label": "Người lữ hành ngồi tĩnh lặng dưới gốc cây", "lens": "detail", "focus": "emotion" },
-            { "id": "stone_arch", "label": "Vòm hang đá dẫn lối vào rừng", "lens": "detail", "focus": "structure" }
+            { "id": "butterfly_calm", "label": "Một chú bướm hoặc bướm đêm đang sải cánh cân đối", "lens": "macro", "focus": "emotion", "cbtStyle": "balanced" },
+            { "id": "bat_dark", "label": "Con dơi sẫm màu hoặc mặt nạ bí ẩn gây dè chừng", "lens": "macro", "focus": "emotion", "cbtStyle": "threat_vigilant" },
+            { "id": "two_dancers", "label": "Hai nhân vật nhỏ đang nâng đỡ hoặc nắm tay ở giữa", "lens": "detail", "focus": "emotion", "cbtStyle": "adaptive_reframe" },
+            { "id": "ink_fragments", "label": "Các mảng mực tách rời và vết chấm nhỏ xung quanh", "lens": "detail", "focus": "structure", "cbtStyle": "tension_focus" }
           ]
         },
         {
           "round": 3,
           "viewMs": 1500,
-          "answerSec": 6,
-          "hint": "Vòng 3: Tranh ẩn dụ — Tổng thể lớn hay chi tiết ẩn?",
-          "img": "/assets/illusions/illusion_3.jpg",
+          "answerSec": 7,
+          "hint": "Vòng 3/3: Bức tranh phong cảnh ẩn — Bạn chú ý điều gì nhất?",
+          "img": "/assets/illusions/illusion_2.jpg",
           "choices": [
-            { "id": "face_profile", "label": "Gương mặt trầm tư tạo thành từ thân cây", "lens": "macro", "focus": "emotion" },
-            { "id": "full_moon", "label": "Vầng trăng tròn khổng lồ phía sau", "lens": "macro", "focus": "structure" },
-            { "id": "bare_branches", "label": "Những nhánh cây uốn lượn trong gió chiều", "lens": "detail", "focus": "structure" },
-            { "id": "horizon_mountains", "label": "Dãy núi và đường chân trời hoàng hôn", "lens": "detail", "focus": "emotion" }
-          ]
-        },
-        {
-          "round": 4,
-          "viewMs": 1350,
-          "answerSec": 6,
-          "shuffleChoices": true,
-          "hint": "Vòng 4: Thời gian ~1.35 giây — Chi tiết nào hiện lên đầu tiên?",
-          "img": "/assets/illusions/illusion_4.jpg",
-          "choices": [
-            { "id": "mind_face", "label": "Khuôn mặt khổng lồ ôm trọn ngọn núi", "lens": "macro", "focus": "emotion" },
-            { "id": "golden_road", "label": "Con đường đá vàng uốn lượn đi lên", "lens": "detail", "focus": "structure" },
-            { "id": "light_arch", "label": "Cánh cổng ánh sáng rực rỡ trên đỉnh", "lens": "detail", "focus": "emotion" },
-            { "id": "flying_birds", "label": "Đàn chim bay về phía mặt trời", "lens": "macro", "focus": "structure" }
-          ]
-        },
-        {
-          "round": 5,
-          "viewMs": 1150,
-          "answerSec": 6,
-          "shuffleChoices": true,
-          "hint": "Vòng 5 (~1.15 giây): Bức tranh nhiều lớp — Bấm ngay ấn tượng đầu!",
-          "img": "/assets/illusions/illusion_5.jpg",
-          "choices": [
-            { "id": "forest_face", "label": "Khuôn mặt hòa quyện vào thân cây rừng", "lens": "macro", "focus": "emotion" },
-            { "id": "eagle", "label": "Chim đại bàng sải cánh trên cành cao", "lens": "detail", "focus": "structure" },
-            { "id": "wolf", "label": "Chú sói đứng giữa làn sương mờ", "lens": "detail", "focus": "emotion" },
-            { "id": "white_rabbit", "label": "Chú thỏ trắng nhỏ bên bờ suối", "lens": "detail", "focus": "structure" }
+            { "id": "woman_peace", "label": "Khuôn mặt người phụ nữ nhắm mắt thư thái giữa mây trời", "lens": "macro", "focus": "emotion", "cbtStyle": "adaptive_reframe" },
+            { "id": "ancient_tree", "label": "Cây cổ thụ vững chãi mọc trên sườn đồi xanh", "lens": "macro", "focus": "structure", "cbtStyle": "balanced" },
+            { "id": "lone_traveler", "label": "Người lữ hành ngồi thu mình một mình dưới gốc cây", "lens": "detail", "focus": "emotion", "cbtStyle": "tension_focus" },
+            { "id": "dark_cave", "label": "Vòm hang đá tối và lối đi khuất sâu vào rừng", "lens": "detail", "focus": "structure", "cbtStyle": "threat_vigilant" }
           ]
         }
       ]
