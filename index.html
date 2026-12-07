@@ -1575,7 +1575,17 @@
             <h1 class="font-serif text-3xl font-bold mt-1" data-i18n="mg_title">4 Mini-Game Khám Phá Nhẹ Nhàng</h1>
             <p class="text-sm text-muted mt-2" data-i18n="mg_sub">Trò chơi tương tác giải trí — khám phá thói quen phản xạ ngôn ngữ, ẩn dụ biểu tượng và ấn tượng đầu tiên. Không phải trắc nghiệm chuẩn hóa hay chẩn đoán lâm sàng.</p>
           </div>
-          <button type="button" id="mg-sound-toggle" class="btn-soft" onclick="toggleMgSound()" style="font-size:12.5px;">Âm thanh: Bật</button>
+          <div class="flex flex-wrap items-center gap-2">
+            <div id="mg-level-bar" class="flex flex-wrap items-center gap-1" style="background:rgba(255,255,255,0.8);border:1px solid #DFCFE4;border-radius:999px;padding:3px 6px;">
+              <span class="text-xs font-bold" style="color:#5D4A68;padding:0 6px;">Độ khó:</span>
+              <button type="button" data-mg-lv="1" class="btn-soft" style="padding:3px 9px;font-size:11.5px;border-radius:999px;" onclick="setMgLevel(1)">Lv 1</button>
+              <button type="button" data-mg-lv="2" class="btn-soft" style="padding:3px 9px;font-size:11.5px;border-radius:999px;" onclick="setMgLevel(2)">Lv 2</button>
+              <button type="button" data-mg-lv="3" class="btn-soft" style="padding:3px 9px;font-size:11.5px;border-radius:999px;" onclick="setMgLevel(3)">Lv 3</button>
+              <button type="button" data-mg-lv="4" class="btn-soft" style="padding:3px 9px;font-size:11.5px;border-radius:999px;" onclick="setMgLevel(4)">Lv 4</button>
+              <button type="button" data-mg-lv="5" class="btn-soft" style="padding:3px 9px;font-size:11.5px;border-radius:999px;" onclick="setMgLevel(5)">Lv 5</button>
+            </div>
+            <button type="button" id="mg-sound-toggle" class="btn-soft" onclick="toggleMgSound()" style="font-size:12.5px;">Âm thanh: Bật</button>
+          </div>
         </div>
       </div>
 
@@ -9314,7 +9324,33 @@
     let mgSoundEnabled = true;
     let mgTimerInterval = null;
     let mgAuxTimeout = null;
+    let mgShuffleInterval = null;
     let mgAudioCtx = null;
+    let mgLevel = Math.min(5, Math.max(1, parseInt(localStorage.getItem('wmm_mg_level') || '1', 10) || 1));
+
+    const MG_LEVEL_LABELS = {
+      1: { vi: 'Cơ bản', zh: '基础' },
+      2: { vi: 'Khởi động+', zh: '进阶' },
+      3: { vi: 'Thử thách', zh: '挑战' },
+      4: { vi: 'Khó', zh: '困难' },
+      5: { vi: 'Cao thủ', zh: '大师' }
+    };
+
+    window.setMgLevel = (lv) => {
+      mgLevel = Math.min(5, Math.max(1, Number(lv) || 1));
+      try { localStorage.setItem('wmm_mg_level', String(mgLevel)); } catch (e) {}
+      syncMgLevelUI();
+    };
+
+    function syncMgLevelUI() {
+      document.querySelectorAll('[data-mg-lv]').forEach(btn => {
+        const isAct = Number(btn.getAttribute('data-mg-lv')) === mgLevel;
+        btn.style.background = isAct ? '#6E5A7A' : '#FFFFFF';
+        btn.style.color = isAct ? '#FFFFFF' : '#4A3759';
+        btn.style.borderColor = isAct ? '#6E5A7A' : '#E5E7EB';
+        btn.style.fontWeight = isAct ? '700' : '500';
+      });
+    }
 
     const mgSession = {
       gameId: null,
@@ -9408,6 +9444,7 @@
     function clearMgTimers() {
       if (mgTimerInterval) { clearInterval(mgTimerInterval); mgTimerInterval = null; }
       if (mgAuxTimeout) { clearTimeout(mgAuxTimeout); mgAuxTimeout = null; }
+      if (mgShuffleInterval) { clearInterval(mgShuffleInterval); mgShuffleInterval = null; }
     }
 
     async function loadGamesConfig(forceFetchDefault = false) {
@@ -9692,6 +9729,7 @@
     window.initMiniGamesTab = async () => {
       clearMgTimers();
       syncMgTimeScaleSelect();
+      syncMgLevelUI();
       const isZh = currentLang === 'zh';
       const soundBtn = document.getElementById('mg-sound-toggle');
       if (soundBtn) soundBtn.textContent = isZh ? (mgSoundEnabled ? '声音：开' : '声音：关') : (mgSoundEnabled ? 'Âm thanh: Bật' : 'Âm thanh: Tắt');
@@ -9718,7 +9756,7 @@
           <div>
             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
               <span class="text-xs font-bold" style="background:var(--bg-soft);color:var(--accent);padding:4px 10px;border-radius:999px;">${getMgField(g, 'badge')}</span>
-              <span class="text-xs text-subtle font-semibold">${getMgField(g, 'durationLabel')}</span>
+              <span class="text-xs text-subtle font-semibold">${getMgField(g, 'durationLabel')} · 5 Level</span>
             </div>
             <h3 class="font-serif text-xl font-bold mt-3">${getMgField(g, 'title')}</h3>
             <p class="text-sm text-muted mt-2" style="line-height:1.6;">${getMgField(g, 'shortDesc')}</p>
@@ -9741,6 +9779,7 @@
       const g = cfg.games.find(x => x.id === gameId);
       if (!g) return;
       clearMgTimers();
+      syncMgLevelUI();
       const isZh = currentLang === 'zh';
       mgSession.gameId = gameId;
       mgSession.gameObj = g;
@@ -9760,8 +9799,8 @@
       const gDur = getMgField(g, 'durationLabel');
       document.getElementById('mg-stage-title').textContent = gTitle;
       document.getElementById('mg-stage-round').textContent = isZh
-        ? `准备就绪 · ${g.rounds.length} 轮`
-        : `Sẵn sàng · ${g.rounds.length} vòng`;
+        ? `准备就绪 · ${g.rounds.length} 轮 · Level ${mgLevel}`
+        : `Sẵn sàng · ${g.rounds.length} vòng · Level ${mgLevel}/5`;
       document.getElementById('mg-stage-hint').textContent = gDesc || (isZh ? '准备好后点击开始！' : 'Nhấn Bắt đầu khi bạn đã sẵn sàng!');
       const fill = document.getElementById('mg-timer-fill');
       const txt = document.getElementById('mg-timer-text');
@@ -9770,20 +9809,26 @@
 
       const area = document.getElementById('mg-play-area');
       if (area) {
+        const lvPills = [1, 2, 3, 4, 5].map(lv => {
+          const lbl = MG_LEVEL_LABELS[lv]?.[isZh ? 'zh' : 'vi'] || `Lv ${lv}`;
+          return `<button type="button" data-mg-lv="${lv}" class="btn-soft" style="padding:6px 12px;font-size:12px;border-radius:999px;" onclick="setMgLevel(${lv});document.getElementById('mg-stage-round').textContent='${isZh ? `准备就绪 · ${g.rounds.length} 轮 · Level ` : `Sẵn sàng · ${g.rounds.length} vòng · Level `}'+mgLevel+'${isZh ? '' : '/5'}';">Lv ${lv} · ${lbl}</button>`;
+        }).join('');
         area.innerHTML = `
           <div style="text-align:center;padding:24px 16px;background:var(--bg-soft);border:1px solid var(--border-soft);border-radius:16px;" class="space-y-4">
             <div class="text-xs font-bold text-subtle" style="letter-spacing:0.1em;">${gBadge.toUpperCase()}</div>
             <div class="font-serif text-xl font-bold" style="color:#3B2B42;">${isZh ? `准备好开始「${gTitle}」了吗？` : `Bạn đã sẵn sàng bắt đầu ${gTitle}?`}</div>
-            <p class="text-sm text-muted" style="max-width:460px;margin:0 auto;line-height:1.6;">
+            <p class="text-sm text-muted" style="max-width:480px;margin:0 auto;line-height:1.6;">
               ${isZh
-                ? `本游戏共有 <b>${g.rounds.length} 轮短体验</b>，没有绝对的对错，请顺着你的第一直觉操作。`
-                : `Trò chơi gồm <b>${g.rounds.length} vòng ngắn</b>, không có đáp án đúng hay sai tuyệt đối. Hãy thao tác theo trực giác đầu tiên của bạn.`}
+                ? `本游戏共有 <b>${g.rounds.length} 轮短体验</b>，时间不变，Level 1–5 难度逐级提升（更多干扰项与动态变化）。`
+                : `Trò chơi gồm <b>${g.rounds.length} vòng ngắn</b>. Thời gian giữ nguyên, chọn <b>Level 1–5</b> để tăng dần độ khó (thêm từ nhiễu, đảo vị trí &amp; thử thách quan sát).`}
             </p>
+            <div class="flex flex-wrap justify-center gap-1.5 pt-1">${lvPills}</div>
             <div class="pt-2">
               <button type="button" class="mg-lock-btn" style="padding:12px 32px;font-size:15px;" onclick="beginMiniGamePlay()">${isZh ? '开始游戏 →' : 'Bắt đầu chơi →'}</button>
             </div>
           </div>
         `;
+        syncMgLevelUI();
       }
     };
 
@@ -9914,11 +9959,44 @@
       }
     }
 
+    function wrapMgSvgWithLevelDifficulty(svgStr, lv) {
+      if (lv <= 1) return svgStr;
+      let filterCss = '';
+      let transformCss = '';
+      if (lv === 3) filterCss = 'opacity:0.88;';
+      else if (lv === 4) transformCss = 'transform:scaleX(-1) rotate(-2deg);';
+      else if (lv >= 5) {
+        filterCss = 'filter:contrast(0.86) saturate(0.9);';
+        transformCss = 'transform:scaleX(-1) rotate(3deg);';
+      }
+      const overlayLines = lv >= 2
+        ? `<svg viewBox="0 0 260 160" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:${lv >= 4 ? '0.28' : '0.18'};">
+            <line x1="0" y1="40" x2="260" y2="120" stroke="#6E5A7A" stroke-width="1.5" stroke-dasharray="4 4"/>
+            <line x1="260" y1="30" x2="0" y2="135" stroke="#6E5A7A" stroke-width="1.5" stroke-dasharray="5 5"/>
+            ${lv >= 3 ? `<circle cx="48" cy="36" r="14" fill="none" stroke="#6E5A7A" stroke-width="1.5"/><circle cx="212" cy="126" r="18" fill="none" stroke="#6E5A7A" stroke-width="1.5"/>` : ''}
+            ${lv >= 5 ? `<line x1="130" y1="0" x2="130" y2="160" stroke="#6E5A7A" stroke-width="1" stroke-dasharray="3 3"/><line x1="0" y1="80" x2="260" y2="80" stroke="#6E5A7A" stroke-width="1" stroke-dasharray="3 3"/>` : ''}
+          </svg>`
+        : '';
+      return `
+        <div style="position:relative;overflow:hidden;border-radius:12px;">
+          <div style="${filterCss}${transformCss}transition:transform 0.2s;">${svgStr}</div>
+          ${overlayLines}
+        </div>
+      `;
+    }
+
+    const MG_EXTRA_NOISE_WORDS = [
+      { text: 'XÁO_TRỘN_1', type: 'noise', label: '⚡ Nhiễu!', labelZh: '⚡ 干扰!' },
+      { text: 'XÁO_TRỘN_2', type: 'noise', label: '🌀 Mất tập trung!', labelZh: '🌀 分心!' },
+      { text: 'XÁO_TRỘN_3', type: 'noise', label: '⚠️ Bẫy!', labelZh: '⚠️ 陷阱!' }
+    ];
+
     function startMiniGameRound(idx) {
       clearMgTimers();
       const g = mgSession.gameObj;
       const r = g.rounds[idx];
       const isZh = currentLang === 'zh';
+      const lv = mgLevel;
       mgSession.selectedValues = [];
       mgSession.selectionOrder = [];
       mgSession.reactionTimesMs = [];
@@ -9928,8 +10006,8 @@
       mgSession.canInteract = true;
 
       document.getElementById('mg-stage-round').textContent = isZh
-        ? `第 ${idx + 1} / ${g.rounds.length} 轮`
-        : `Vòng ${idx + 1} / ${g.rounds.length}`;
+        ? `第 ${idx + 1} / ${g.rounds.length} 轮 · Level ${lv}/5`
+        : `Vòng ${idx + 1} / ${g.rounds.length} · Level ${lv}/5`;
       document.getElementById('mg-stage-hint').textContent = (isZh ? (r.hintZh || r.hint) : r.hint) || '';
       if (isZh) translateRoundContentToZh(r, g.id, idx);
 
@@ -9939,36 +10017,66 @@
       const timeScale = getMgTimeScale();
 
       if (g.id === 'word_snap') {
-        mgSession.currentWordsOrder = [...r.words];
+        let words = [...r.words];
+        if (lv >= 2) {
+          const extraCount = lv === 2 ? 1 : lv <= 4 ? 2 : 3;
+          for (let k = 0; k < extraCount; k++) {
+            const nw = MG_EXTRA_NOISE_WORDS[k];
+            if (nw && !words.some(w => w.text === nw.text)) words.push({ ...nw });
+          }
+          words = words.sort(() => Math.random() - 0.5);
+        }
+        mgSession.currentWordsOrder = words;
         renderWordSnapRound(r);
         startMgCountdown(r.durationSec * timeScale, () => finishMiniGameRound(true));
+        if (lv === 3) {
+          mgAuxTimeout = setTimeout(() => {
+            if (!mgSession.canInteract) return;
+            mgSession.currentWordsOrder = [...mgSession.currentWordsOrder].sort(() => Math.random() - 0.5);
+            renderWordSnapRound(r);
+          }, Math.round(r.durationSec * timeScale * 450));
+        }
       } else if (g.id === 'icon_cipher') {
-        mgSession.currentIconsOrder = [...r.icons];
+        let icons = [...r.icons];
+        if (lv >= 2 && g.meanings) {
+          const pool = Object.keys(g.meanings).filter(ic => !icons.includes(ic));
+          const addCount = lv === 2 ? 2 : lv === 3 ? 3 : lv === 4 ? 4 : pool.length;
+          icons = [...icons, ...pool.slice(0, addCount)].sort(() => Math.random() - 0.5);
+        }
+        mgSession.currentIconsOrder = icons;
         renderIconCipherRound(r);
         startMgCountdown(r.durationSec * timeScale, () => finishMiniGameRound(true));
-        if (r.shuffleAtMs) {
+        if (r.shuffleAtMs || lv === 3) {
           mgAuxTimeout = setTimeout(() => {
             if (!mgSession.canInteract) return;
             mgSession.currentIconsOrder = [...mgSession.currentIconsOrder].sort(() => Math.random() - 0.5);
             renderIconCipherRound(r);
-          }, Math.round(r.shuffleAtMs * timeScale));
+          }, Math.round((r.shuffleAtMs || 1800) * timeScale));
+        }
+        if (lv >= 4) {
+          const everyMs = lv >= 5 ? 1200 : 1800;
+          mgShuffleInterval = setInterval(() => {
+            if (!mgSession.canInteract) return;
+            mgSession.currentIconsOrder = [...mgSession.currentIconsOrder].sort(() => Math.random() - 0.5);
+            renderIconCipherRound(r);
+          }, Math.round(everyMs * timeScale));
         }
       } else if (g.id === 'first_glance') {
         mgSession.canInteract = false;
-        mgSession.currentChoicesOrder = r.shuffleChoices
+        mgSession.currentChoicesOrder = (r.shuffleChoices || lv >= 2)
           ? [...r.choices].sort(() => Math.random() - 0.5)
           : [...r.choices];
         area.innerHTML = `
           <div style="border:1.5px solid var(--border-soft);border-radius:16px;padding:12px;background:#fff;">
-            ${r.svg}
+            ${wrapMgSvgWithLevelDifficulty(r.svg, lv)}
           </div>
-          <div class="text-center text-xs font-bold text-subtle">Hãy quan sát hình ảnh...</div>
+          <div class="text-center text-xs font-bold text-subtle">${isZh ? '请仔细观察…' : 'Hãy quan sát hình ảnh...'}</div>
         `;
         startMgCountdown((r.viewMs / 1000) * timeScale, () => {
           mgSession.canInteract = true;
           mgSession.roundStartTs = performance.now();
           mgSession.lastTapTs = mgSession.roundStartTs;
-          document.getElementById('mg-stage-hint').textContent = 'Cái nhìn đầu tiên bạn bắt được là gì?';
+          document.getElementById('mg-stage-hint').textContent = isZh ? '你第一眼捕捉到了什么？' : 'Cái nhìn đầu tiên bạn bắt được là gì?';
           area.innerHTML = `
             <div class="space-y-2">
               ${mgSession.currentChoicesOrder.map((c, ci) => `
@@ -9980,12 +10088,21 @@
         });
       } else if (g.id === 'snap_frame_phrase') {
         mgSession.canInteract = false;
-        mgSession.currentWordsOrder = [...r.words];
+        let words = [...r.words];
+        if (lv >= 2) {
+          const extraCount = lv === 2 ? 1 : lv <= 4 ? 2 : 3;
+          for (let k = 0; k < extraCount; k++) {
+            const nw = MG_EXTRA_NOISE_WORDS[k];
+            if (nw && !words.some(w => w.text === nw.text)) words.push({ ...nw });
+          }
+          words = words.sort(() => Math.random() - 0.5);
+        }
+        mgSession.currentWordsOrder = words;
         area.innerHTML = `
           <div style="border:1.5px solid var(--border-soft);border-radius:16px;padding:12px;background:#fff;">
-            ${r.svg}
+            ${wrapMgSvgWithLevelDifficulty(r.svg, lv >= 3 ? lv : 1)}
           </div>
-          <div class="text-center text-xs font-bold text-subtle">Ghi nhận khoảnh khắc...</div>
+          <div class="text-center text-xs font-bold text-subtle">${isZh ? '正在捕捉瞬间…' : 'Ghi nhận khoảnh khắc...'}</div>
         `;
         startMgCountdown((r.viewMs / 1000) * timeScale, () => {
           mgSession.canInteract = true;
@@ -9993,6 +10110,13 @@
           mgSession.lastTapTs = mgSession.roundStartTs;
           renderSnapFramePhraseChoices(r);
           startMgCountdown(r.answerSec * timeScale, () => finishMiniGameRound(true));
+          if (lv === 4) {
+            mgAuxTimeout = setTimeout(() => {
+              if (!mgSession.canInteract) return;
+              mgSession.currentWordsOrder = [...mgSession.currentWordsOrder].sort(() => Math.random() - 0.5);
+              renderSnapFramePhraseChoices(r);
+            }, Math.round(2000 * timeScale));
+          }
         });
       }
     }
@@ -10048,6 +10172,9 @@
         mgSession.selectedValues.push(w);
         mgSession.selectionOrder.push(w.text);
         playMgTone(560 + mgSession.selectedValues.length * 40, 0.05);
+      }
+      if (mgLevel >= 5 || (mgLevel === 4 && mgSession.selectionOrder.length % 2 === 0)) {
+        mgSession.currentWordsOrder = [...mgSession.currentWordsOrder].sort(() => Math.random() - 0.5);
       }
       renderWordSnapRound(r);
     };
@@ -10148,7 +10275,9 @@
         <div class="flex flex-wrap gap-2">
           ${mgSession.currentWordsOrder.map((w, wi) => {
             const isSel = mgSession.selectedValues.some(s => s.text === w.text);
-            return `<button type="button" class="mg-chip${isSel ? ' selected' : ''}" onclick="tapSnapPhraseChip(${wi})">${w.text}</button>`;
+            const cls = w.type === 'noise' ? 'mg-chip noise' : `mg-chip${isSel ? ' selected' : ''}`;
+            const lbl = currentLang === 'zh' ? (w.labelZh || w.textZh || w.label || w.text) : (w.label || w.text);
+            return `<button type="button" class="${cls}" onclick="tapSnapPhraseChip(${wi})">${lbl}</button>`;
           }).join('')}
         </div>
         <div class="flex flex-wrap justify-between gap-2 pt-2">
@@ -10167,6 +10296,13 @@
       mgSession.reactionTimesMs.push(Math.round(now - mgSession.lastTapTs));
       mgSession.lastTapTs = now;
 
+      if (w.type === 'noise') {
+        playMgTone(260, 0.1, 'sawtooth');
+        mgSession.currentWordsOrder = [...mgSession.currentWordsOrder].sort(() => Math.random() - 0.5);
+        renderSnapFramePhraseChoices(r);
+        return;
+      }
+
       const existingIdx = mgSession.selectedValues.findIndex(s => s.text === w.text);
       if (existingIdx >= 0) {
         mgSession.selectedValues.splice(existingIdx, 1);
@@ -10180,6 +10316,9 @@
         mgSession.selectedValues.push(w);
         mgSession.selectionOrder.push(w.text);
         playMgTone(580 + mgSession.selectedValues.length * 45, 0.06);
+      }
+      if (mgLevel >= 5) {
+        mgSession.currentWordsOrder = [...mgSession.currentWordsOrder].sort(() => Math.random() - 0.5);
       }
       renderSnapFramePhraseChoices(r);
     };
@@ -10310,13 +10449,13 @@
 
       reportEl.innerHTML = `
         <div style="background:linear-gradient(135deg, #FFF8F4 0%, #F5ECF7 100%);border:1px solid #EADBE3;border-radius:16px;padding:18px 20px;">
-          <div class="text-xs font-bold text-subtle">KẾT QUẢ KHÁM PHÁ NHẸ NHÀNG · ${g.title.toUpperCase()}</div>
+          <div class="text-xs font-bold text-subtle">KẾT QUẢ KHÁM PHÁ NHẸ NHÀNG · ${g.title.toUpperCase()} · LEVEL ${mgLevel}/5</div>
           <h2 class="font-serif text-2xl font-bold mt-1" style="color:#3B2B42;">${titleBadge}</h2>
           <p class="text-sm text-muted mt-1">${badgeSub}</p>
         </div>
 
         <div>
-          <div class="text-xs font-bold text-subtle mb-2">CHỈ SỐ TÓM TẮT QUA 5 VÒNG</div>
+          <div class="text-xs font-bold text-subtle mb-2">CHỈ SỐ TÓM TẮT QUA 5 VÒNG (LEVEL ${mgLevel}/5)</div>
           <div class="grid-3" style="margin-bottom:14px;">
             <div style="background:var(--bg-soft);padding:12px;border-radius:12px;text-align:center;">
               <div class="text-xs text-subtle">Tốc độ TB</div>
@@ -10341,7 +10480,8 @@
         </div>
 
         <div class="flex flex-wrap gap-2 pt-2" style="border-top:1px solid var(--border-soft);">
-          <button type="button" class="btn-primary" onclick="startMiniGame('${g.id}')">Chơi lại</button>
+          ${mgLevel < 5 ? `<button type="button" class="btn-primary" onclick="setMgLevel(${mgLevel + 1});startMiniGame('${g.id}')">Thử Level ${mgLevel + 1} →</button>` : ''}
+          <button type="button" class="${mgLevel < 5 ? 'btn-soft' : 'btn-primary'}" onclick="startMiniGame('${g.id}')">Chơi lại Level ${mgLevel}</button>
           <button type="button" class="btn-soft" onclick="initMiniGamesTab()">Chọn Mini-Game khác</button>
           <button type="button" class="btn-soft" onclick="switchTab('pfc')">Luyện tập PFC</button>
           <button type="button" class="btn-soft" onclick="switchTab('home')">Về Trang chủ</button>
