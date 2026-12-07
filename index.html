@@ -8601,18 +8601,38 @@
       const reader = new FileReader();
       reader.onload = (ev) => {
         const img = new Image();
-        img.onload = () => {
-          const maxW = 960;
+        img.onload = async () => {
+          const maxW = 860;
           const scale = img.width > maxW ? (maxW / img.width) : 1;
           const canvas = document.createElement('canvas');
           canvas.width = Math.round(img.width * scale);
           canvas.height = Math.round(img.height * scale);
           const ctx = canvas.getContext('2d');
           ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          editingArticleCover = canvas.toDataURL('image/jpeg', 0.78);
+          let dataUrl = canvas.toDataURL('image/jpeg', 0.78);
+          if (dataUrl.length > 150000) dataUrl = canvas.toDataURL('image/jpeg', 0.62);
+          editingArticleCover = dataUrl;
           editingArticleCoverIsAuto = false;
           renderArticleCoverPreview();
-          showAdminNotice('Đã tải ảnh đại diện bài viết!');
+          if (editingArticleIdx >= 0 && editingArticleIdx < articlesList.length) {
+            articlesList[editingArticleIdx] = {
+              ...articlesList[editingArticleIdx],
+              cover: editingArticleCover,
+              coverAuto: false
+            };
+            try { localStorage.setItem('wmm_articles', JSON.stringify(articlesList)); } catch (e) {}
+            renderArticles();
+            renderAdminLists();
+            const synced = await syncPublicDataToFirestore();
+            showAdminNotice(
+              synced
+                ? 'Đã cập nhật ảnh đại diện bài viết & lưu lên Cloud!'
+                : 'Đã cập nhật ảnh trên máy, nhưng chưa lưu lên Cloud: ' + (lastCloudSyncError || 'Lỗi kết nối'),
+              { isError: !synced }
+            );
+          } else {
+            showAdminNotice('Đã tải ảnh đại diện! Hãy bấm "Xuất bản bài viết" để lưu.');
+          }
         };
         img.src = ev.target.result;
       };
@@ -8620,10 +8640,25 @@
       event.target.value = '';
     };
 
-    window.clearArticleCover = () => {
+    window.clearArticleCover = async () => {
       editingArticleCover = '';
       editingArticleCoverIsAuto = false;
       renderArticleCoverPreview();
+      if (editingArticleIdx >= 0 && editingArticleIdx < articlesList.length) {
+        const art = articlesList[editingArticleIdx];
+        const autoCov = await generateDefaultArticleCover(art.title || '', art.cat || '');
+        articlesList[editingArticleIdx] = { ...art, cover: autoCov, coverAuto: true };
+        try { localStorage.setItem('wmm_articles', JSON.stringify(articlesList)); } catch (e) {}
+        renderArticles();
+        renderAdminLists();
+        const synced = await syncPublicDataToFirestore();
+        showAdminNotice(
+          synced
+            ? 'Đã khôi phục ảnh mặc định & lưu lên Cloud!'
+            : 'Đã khôi phục ảnh trên máy (chưa lưu Cloud: ' + (lastCloudSyncError || 'Lỗi kết nối') + ')',
+          { isError: !synced }
+        );
+      }
     };
 
     window.startNewArticleForm = () => {
@@ -8875,6 +8910,9 @@
         } else {
           showAdminNotice(`${actionMsg} trên máy, nhưng CHƯA lưu được lên Cloud${lastCloudSyncError ? ': ' + lastCloudSyncError : ''}`, { isError: true });
         }
+      } catch (saveErr) {
+        console.error('saveNewArticle error:', saveErr);
+        showAdminNotice('Lỗi khi lưu bài viết: ' + (saveErr?.message || saveErr), { isError: true });
       } finally {
         if (btn) {
           btn.disabled = false;
