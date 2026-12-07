@@ -1300,7 +1300,7 @@
   <header>
     <div class="container">
       <div class="nav-bar">
-        <div class="brand-box" onclick="handleLogoTap()" style="flex-shrink:0;">
+        <div class="brand-box" onclick="handleLogoTap()" title="Về trang chủ" style="flex-shrink:0;cursor:pointer;">
           <div class="brand-logo" id="brand-logo-box" style="background:#6E5A7A;border-color:#E9D8DE;flex-shrink:0;">
             <svg width="26" height="26" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Win My Mind Monogram">
               <rect x="2" y="2" width="32" height="32" rx="6" stroke="#E9D8DE" stroke-width="1.2" opacity="0.9"/>
@@ -7717,6 +7717,14 @@
         } else {
           openAdminLoginModal();
         }
+        return;
+      }
+      if (logoTapCount === 1) {
+        if (currentTab !== 'home') {
+          switchTab('home');
+        } else {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
       }
     };
 
@@ -12656,7 +12664,17 @@
               }
             }
             if (Array.isArray(d.productsList) && d.productsList.length) productsList = d.productsList;
+            try {
+              localStorage.setItem('wmm_site_config', JSON.stringify(siteConfig));
+              localStorage.setItem('wmm_articles', JSON.stringify(articlesList));
+              localStorage.setItem('wmm_products', JSON.stringify(productsList));
+            } catch (cacheErr) {}
             applySiteConfigToUI();
+            renderArticles();
+            renderStore();
+            if (currentTab === 'blog-post' && typeof renderActiveBlogPost === 'function') {
+              renderActiveBlogPost();
+            }
             initRichEditors();
             renderAdminLists();
             if (window.location.pathname.startsWith('/bai-viet/') && currentTab !== 'blog-post') {
