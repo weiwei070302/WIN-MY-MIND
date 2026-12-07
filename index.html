@@ -438,16 +438,17 @@
       margin: 18px 0;
       font-family: inherit;
       font-size: 14.5px;
-      line-height: 1.6;
+      line-height: 1.65;
       background: #FFFFFF;
-      border: 1px solid #CBD5E1;
+      border: 1px solid #E2E8F0;
+      border-style: solid;
     }
     .blog-prose th, .blog-prose td, .rich-area th, .rich-area td {
-      border: 1px solid #CBD5E1;
-      padding: 10px 14px;
+      border: 1px solid #E2E8F0;
+      padding: 12px 16px;
       text-align: left;
       vertical-align: top;
-      background: transparent;
+      background: #FFFFFF;
       color: var(--text-main);
     }
     .blog-prose table[data-border-mode="horizontal"], .rich-area table[data-border-mode="horizontal"] {
@@ -460,8 +461,8 @@
     .rich-area table[data-border-mode="horizontal"] td {
       border-left: none;
       border-right: none;
-      border-top: 1px solid #CBD5E1;
-      border-bottom: 1px solid #CBD5E1;
+      border-top: 1px solid #E2E8F0;
+      border-bottom: 1px solid #E2E8F0;
     }
     .blog-prose table[data-border-mode="none"], .rich-area table[data-border-mode="none"],
     .blog-prose table[data-border-mode="none"] th, .blog-prose table[data-border-mode="none"] td {
@@ -471,12 +472,12 @@
       border: 1px dashed #E2E8F0;
     }
     .blog-prose th, .rich-area th, .blog-prose thead td, .rich-area thead td {
-      background: #F4F1F6;
-      font-weight: 700;
-      color: #2D2033;
+      background: #EFF6FF;
+      font-weight: 600;
+      color: #1E293B;
     }
     .blog-prose tbody tr:nth-child(even) td, .rich-area tbody tr:nth-child(even) td {
-      background: #FAF9FB;
+      background: #FAFBFD;
     }
     .blog-prose table p, .rich-area table p {
       margin: 0;
@@ -3386,22 +3387,22 @@
       const cCount = Math.max(1, Math.min(12, Number(cols) || 2));
       let theadHtml = '<thead><tr>';
       for (let c = 0; c < cCount; c++) {
-        theadHtml += `<th style="padding:10px 14px;border:1px solid #CBD5E1;background:#F4F1F6;">Cột ${c + 1}</th>`;
+        theadHtml += `<th>Cột ${c + 1}</th>`;
       }
       theadHtml += '</tr></thead>';
       let tbodyHtml = '<tbody>';
       for (let r = 1; r < rCount; r++) {
         tbodyHtml += '<tr>';
         for (let c = 0; c < cCount; c++) {
-          tbodyHtml += `<td style="padding:10px 14px;border:1px solid #CBD5E1;">Nội dung</td>`;
+          tbodyHtml += `<td>Nội dung</td>`;
         }
         tbodyHtml += '</tr>';
       }
       if (rCount === 1) {
-        tbodyHtml += '<tr>' + Array.from({ length: cCount }, () => '<td style="padding:10px 14px;border:1px solid #CBD5E1;">Nội dung</td>').join('') + '</tr>';
+        tbodyHtml += '<tr>' + Array.from({ length: cCount }, () => '<td>Nội dung</td>').join('') + '</tr>';
       }
       tbodyHtml += '</tbody>';
-      const html = `<table border="1" data-border-mode="grid" style="border-collapse:collapse;width:100%;margin:12px 0;border:1px solid #CBD5E1;">${theadHtml}${tbodyHtml}</table><p><br></p>`;
+      const html = `<table>${theadHtml}${tbodyHtml}</table><p><br></p>`;
       const area = document.getElementById(`${editorId}-area`);
       const beforeCount = area ? area.querySelectorAll('table').length : 0;
       window.execRichCmd(editorId, 'insertHTML', html);
@@ -4057,15 +4058,20 @@
       if (!activeRichCell) return;
       const table = activeRichCell.closest('table');
       if (!table) return;
+      table.removeAttribute('border');
       table.setAttribute('data-border-mode', mode);
       if (mode === 'grid') {
-        table.setAttribute('border', '1');
-        table.style.border = '1px solid #CBD5E1';
+        table.style.border = '';
+        table.style.borderLeft = '';
+        table.style.borderRight = '';
         table.querySelectorAll('td, th').forEach(c => {
-          c.style.border = '1px solid #CBD5E1';
+          c.style.border = '';
+          c.style.borderLeft = '';
+          c.style.borderRight = '';
+          c.style.borderTop = '';
+          c.style.borderBottom = '';
         });
       } else if (mode === 'horizontal') {
-        table.removeAttribute('border');
         table.style.border = '';
         table.style.borderLeft = 'none';
         table.style.borderRight = 'none';
@@ -4073,11 +4079,10 @@
           c.style.border = '';
           c.style.borderLeft = 'none';
           c.style.borderRight = 'none';
-          c.style.borderTop = '1px solid #CBD5E1';
-          c.style.borderBottom = '1px solid #CBD5E1';
+          c.style.borderTop = '1px solid #E2E8F0';
+          c.style.borderBottom = '1px solid #E2E8F0';
         });
       } else {
-        table.removeAttribute('border');
         table.style.border = 'none';
         table.querySelectorAll('td, th').forEach(c => {
           c.style.border = 'none';
@@ -4777,16 +4782,6 @@
         el.removeAttribute('style');
         el.removeAttribute('class');
       });
-      tmp.querySelectorAll('table').forEach(tbl => {
-        tbl.setAttribute('border', '1');
-        tbl.setAttribute('data-border-mode', 'grid');
-        tbl.style.cssText = 'border-collapse:collapse;width:100%;margin:12px 0;border:1px solid #CBD5E1;';
-      });
-      tmp.querySelectorAll('th, td').forEach(cell => {
-        cell.style.cssText = cell.tagName === 'TH'
-          ? 'border:1px solid #CBD5E1;padding:10px 14px;background:#F4F1F6;'
-          : 'border:1px solid #CBD5E1;padding:10px 14px;';
-      });
       return tmp.innerHTML;
     }
 
@@ -4796,9 +4791,9 @@
       const parseRow = (line) => line.replace(/^\|/, '').replace(/\|$/, '').split('|').map(c => c.trim());
       const headers = parseRow(lines[0]);
       const rows = lines.slice(2).filter(l => l.includes('|')).map(parseRow);
-      const thead = `<thead><tr>${headers.map(h => `<th style="border:1px solid #CBD5E1;padding:10px 14px;background:#F4F1F6;">${h}</th>`).join('')}</tr></thead>`;
-      const tbody = `<tbody>${rows.map(r => `<tr>${r.map(c => `<td style="border:1px solid #CBD5E1;padding:10px 14px;">${c}</td>`).join('')}</tr>`).join('')}</tbody>`;
-      return `<table border="1" data-border-mode="grid" style="border-collapse:collapse;width:100%;margin:12px 0;border:1px solid #CBD5E1;">${thead}${tbody}</table><p><br></p>`;
+      const thead = `<thead><tr>${headers.map(h => `<th>${h}</th>`).join('')}</tr></thead>`;
+      const tbody = `<tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody>`;
+      return `<table>${thead}${tbody}</table><p><br></p>`;
     }
 
     window.handleRichPaste = (e, editorId) => {
