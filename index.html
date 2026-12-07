@@ -423,13 +423,14 @@
     .text-center { text-align: center; }
 
     /* Blog Reader Article Typography */
+    .blog-prose { font-size: 16px; line-height: 1.85; color: var(--text-main); overflow-x: auto; }
     .blog-prose p { margin-bottom: 18px; font-size: 16px; line-height: 1.88; color: var(--text-main); }
     .blog-prose h2 { font-family: 'Lora', 'Noto Serif SC', Georgia, serif; font-size: 26px; font-weight: 700; margin: 28px 0 12px; color: var(--text-main); letter-spacing: -0.015em; }
     .blog-prose h3 { font-family: 'Lora', 'Noto Serif SC', Georgia, serif; font-size: 20px; font-weight: 700; margin: 22px 0 8px; color: var(--text-main); }
     .blog-prose blockquote { border-left: 3px solid var(--gold-accent); padding: 12px 18px; background: var(--bg-soft); border-radius: 0 6px 6px 0; margin: 18px 0; font-style: italic; color: var(--text-muted); }
-    .blog-prose ul, .blog-prose ol { margin: 12px 0 18px 22px; line-height: 1.85; }
+    .blog-prose ul, .blog-prose ol { margin: 12px 0 18px 22px; line-height: 1.85; font-size: 16px; }
+    .blog-prose li { margin-bottom: 8px; line-height: 1.8; font-size: inherit; }
     .blog-prose img, .rich-area img { max-width: 100%; height: auto; border-radius: 12px; margin: 16px auto; display: block; object-fit: contain; }
-    .blog-prose { overflow-x: auto; }
     .blog-prose table, .rich-area table {
       width: 100% !important;
       max-width: 100% !important;
@@ -828,7 +829,7 @@
     }
     .rich-area--compact { min-height: 52px; padding: 9px 12px; }
     .rich-area--medium { min-height: 185px; }
-    .rich-area--tall { min-height: 340px; padding: 16px 18px; font-size: 15px; }
+    .rich-area--tall { min-height: 340px; padding: 16px 18px; font-size: 16px; line-height: 1.8; }
     .rich-area ul { list-style: disc; padding-left: 22px; margin: 6px 0; }
     .rich-area ol { list-style: decimal; padding-left: 22px; margin: 6px 0; }
     .rich-area h2 { font-size: 1.35em; font-weight: 700; margin: 8px 0 4px; }
@@ -3799,21 +3800,50 @@
       sel.removeAllRanges();
       sel.addRange(range);
 
-      const span = document.createElement('span');
-      span.style.fontSize = pxVal;
-
       if (!range.collapsed) {
         const frag = range.extractContents();
         frag.querySelectorAll('[style]').forEach(el => { el.style.fontSize = ''; });
         frag.querySelectorAll('font[size]').forEach(el => { el.removeAttribute('size'); });
-        span.appendChild(frag);
-        range.insertNode(span);
-        const newRange = document.createRange();
-        newRange.selectNodeContents(span);
-        sel.removeAllRanges();
-        sel.addRange(newRange);
-        richSavedRanges[editorId] = newRange.cloneRange();
+        const hasBlocks = Boolean(frag.querySelector('p, div, ul, ol, li, h1, h2, h3, h4, blockquote, table'));
+        if (hasBlocks) {
+          frag.querySelectorAll('p, div, li, h1, h2, h3, h4, blockquote, td, th').forEach(blk => {
+            blk.style.fontSize = pxVal;
+          });
+          Array.from(frag.childNodes).forEach(node => {
+            if (node.nodeType === 3 && node.textContent.trim()) {
+              const s = document.createElement('span');
+              s.style.fontSize = pxVal;
+              node.parentNode.insertBefore(s, node);
+              s.appendChild(node);
+            } else if (node.nodeType === 1 && !/^(P|DIV|UL|OL|LI|H1|H2|H3|H4|BLOCKQUOTE|TABLE)$/i.test(node.tagName)) {
+              node.style.fontSize = pxVal;
+            }
+          });
+          const markerStart = frag.firstChild;
+          const markerEnd = frag.lastChild;
+          range.insertNode(frag);
+          if (markerStart && markerEnd) {
+            const newRange = document.createRange();
+            newRange.setStartBefore(markerStart);
+            newRange.setEndAfter(markerEnd);
+            sel.removeAllRanges();
+            sel.addRange(newRange);
+            richSavedRanges[editorId] = newRange.cloneRange();
+          }
+        } else {
+          const span = document.createElement('span');
+          span.style.fontSize = pxVal;
+          span.appendChild(frag);
+          range.insertNode(span);
+          const newRange = document.createRange();
+          newRange.selectNodeContents(span);
+          sel.removeAllRanges();
+          sel.addRange(newRange);
+          richSavedRanges[editorId] = newRange.cloneRange();
+        }
       } else {
+        const span = document.createElement('span');
+        span.style.fontSize = pxVal;
         span.innerHTML = '&#8203;';
         range.insertNode(span);
         const newRange = document.createRange();
