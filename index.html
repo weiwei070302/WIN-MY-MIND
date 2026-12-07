@@ -8569,10 +8569,33 @@
       if (fEl) fEl.style.width = `${Math.min(100, Math.round((curStep / Math.max(1, totalSteps)) * 100))}%`;
     }
 
+    function findLowestPFCRound(lvl) {
+      const s = getLevelScores(lvl);
+      let weakest = null;
+      for (const pilKey of ['wm', 'inh', 'spd', 'flx']) {
+        for (const sub of pfcPillars[pilKey].subs) {
+          const score = Number(s[sub.id]) || 0;
+          const pct = score / Math.max(0.1, sub.maxPts);
+          if (!weakest || pct < weakest.pct) {
+            weakest = { pilKey, sub, score, pct };
+          }
+        }
+      }
+      return weakest;
+    }
+
+    window.jumpToPFCRound = (pilKey, subId) => {
+      closeGenericModal();
+      selectPillar(pilKey);
+      selectSubGame(subId);
+      document.getElementById('pfc-game-arena')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    };
+
     function completeSubGameAndAdvance(subId, ratio, extraInfoText) {
       clearAllGameTimers();
       const lvl = pfcProgress.currentLevel || 1;
-      const subObj = pfcPillars[activePillar].subs.find(x => x.id === subId);
+      const curPillar = activePillar;
+      const subObj = pfcPillars[curPillar].subs.find(x => x.id === subId);
       const earned = Math.round(Math.max(0, Math.min(1, ratio)) * subObj.maxPts * 10) / 10;
 
       if (!pfcProgress.scores[lvl]) pfcProgress.scores[lvl] = {};
@@ -8602,24 +8625,19 @@
       renderPFCMap();
       renderSubGamePills();
 
-      const isZh = currentLang === 'zh';
-      const fb = document.getElementById('pfc-feedback-banner');
-      if (fb) {
-        fb.textContent = isZh
-          ? `完成 ${subObj.nameZh}：获得 ${earned} / ${subObj.maxPts} 分 • ${extraInfoText}`
-          : `Hoàn thành ${subObj.nameVi}: đạt ${earned} / ${subObj.maxPts} điểm • ${extraInfoText}`;
-        fb.classList.remove('hidden');
-      }
-
-      const subs = pfcPillars[activePillar].subs;
+      const subs = pfcPillars[curPillar].subs;
       const idx = subs.findIndex(x => x.id === subId);
+      const order = ['wm', 'inh', 'spd', 'flx'];
+      const pIdx = order.indexOf(curPillar);
+      const isLastRoundOfLevel = (idx + 1 >= subs.length) && (pIdx + 1 >= order.length);
+      const isZh = currentLang === 'zh';
+      const roundNeedRetry = earned < subObj.maxPts * 0.9;
+
       if (idx + 1 < subs.length) {
         activeSubGame = subs[idx + 1].id;
         renderSubGamePills();
         renderGameIntroScreen(false);
       } else {
-        const order = ['wm', 'inh', 'spd', 'flx'];
-        const pIdx = order.indexOf(activePillar);
         if (pIdx + 1 < order.length) {
           selectPillar(order[pIdx + 1]);
         } else {
@@ -8627,20 +8645,69 @@
         }
       }
 
-      if (unlockedNew) {
+      const fb = document.getElementById('pfc-feedback-banner');
+      if (fb) {
+        fb.style.background = '#ECFDF5';
+        fb.style.borderColor = '#A7F3D0';
+        fb.style.color = '#065F46';
+        const retrySelfBtn = roundNeedRetry
+          ? ` <button type="button" class="btn-soft" style="padding:4px 10px;font-size:12px;margin-left:8px;" onclick="jumpToPFCRound('${curPillar}','${subId}')">${isZh ? '↻ 重试本轮' : '↻ Thử lại vòng này'}</button>`
+          : '';
+        fb.innerHTML = (isZh
+          ? `完成 ${subObj.nameZh}：获得 ${earned} / ${subObj.maxPts} 分 • ${extraInfoText}`
+          : `Hoàn thành ${subObj.nameVi}: đạt ${earned} / ${subObj.maxPts} điểm • ${extraInfoText}`) + retrySelfBtn;
+        fb.classList.remove('hidden');
+      }
+
+      if (unlockedNew || (isLastRoundOfLevel && totalLvl >= 54 && lvl < 10)) {
         const modal = document.getElementById('generic-modal');
         const box = document.getElementById('generic-modal-content');
         box.innerHTML = `
           <div class="text-center space-y-4">
             <div style="font-size:48px;">🐌🎉</div>
             <h2 class="font-serif text-2xl font-bold">${isZh ? `恭喜解锁 Level ${lvl + 1}！` : `Chúc mừng mở khóa Level ${lvl + 1}!`}</h2>
-            <p class="text-sm text-muted">${isZh ? `您已在 Level ${lvl} 达到 ${totalLvl}/60 分，蜗牛已成功迈向下一块踏脚石！` : `Bạn đã đạt ${totalLvl}/60 điểm ở Level ${lvl}, chú ốc sên đã tiến lên bậc đá tiếp theo!`}</p>
+            <p class="text-sm text-muted">${isZh ? `您已在 Level ${lvl} 达到 ${totalLvl}/60 分，即将跳转至 Level ${lvl + 1} 第 1 轮！` : `Bạn đã đạt <b>${totalLvl}/60 điểm</b> ở Level ${lvl}, chú ốc sên đã tiến lên bậc đá tiếp theo! Nhấn bên dưới để nhảy vào <b>Vòng 1 của Level ${lvl + 1}</b>.`}</p>
             <button type="button" class="btn-primary" onclick="closeGenericModal(); selectPFCLevel(${lvl + 1});">
-              ${isZh ? `进入 Level ${lvl + 1}` : `Sang Level ${lvl + 1}`}
+              ${isZh ? `进入 Level ${lvl + 1}（第 1 轮）` : `Sang Vòng 1 · Level ${lvl + 1} →`}
             </button>
           </div>
         `;
         modal.classList.remove('hidden');
+      } else if (isLastRoundOfLevel && totalLvl < 54) {
+        const weakest = findLowestPFCRound(lvl);
+        if (fb && weakest) {
+          fb.style.background = '#FEF3C7';
+          fb.style.borderColor = '#FDE68A';
+          fb.style.color = '#92400E';
+          fb.innerHTML = (isZh
+            ? `⚠️ 暂未达到进入下一级的分数（当前 ${totalLvl}/60 分，需 ≥ 54/60 分）。薄弱轮次：<b>${weakest.sub.nameZh}</b>（${weakest.score}/${weakest.sub.maxPts} 分）。`
+            : `⚠️ Chưa đủ điểm qua Level ${lvl + 1} (đạt <b>${totalLvl}/60 điểm</b>, cần ≥ <b>54/60</b>). Vòng chưa đạt: <b>${weakest.sub.nameVi}</b> (${weakest.score}/${weakest.sub.maxPts}).`)
+            + ` <button type="button" class="btn-soft" style="padding:4px 10px;font-size:12px;margin-left:8px;background:#fff;" onclick="jumpToPFCRound('${weakest.pilKey}','${weakest.sub.id}')">${isZh ? '↻ 重试该轮' : '↻ Thử lại vòng chưa đạt'}</button>`;
+        }
+        if (weakest) {
+          const modal = document.getElementById('generic-modal');
+          const box = document.getElementById('generic-modal-content');
+          box.innerHTML = `
+            <div class="text-center space-y-4">
+              <div style="font-size:44px;">🎯</div>
+              <h2 class="font-serif text-2xl font-bold">${isZh ? `暂未达到进入 Level ${lvl + 1} 的分数` : `Chưa đủ điểm qua Level ${lvl + 1}`}</h2>
+              <p class="text-sm text-muted">
+                ${isZh
+                  ? `您在 Level ${lvl} 当前总分为 <b>${totalLvl}/60 分</b>（需达到 <b>54/60 分</b> 才能解锁新关卡）。<br>得分最低的轮次：<b>${weakest.sub.nameZh}</b>（<b>${weakest.score}/${weakest.sub.maxPts} 分</b>）。`
+                  : `Bạn hiện đạt <b>${totalLvl}/60 điểm</b> ở Level ${lvl} (cần tối thiểu <b>54/60 điểm</b> để qua Level mới).<br><br>Vòng điểm chưa đạt nhất: <b>${weakest.sub.nameVi}</b> (<b>${weakest.score}/${weakest.sub.maxPts} điểm</b>).`}
+              </p>
+              <div class="flex flex-wrap justify-center gap-2 pt-1">
+                <button type="button" class="btn-primary" onclick="jumpToPFCRound('${weakest.pilKey}','${weakest.sub.id}')">
+                  ${isZh ? `↻ 重试未达标轮次` : `↻ Thử lại vòng chưa đạt`}
+                </button>
+                <button type="button" class="btn-soft" onclick="closeGenericModal()">
+                  ${isZh ? '关闭' : 'Đóng'}
+                </button>
+              </div>
+            </div>
+          `;
+          modal.classList.remove('hidden');
+        }
       }
     }
 
