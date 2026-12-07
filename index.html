@@ -6310,95 +6310,154 @@
       ];
 
       root.innerHTML = `
-        <div class="card" style="background:linear-gradient(145deg,#FFFFFF 0%,#FAF4F8 58%,#F5EEF7 100%);padding:40px 38px;border:1px solid #EAE0EE;">
-          <div class="grid-2" style="align-items:center;gap:40px;">
-            <div style="border-radius:20px;overflow:hidden;background:#FFFFFF;border:1px solid #E8DDEC;box-shadow:0 18px 40px rgba(59,43,66,0.08);text-align:center;">
-              ${photoUrl
-                ? `<img src="${photoUrl}" alt="${name}" style="width:100%;max-height:440px;object-fit:contain;background:#fff;display:block;" />`
-                : `<div style="min-height:280px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;gap:12px;background:radial-gradient(circle at 50% 35%, #FFFFFF 0%, #F5EEF7 100%);">
-                     <div style="width:94px;height:94px;border-radius:999px;background:#fff;border:1.5px solid #DFCFE5;display:flex;align-items:center;justify-content:center;font-size:42px;box-shadow:0 10px 24px rgba(110,90,122,0.12);">🌿</div>
-                     <div class="font-serif text-lg font-bold text-accent">Win My Mind</div>
-                   </div>`}
-              <div class="text-xs font-semibold text-muted" style="padding:11px 16px;background:#fff;border-top:1px solid #EFE7F2;letter-spacing:0.05em;">${cap}</div>
-            </div>
-            <div class="space-y-4">
-              <div style="display:inline-flex;align-items:center;gap:8px;padding:4px 12px;border-radius:999px;background:#FFFFFF;border:1px solid #E8DDEC;font-size:11px;font-weight:800;letter-spacing:0.14em;color:#C08497;text-transform:uppercase;">
-                ${isZh ? '创始人专页 • WIN MY MIND' : 'NHÀ SÁNG LẬP • WIN MY MIND'}
+        <style>
+          .founder-essay p:first-of-type::first-letter,
+          .founder-essay > div > p:first-of-type::first-letter {
+            float: left;
+            font-family: "Cormorant Garamond", Georgia, serif;
+            font-size: 56px;
+            line-height: 0.82;
+            padding: 6px 12px 2px 0;
+            color: #6E5A7A;
+            font-weight: 700;
+          }
+          .founder-spread {
+            display: grid;
+            grid-template-columns: 240px 1fr;
+            gap: 42px;
+            align-items: start;
+          }
+          .founder-sticky-rail {
+            position: sticky;
+            top: 90px;
+          }
+          .founder-tl-track {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            position: relative;
+          }
+          .founder-tl-track::before {
+            content: "";
+            position: absolute;
+            top: 19px;
+            left: 10%;
+            right: 10%;
+            height: 2px;
+            background: linear-gradient(90deg, #D9C8E0 0%, #C08497 50%, #6E5A7A 100%);
+            z-index: 0;
+          }
+          @media (max-width: 860px) {
+            .founder-spread { grid-template-columns: 1fr; gap: 18px; }
+            .founder-sticky-rail { position: static; }
+            .founder-tl-track { grid-template-columns: 1fr; gap: 14px; }
+            .founder-tl-track::before { display: none; }
+          }
+        </style>
+
+        <!-- BAND 1: Editorial Arch Portrait Hero -->
+        <div style="background:linear-gradient(135deg,#FFFFFF 0%,#FAF3F7 55%,#F3EBF6 100%);border:1px solid #E8DDEC;border-radius:28px;padding:44px 40px;box-shadow:0 18px 46px rgba(59,43,66,0.06);">
+          <div class="grid-2" style="align-items:center;gap:48px;">
+            <div style="display:flex;flex-direction:column;align-items:center;">
+              <div style="width:100%;max-width:320px;border-radius:180px 180px 22px 22px;overflow:hidden;background:#FFFFFF;border:1px solid #DFCFE5;outline:1px solid rgba(192,132,151,0.38);outline-offset:7px;box-shadow:0 22px 44px rgba(59,43,66,0.10);">
+                ${photoUrl
+                  ? `<img src="${photoUrl}" alt="${name}" style="width:100%;height:380px;object-fit:cover;object-position:center top;display:block;" />`
+                  : `<div style="height:340px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;gap:14px;background:radial-gradient(circle at 50% 35%, #FFFFFF 0%, #F4ECF7 100%);">
+                       <div style="width:96px;height:96px;border-radius:999px;background:#fff;border:1.5px solid #DFCFE5;display:flex;align-items:center;justify-content:center;font-size:44px;box-shadow:0 10px 24px rgba(110,90,122,0.12);">🌿</div>
+                       <div class="font-serif text-xl font-bold text-accent">Win My Mind</div>
+                       <div class="text-xs text-muted" style="letter-spacing:0.12em;text-transform:uppercase;">Founder Portrait</div>
+                     </div>`}
               </div>
-              <h1 class="font-serif" style="font-size:clamp(30px, 3.6vw, 42px);line-height:1.12;font-weight:700;color:#3B2B42;">${name}</h1>
-              <div style="font-size:14.5px;font-weight:700;color:#6E5A7A;">${role}</div>
-              <blockquote class="font-serif" style="font-style:italic;font-size:21px;line-height:1.48;color:#4A3759;padding:14px 18px;background:rgba(255,255,255,0.72);border-left:3px solid #C08497;border-radius:0 14px 14px 0;">${quote}</blockquote>
-              <div class="grid-3" style="gap:10px;padding-top:4px;">
-                <div style="background:#FFFFFF;border:1px solid #EAE0EE;border-radius:12px;padding:11px 13px;">
-                  <div class="text-xs font-bold text-accent">${isZh ? '循证科学' : 'Khoa học chuẩn hóa'}</div>
-                  <div class="text-xs text-muted mt-0.5">${isZh ? 'CBT 与认知神经科学' : 'CBT & Thần kinh học'}</div>
-                </div>
-                <div style="background:#FFFFFF;border:1px solid #EAE0EE;border-radius:12px;padding:11px 13px;">
-                  <div class="text-xs font-bold text-accent">${isZh ? '10 级 PFC 训练' : '10 Cấp độ PFC'}</div>
-                  <div class="text-xs text-muted mt-0.5">${isZh ? '前额叶执行功能' : 'Luyện Vỏ não Trước trán'}</div>
-                </div>
-                <div style="background:#FFFFFF;border:1px solid #EAE0EE;border-radius:12px;padding:11px 13px;">
-                  <div class="text-xs font-bold text-accent">${isZh ? '全龄友好' : 'Mọi lứa tuổi'}</div>
-                  <div class="text-xs text-muted mt-0.5">${isZh ? '长辈也能轻松使用' : 'Thân thiện người lớn tuổi'}</div>
-                </div>
+              <div class="text-xs font-semibold text-muted mt-4" style="letter-spacing:0.1em;text-transform:uppercase;">${cap}</div>
+            </div>
+
+            <div class="space-y-4">
+              <div style="font-size:11px;font-weight:800;letter-spacing:0.2em;color:#C08497;text-transform:uppercase;">
+                ${isZh ? '创始人专页 • WIN MY MIND' : 'HỒ SƠ NHÀ SÁNG LẬP • WIN MY MIND'}
+              </div>
+              <h1 class="font-serif" style="font-size:clamp(34px, 4.2vw, 50px);line-height:1.08;font-weight:700;color:#2F2136;letter-spacing:-0.01em;">${name}</h1>
+              <div style="font-size:15px;font-weight:600;color:#6E5A7A;line-height:1.5;">${role}</div>
+              <div style="position:relative;padding:18px 20px 18px 26px;margin-top:10px;background:rgba(255,255,255,0.68);border-left:2.5px solid #C08497;border-radius:0 16px 16px 0;">
+                <span class="font-serif" style="position:absolute;top:-10px;left:10px;font-size:52px;line-height:1;color:rgba(192,132,151,0.28);pointer-events:none;">“</span>
+                <div class="font-serif" style="font-style:italic;font-size:21px;line-height:1.5;color:#3B2B42;">${quote}</div>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- 3 Core Principles Strip -->
-        <div class="card" style="padding:0;overflow:hidden;border:1px solid #EAE0EE;">
-          <div class="grid-3" style="gap:0;">
+        <!-- BAND 2: Deep Velvet Manifesto & 3 Typographic Principles -->
+        <div style="background:linear-gradient(135deg,#2F2136 0%,#463450 58%,#5B4666 100%);color:#FAF7F4;border-radius:26px;padding:42px 38px;box-shadow:0 22px 48px rgba(47,33,54,0.22);">
+          <div style="max-width:780px;margin:0 auto 30px;text-align:center;">
+            <div style="font-size:11px;font-weight:800;letter-spacing:0.2em;color:#E5B8C6;text-transform:uppercase;margin-bottom:10px;">
+              ${isZh ? '核心理念' : 'TRIẾT LÝ KIẾN TẠO'}
+            </div>
+            <div class="font-serif" style="font-style:italic;font-size:clamp(22px, 2.8vw, 30px);line-height:1.42;color:#FFFFFF;">
+              ${isZh ? '“心灵不需要被强行修正，它只需要被科学理解与温柔倾听。”' : '“Tâm trí không cần bị ép buộc sửa chữa — nó chỉ cần được lắng nghe bằng ngôn ngữ của khoa học và sự tử tế.”'}
+            </div>
+          </div>
+          <div class="grid-3" style="gap:24px;padding-top:26px;border-top:1px solid rgba(255,255,255,0.14);">
             ${pillars.map((p, idx) => `
-              <div style="padding:24px 26px;background:${idx === 1 ? '#FCF9FD' : '#FFFFFF'};${idx < 2 ? 'border-right:1px solid #EFE7F2;' : ''}border-bottom:1px solid #EFE7F2;">
-                <div style="font-size:11px;font-weight:800;letter-spacing:0.14em;color:#C08497;margin-bottom:6px;">0${idx + 1}</div>
-                <div class="font-serif text-lg font-bold" style="color:#3B2B42;">${p.t.replace(/^0\d\.\s*/, '')}</div>
-                <div class="text-xs text-muted mt-1.5" style="line-height:1.65;">${p.d}</div>
+              <div style="padding:4px 6px;">
+                <div class="font-serif" style="font-size:26px;font-weight:700;color:#E5B8C6;line-height:1;">0${idx + 1}</div>
+                <div class="font-serif text-xl font-bold mt-2" style="color:#FFFFFF;">${p.t.replace(/^0\d\.\s*/, '')}</div>
+                <div class="text-xs mt-2" style="line-height:1.7;color:rgba(250,247,244,0.78);">${p.d}</div>
               </div>
             `).join('')}
           </div>
         </div>
 
-        <!-- Editorial Essay (Centered Single Reading Column — No Awkward Empty Space) -->
-        <div class="card" style="padding:40px 32px;background:#FFFFFF;border:1px solid #EAE0EE;">
-          <div style="max-width:740px;margin:0 auto;">
-            <div style="text-align:center;margin-bottom:26px;padding-bottom:20px;border-bottom:1px solid #EFE7F2;">
-              <div class="text-xs font-bold" style="letter-spacing:0.16em;color:#C08497;text-transform:uppercase;">${isZh ? '初心与历程' : 'HÀNH TRÌNH & ĐỘNG LỰC'}</div>
-              <h2 class="font-serif" style="font-size:clamp(26px, 3vw, 34px);font-weight:700;color:#3B2B42;margin-top:6px;">${isZh ? '为什么创立 Win My Mind？' : 'Vì sao Win My Mind được tạo nên?'}</h2>
+        <!-- BAND 3: Magazine Spread Essay (Sticky Chapter Rail + Drop-Cap Column) -->
+        <div style="background:#FCF9F6;border:1px solid #EAE0EE;border-radius:26px;padding:44px 38px;">
+          <div class="founder-spread">
+            <div class="founder-sticky-rail space-y-4">
+              <div style="font-size:11px;font-weight:800;letter-spacing:0.18em;color:#C08497;text-transform:uppercase;">
+                ${isZh ? '第一章 • 初心故事' : 'CHƯƠNG I • TỰ SỰ'}
+              </div>
+              <h2 class="font-serif" style="font-size:32px;line-height:1.15;font-weight:700;color:#2F2136;">
+                ${isZh ? '为什么创立 Win My Mind？' : 'Vì sao Win My Mind được tạo nên?'}
+              </h2>
+              <div style="width:42px;height:2px;background:#C08497;"></div>
+              <div class="font-serif" style="font-style:italic;font-size:16.5px;line-height:1.55;color:#6E5A7A;">
+                ${isZh ? '“让心理学知识走出书本，成为温暖而易触及的日常陪伴。”' : '“Đưa tri thức tâm lý ra khỏi sách vở, trở thành một góc nhỏ gần gũi, dễ chạm và bớt đáng sợ hơn.”'}
+              </div>
             </div>
-            <div style="font-size:15.5px;color:#44374F;line-height:1.9;">
+            <div class="founder-essay" style="font-size:16px;color:#3E3148;line-height:1.92;max-width:680px;">
               ${storyParagraphs}
             </div>
           </div>
         </div>
 
-        <!-- Refined 4-Stage Timeline -->
-        <div class="card space-y-5" style="padding:32px;border:1px solid #EAE0EE;">
-          <div style="text-align:center;">
-            <div class="text-xs font-bold" style="letter-spacing:0.16em;color:#C08497;text-transform:uppercase;">${isZh ? '发展里程碑' : 'CỘT MỐC PHÁT TRIỂN'}</div>
-            <h2 class="font-serif text-2xl font-bold mt-1" style="color:#3B2B42;">${isZh ? 'Win My Mind 的成长足迹' : 'Những bước đi kiến tạo Win My Mind'}</h2>
+        <!-- BAND 4: Sculpted Horizontal Timeline -->
+        <div style="background:#FFFFFF;border:1px solid #EAE0EE;border-radius:26px;padding:38px 34px;">
+          <div style="text-align:center;margin-bottom:28px;">
+            <div style="font-size:11px;font-weight:800;letter-spacing:0.18em;color:#C08497;text-transform:uppercase;">${isZh ? '成长足迹' : 'DẤU ẤN HÀNH TRÌNH'}</div>
+            <h2 class="font-serif text-2xl font-bold mt-1" style="color:#2F2136;">${isZh ? 'Win My Mind 的发展脉络' : 'Từ ý niệm đầu tiên đến hệ sinh thái hôm nay'}</h2>
           </div>
-          <div class="grid-4" style="gap:14px;">
+          <div class="founder-tl-track">
             ${timeline.map((it, i) => `
-              <div style="background:linear-gradient(180deg,#FAF8FB 0%,#FFFFFF 100%);border:1px solid #EAE0EE;border-top:3px solid ${i % 2 === 0 ? '#6E5A7A' : '#C08497'};border-radius:14px;padding:18px 16px;">
-                <span style="display:inline-block;background:#FFFFFF;border:1px solid #E5D9EA;color:#6E5A7A;font-size:11px;font-weight:800;padding:3px 10px;border-radius:999px;margin-bottom:10px;">${it.s}</span>
-                <div class="font-serif text-lg font-bold" style="color:#3B2B42;">${it.t}</div>
+              <div style="position:relative;z-index:1;text-align:center;padding:0 6px;">
+                <div class="font-serif" style="width:40px;height:40px;border-radius:999px;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;background:${i % 2 === 0 ? '#6E5A7A' : '#C08497'};color:#fff;box-shadow:0 0 0 6px #FFFFFF, 0 6px 16px rgba(110,90,122,0.2);">
+                  ${['I', 'II', 'III', 'IV'][i]}
+                </div>
+                <div style="font-size:11px;font-weight:800;letter-spacing:0.1em;color:#C08497;text-transform:uppercase;">${it.s}</div>
+                <div class="font-serif text-lg font-bold mt-1" style="color:#2F2136;">${it.t}</div>
                 <div class="text-xs text-muted mt-1.5" style="line-height:1.6;">${it.d}</div>
               </div>
             `).join('')}
           </div>
         </div>
 
-        <!-- Luxury Plum Signature Letter -->
-        <div class="card" style="background:linear-gradient(135deg,#3B2B42 0%,#584663 55%,#6E5A7A 100%);color:#fff;border:none;padding:38px 34px;box-shadow:0 20px 44px rgba(59,43,66,0.18);">
-          <div style="max-width:740px;margin:0 auto;">
-            <div style="font-size:11px;font-weight:800;letter-spacing:0.16em;color:#E9C5D0;text-transform:uppercase;margin-bottom:6px;">${isZh ? '来自创始人' : 'THƯ NGỎ'}</div>
-            <h3 class="font-serif" style="font-size:28px;font-weight:700;">${isZh ? '来自创始人的寄语' : 'Lời nhắn gửi từ Nhà sáng lập'}</h3>
-            <div class="text-base mt-3" style="line-height:1.85;opacity:0.94;">${letter}</div>
-            <div class="font-serif" style="font-style:italic;font-size:18px;color:#F3DCE3;margin-top:14px;">— ${name}</div>
-            <div class="flex flex-wrap gap-3 mt-6">
-              <button type="button" class="btn-soft" style="background:#fff;color:#3B2B42;border:none;font-weight:800;padding:11px 22px;" onclick="switchTab('pfc')">${isZh ? '🧠 体验 PFC 实验室' : '🧠 Khám phá Phòng lab PFC'}</button>
-              <button type="button" class="btn-soft" style="background:rgba(255,255,255,0.12);color:#fff;border-color:rgba(255,255,255,0.32);padding:11px 22px;" onclick="switchTab('library')">${isZh ? '📋 探索标准化心理量表' : '📋 Trải nghiệm Thang đo Tâm lý'}</button>
+        <!-- BAND 5: Intimate Stationery Letter -->
+        <div style="background:#FFFFFF;border:1px solid #DFCFE5;border-radius:26px;padding:42px 34px;box-shadow:inset 0 0 0 8px #FAF7F4, inset 0 0 0 9px #EAE0EE;">
+          <div style="max-width:680px;margin:0 auto;text-align:center;">
+            <div class="font-serif" style="width:52px;height:52px;border-radius:999px;margin:0 auto 14px;background:linear-gradient(135deg,#6E5A7A 0%,#C08497 100%);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:17px;letter-spacing:0.06em;box-shadow:0 8px 20px rgba(110,90,122,0.22);">WM</div>
+            <div style="font-size:11px;font-weight:800;letter-spacing:0.2em;color:#C08497;text-transform:uppercase;">${isZh ? '来自创始人' : 'THƯ NGỎ'}</div>
+            <h3 class="font-serif" style="font-size:30px;font-weight:700;color:#2F2136;margin-top:4px;">${isZh ? '来自创始人的寄语' : 'Lời nhắn gửi từ Nhà sáng lập'}</h3>
+            <div style="font-size:15.5px;color:#44374F;line-height:1.9;margin-top:16px;text-align:left;">${letter}</div>
+            <div class="font-serif" style="font-style:italic;font-size:21px;color:#6E5A7A;margin-top:18px;">— ${name}</div>
+            <div class="flex flex-wrap justify-center gap-3 mt-7">
+              <button type="button" class="btn-primary" style="padding:11px 24px;" onclick="switchTab('pfc')">${isZh ? '🧠 体验 PFC 实验室' : '🧠 Khám phá Phòng lab PFC'}</button>
+              <button type="button" class="btn-soft" style="padding:11px 24px;" onclick="switchTab('library')">${isZh ? '📋 探索标准化心理量表' : '📋 Trải nghiệm Thang đo Tâm lý'}</button>
             </div>
           </div>
         </div>
