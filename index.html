@@ -9450,7 +9450,7 @@
     async function loadGamesConfig(forceFetchDefault = false) {
       if (!forceFetchDefault && siteConfig.customGamesConfig && Array.isArray(siteConfig.customGamesConfig.games)) {
         const fg = siteConfig.customGamesConfig.games.find(x => x.id === 'first_glance');
-        if (fg && Array.isArray(fg.rounds) && (fg.rounds.length !== 3 || !fg.rounds[0]?.img)) {
+        if (fg && Array.isArray(fg.rounds) && (fg.rounds.length !== 3 || !fg.rounds[0]?.img || (fg.rounds[0]?.viewMs || 0) < 3500)) {
           try {
             const res = await fetch('/gamesConfig.json', { cache: 'no-cache' });
             if (res.ok) {
@@ -9823,6 +9823,19 @@
 
       const area = document.getElementById('mg-play-area');
       if (area) {
+        const timeScale = getMgTimeScale();
+        const r0 = g.rounds[0] || {};
+        let timingDetailVi = '';
+        if (r0.viewMs && r0.answerSec) {
+          const minV = (Math.min(...g.rounds.map(x => x.viewMs || 3500)) / 1000 * timeScale).toFixed(1);
+          const maxV = (Math.max(...g.rounds.map(x => x.viewMs || 4500)) / 1000 * timeScale).toFixed(1);
+          const ansS = Math.round((r0.answerSec || 15) * timeScale);
+          timingDetailVi = `<b>⏱️ Thời gian cụ thể:</b> ${g.rounds.length} vòng · Mỗi vòng gồm <b>${minV === maxV ? minV : `${minV}–${maxV}`} giây quan sát hình</b> + <b>${ansS} giây đọc &amp; chọn đáp án</b>.`;
+        } else {
+          const minD = Math.round(Math.min(...g.rounds.map(x => x.durationSec || 12)) * timeScale);
+          const maxD = Math.round(Math.max(...g.rounds.map(x => x.durationSec || 14)) * timeScale);
+          timingDetailVi = `<b>⏱️ Thời gian cụ thể:</b> ${g.rounds.length} vòng · Mỗi vòng có <b>${minD === maxD ? minD : `${minD}–${maxD}`} giây</b> để lựa chọn thoải mái.`;
+        }
         const lvPills = [1, 2, 3, 4, 5].map(lv => {
           const lbl = MG_LEVEL_LABELS[lv]?.[isZh ? 'zh' : 'vi'] || `Lv ${lv}`;
           return `<button type="button" data-mg-lv="${lv}" class="btn-soft" style="padding:6px 12px;font-size:12px;border-radius:999px;" onclick="setMgLevel(${lv});document.getElementById('mg-stage-round').textContent='${isZh ? `准备就绪 · ${g.rounds.length} 轮 · Level ` : `Sẵn sàng · ${g.rounds.length} vòng · Level `}'+mgLevel+'${isZh ? '' : '/5'}';">Lv ${lv} · ${lbl}</button>`;
@@ -9831,11 +9844,14 @@
           <div style="text-align:center;padding:24px 16px;background:var(--bg-soft);border:1px solid var(--border-soft);border-radius:16px;" class="space-y-4">
             <div class="text-xs font-bold text-subtle" style="letter-spacing:0.1em;">${gBadge.toUpperCase()}</div>
             <div class="font-serif text-xl font-bold" style="color:#3B2B42;">${isZh ? `准备好开始「${gTitle}」了吗？` : `Bạn đã sẵn sàng bắt đầu ${gTitle}?`}</div>
-            <p class="text-sm text-muted" style="max-width:480px;margin:0 auto;line-height:1.6;">
+            <p class="text-sm text-muted" style="max-width:500px;margin:0 auto;line-height:1.6;">
               ${isZh
-                ? `本游戏共有 <b>${g.rounds.length} 轮短体验</b>，时间不变，Level 1–5 难度逐级提升（更多干扰项与动态变化）。`
-                : `Trò chơi gồm <b>${g.rounds.length} vòng ngắn</b>. Thời gian giữ nguyên, chọn <b>Level 1–5</b> để tăng dần độ khó (thêm từ nhiễu, đảo vị trí &amp; thử thách quan sát).`}
+                ? `本游戏共有 <b>${g.rounds.length} 轮柔和体验</b>，节奏科学从容，没有对错之分，请顺着你的第一直觉选择。`
+                : `Trò chơi gồm <b>${g.rounds.length} vòng nhẹ nhàng</b> theo nhịp độ khoa học định tính — không chấm điểm đúng/sai, bạn cứ quan sát thoải mái và chọn theo cảm nhận tự nhiên.`}
             </p>
+            <div style="max-width:480px;margin:0 auto;background:#FFFFFF;border:1px solid #E5DFEA;border-radius:12px;padding:10px 14px;font-size:12.5px;color:#4A3759;">
+              ${isZh ? `⏱️ 共 ${g.rounds.length} 轮 · 节奏从容，请安心作答。` : timingDetailVi}
+            </div>
             <div class="flex flex-wrap justify-center gap-1.5 pt-1">${lvPills}</div>
             <div class="pt-2">
               <button type="button" class="mg-lock-btn" style="padding:12px 32px;font-size:15px;" onclick="beginMiniGamePlay()">${isZh ? '开始游戏 →' : 'Bắt đầu chơi →'}</button>
@@ -10233,17 +10249,21 @@
         const visualHtml = activeData.img
           ? `<img src="${activeData.img}" alt="Tranh ảo giác & vết mực nhận thức" style="width:100%;max-height:300px;object-fit:contain;border-radius:12px;display:block;margin:0 auto;" />`
           : (r.svg || '');
+        const viewSec = (r.viewMs / 1000) * timeScale;
+        const ansSec = r.answerSec * timeScale;
         area.innerHTML = `
           <div style="border:1.5px solid var(--border-soft);border-radius:16px;padding:12px;background:#fff;">
             ${wrapMgSvgWithLevelDifficulty(visualHtml, lv)}
           </div>
-          <div class="text-center text-xs font-bold text-subtle">${isZh ? '请仔细观察…' : 'Hãy quan sát bức tranh...'}</div>
+          <div class="text-center text-xs font-bold text-subtle">${isZh ? `请从容观察（${viewSec.toFixed(1)} 秒）… 随后有 ${Math.round(ansSec)} 秒作答` : `👁️ Đang quan sát tranh (${viewSec.toFixed(1)} giây)... Sau đó bạn có ${Math.round(ansSec)} giây để đọc &amp; chọn`}</div>
         `;
-        startMgCountdown((r.viewMs / 1000) * timeScale, () => {
+        startMgCountdown(viewSec, () => {
           mgSession.canInteract = true;
           mgSession.roundStartTs = performance.now();
           mgSession.lastTapTs = mgSession.roundStartTs;
-          document.getElementById('mg-stage-hint').textContent = isZh ? '你第一眼捕捉到了什么？' : 'Cái nhìn đầu tiên bạn bắt được là gì?';
+          document.getElementById('mg-stage-hint').textContent = isZh
+            ? `你第一眼捕捉到了什么？（${Math.round(ansSec)} 秒，请从容选择）`
+            : `💭 Ấn tượng đầu tiên bạn bắt được là gì? (${Math.round(ansSec)} giây — thoải mái đọc kỹ, không có đúng/sai)`;
           area.innerHTML = `
             <div class="space-y-2">
               ${mgSession.currentChoicesOrder.map((c, ci) => `
@@ -10251,7 +10271,7 @@
               `).join('')}
             </div>
           `;
-          startMgCountdown(r.answerSec * timeScale, () => finishMiniGameRound(true));
+          startMgCountdown(ansSec, () => finishMiniGameRound(true));
         });
       } else if (g.id === 'snap_frame_phrase') {
         mgSession.canInteract = false;
@@ -10268,18 +10288,20 @@
         const visualHtml2 = r.img
           ? `<img src="${r.img}" alt="Khung hình" style="width:100%;max-height:280px;object-fit:contain;border-radius:12px;display:block;margin:0 auto;" />`
           : (r.svg || '');
+        const viewSec2 = (r.viewMs / 1000) * timeScale;
+        const ansSec2 = r.answerSec * timeScale;
         area.innerHTML = `
           <div style="border:1.5px solid var(--border-soft);border-radius:16px;padding:12px;background:#fff;">
             ${wrapMgSvgWithLevelDifficulty(visualHtml2, lv >= 3 ? lv : 1)}
           </div>
-          <div class="text-center text-xs font-bold text-subtle">${isZh ? '正在捕捉瞬间…' : 'Ghi nhận khoảnh khắc...'}</div>
+          <div class="text-center text-xs font-bold text-subtle">${isZh ? `正在观察画面（${viewSec2.toFixed(1)} 秒）…` : `👁️ Đang quan sát khung hình (${viewSec2.toFixed(1)} giây)... Sau đó có ${Math.round(ansSec2)} giây chọn từ`}</div>
         `;
-        startMgCountdown((r.viewMs / 1000) * timeScale, () => {
+        startMgCountdown(viewSec2, () => {
           mgSession.canInteract = true;
           mgSession.roundStartTs = performance.now();
           mgSession.lastTapTs = mgSession.roundStartTs;
           renderSnapFramePhraseChoices(r);
-          startMgCountdown(r.answerSec * timeScale, () => finishMiniGameRound(true));
+          startMgCountdown(ansSec2, () => finishMiniGameRound(true));
           if (lv === 4) {
             mgAuxTimeout = setTimeout(() => {
               if (!mgSession.canInteract) return;

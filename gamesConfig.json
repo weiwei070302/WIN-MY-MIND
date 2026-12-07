@@ -10,12 +10,12 @@
       "badge": "Ngôn ngữ & Phản xạ",
       "icon": "🧩",
       "shortDesc": "Chạm nhanh thứ tự 5–6 từ rời rạc để ghép thành cụm câu theo ý riêng trước khi hết giờ.",
-      "durationLabel": "~45 giây · 5 vòng",
+      "durationLabel": "~60 giây · 5 vòng (12–14s/vòng)",
       "rounds": [
         {
           "round": 1,
-          "durationSec": 8,
-          "hint": "Vòng 1: Ghép nhanh 5 từ đơn giản theo trực giác",
+          "durationSec": 14,
+          "hint": "Vòng 1 (14 giây): Ghép 5 từ theo trực giác tự nhiên của bạn",
           "words": [
             { "text": "Hôm nay", "type": "neutral" },
             { "text": "mình", "type": "self" },
@@ -26,8 +26,8 @@
         },
         {
           "round": 2,
-          "durationSec": 7,
-          "hint": "Vòng 2: Có yếu tố điều kiện / phủ định — bạn ưu tiên vế nào?",
+          "durationSec": 13,
+          "hint": "Vòng 2 (13 giây): Có yếu tố điều kiện / phủ định — bạn ưu tiên vế nào?",
           "words": [
             { "text": "Nếu", "type": "conditional" },
             { "text": "chưa", "type": "conditional" },
@@ -39,8 +39,8 @@
         },
         {
           "round": 3,
-          "durationSec": 6,
-          "hint": "Vòng 3: Sắc thái Hành động vs. Cảm xúc",
+          "durationSec": 12,
+          "hint": "Vòng 3 (12 giây): Sắc thái Hành động vs. Cảm xúc",
           "words": [
             { "text": "Tôi", "type": "self" },
             { "text": "chọn", "type": "action" },
@@ -52,8 +52,8 @@
         },
         {
           "round": 4,
-          "durationSec": 6,
-          "hint": "Vòng 4: Tránh từ nhiễu nhấp nháy! Bấm nhầm sẽ xáo trộn vị trí",
+          "durationSec": 12,
+          "hint": "Vòng 4 (12 giây): Tránh từ nhiễu nhấp nháy — cứ chọn từ tốn!",
           "words": [
             { "text": "Đừng", "type": "conditional" },
             { "text": "giữ", "type": "action" },
@@ -65,8 +65,8 @@
         },
         {
           "round": 5,
-          "durationSec": 5,
-          "hint": "Vòng 5 (Nước rút 5s): Lựa chọn, ranh giới & tương lai",
+          "durationSec": 12,
+          "hint": "Vòng 5 (12 giây): Lựa chọn, ranh giới & sự bình yên",
           "words": [
             { "text": "Ngày mai", "type": "neutral" },
             { "text": "tôi", "type": "self" },
@@ -83,8 +83,8 @@
       "title": "Mật Mã Biểu Tượng Đời Thực",
       "badge": "Ẩn dụ & Trực giác",
       "icon": "🗝️",
-      "shortDesc": "Chạm hoặc ghép chuỗi biểu tượng theo nhịp đếm ngược để mở khóa ý nghĩa ẩn dụ tham khảo.",
-      "durationLabel": "~50 giây · 5 vòng",
+      "shortDesc": "Chạm hoặc ghép chuỗi biểu tượng theo nhịp thoải mái để mở khóa ý nghĩa ẩn dụ tham khảo.",
+      "durationLabel": "~65 giây · 5 vòng (12–14s/vòng)",
       "meanings": {
         "🗝️": { "name": "Chìa khóa", "metaphor": "Khả năng tự mở lối hoặc tìm điểm chốt cho một nút thắt đang vướng." },
         "🌊": { "name": "Sóng nước", "metaphor": "Dòng chảy cảm xúc tự nhiên — khi êm dịu, khi dâng trào cần được lắng nghe." },
@@ -103,41 +103,41 @@
         {
           "round": 1,
           "mode": "pick_one",
-          "durationSec": 9,
-          "hint": "Vòng 1: Chọn 1 biểu tượng gợi cảm giác 'bình yên' nhất với bạn lúc này",
+          "durationSec": 14,
+          "hint": "Vòng 1 (14 giây): Chọn 1 biểu tượng gợi cảm giác 'bình yên' nhất với bạn lúc này",
           "targetCount": 1,
           "icons": ["🕯️", "🌊", "🗝️", "🧭"]
         },
         {
           "round": 2,
           "mode": "sequence",
-          "durationSec": 5,
-          "hint": "Vòng 2 (5 giây): Ghép 2 biểu tượng theo thứ tự Trước → Sau (Chạm 2 biểu tượng)",
+          "durationSec": 12,
+          "hint": "Vòng 2 (12 giây): Ghép 2 biểu tượng theo thứ tự Trước → Sau (Chạm 2 biểu tượng)",
           "targetCount": 2,
           "icons": ["🌱", "🪨", "🪟", "🕰️"]
         },
         {
           "round": 3,
           "mode": "shuffle_pick",
-          "durationSec": 7,
-          "shuffleAtMs": 2000,
-          "hint": "Vòng 3: Chọn 2 biểu tượng bạn thấy gần gũi (chú ý vị trí sẽ đổi nhẹ sau 2 giây!)",
+          "durationSec": 13,
+          "shuffleAtMs": 2600,
+          "hint": "Vòng 3 (13 giây): Chọn 2 biểu tượng bạn thấy gần gũi",
           "targetCount": 2,
           "icons": ["☕", "🎈", "🛡️", "🌉", "🕯️", "🧭"]
         },
         {
           "round": 4,
           "mode": "opposites",
-          "durationSec": 8,
-          "hint": "Vòng 4 (4s/lượt): Chọn 1 biểu tượng muốn 'Giữ lại' rồi 1 biểu tượng muốn 'Buông bớt'",
+          "durationSec": 14,
+          "hint": "Vòng 4 (14 giây): Chọn 1 biểu tượng muốn 'Giữ lại' rồi 1 biểu tượng muốn 'Buông bớt'",
           "targetCount": 2,
           "icons": ["🪨", "🎈", "🛡️", "🌊", "🗝️", "🕰️"]
         },
         {
           "round": 5,
           "mode": "map_chain",
-          "durationSec": 9,
-          "hint": "Vòng 5 (Bản đồ 3 chặng): Chạm 3 biểu tượng tạo hành trình của riêng bạn",
+          "durationSec": 14,
+          "hint": "Vòng 5 (14 giây): Chạm 3 biểu tượng tạo hành trình của riêng bạn",
           "targetCount": 3,
           "icons": ["🌱", "🧭", "🌉", "☕", "🪟", "🕯️"]
         }
@@ -149,13 +149,13 @@
       "badge": "CBT & Nhận thức Thị giác",
       "icon": "👁️",
       "shortDesc": "Quan sát tranh đa tầng & vết mực Rorschach trong chớp mắt (5 Level × 3 vòng) để nhận diện xu hướng chú ý và diễn giải nhận thức theo Liệu pháp Nhận thức - Hành vi (CBT).",
-      "durationLabel": "~30 giây · 3 vòng",
+      "durationLabel": "~60 giây · 3 vòng (4s nhìn + 15s chọn)",
       "rounds": [
         {
           "round": 1,
-          "viewMs": 2200,
-          "answerSec": 7,
-          "hint": "Vòng 1/3: Quan sát bức tranh trong ~2.2 giây...",
+          "viewMs": 4500,
+          "answerSec": 15,
+          "hint": "Vòng 1/3 (4.5s quan sát + 15s chọn): Hãy nhìn bức tranh một cách thoải mái...",
           "img": "/assets/illusions/illusion_1.jpg",
           "choices": [
             { "id": "two_faces_tension", "label": "Hai khuôn mặt đối diện nhau có vẻ căng thẳng, đối đầu", "lens": "macro", "focus": "emotion", "cbtStyle": "threat_vigilant" },
@@ -166,9 +166,9 @@
         },
         {
           "round": 2,
-          "viewMs": 1800,
-          "answerSec": 7,
-          "hint": "Vòng 2/3: Hình vết mực đối xứng — Ấn tượng đầu tiên là gì?",
+          "viewMs": 4000,
+          "answerSec": 15,
+          "hint": "Vòng 2/3 (4.0s quan sát + 15s chọn): Hình vết mực đối xứng — Ấn tượng đầu tiên là gì?",
           "img": "/assets/illusions/inkblot_4.jpg",
           "choices": [
             { "id": "butterfly_calm", "label": "Một chú bướm hoặc bướm đêm đang sải cánh cân đối", "lens": "macro", "focus": "emotion", "cbtStyle": "balanced" },
@@ -179,9 +179,9 @@
         },
         {
           "round": 3,
-          "viewMs": 1500,
-          "answerSec": 7,
-          "hint": "Vòng 3/3: Bức tranh phong cảnh ẩn — Bạn chú ý điều gì nhất?",
+          "viewMs": 3500,
+          "answerSec": 15,
+          "hint": "Vòng 3/3 (3.5s quan sát + 15s chọn): Bức tranh phong cảnh ẩn — Bạn chú ý điều gì nhất?",
           "img": "/assets/illusions/illusion_2.jpg",
           "choices": [
             { "id": "woman_peace", "label": "Khuôn mặt người phụ nữ nhắm mắt thư thái giữa mây trời", "lens": "macro", "focus": "emotion", "cbtStyle": "adaptive_reframe" },
@@ -197,15 +197,15 @@
       "title": "Ghép Ảnh & Câu 5–6 Từ",
       "badge": "Hình ảnh & Ngôn từ",
       "icon": "🖼️",
-      "shortDesc": "Lóe lên một khung hình trong chớp mắt — chọn nhanh 2–3 từ gọi tên khoảnh khắc theo cảm nhận của bạn.",
-      "durationLabel": "~50 giây · 5 vòng",
+      "shortDesc": "Quan sát một khung hình nhẹ nhàng — chọn 2–3 từ gọi tên khoảnh khắc theo cảm nhận của bạn.",
+      "durationLabel": "~75 giây · 5 vòng (3.5s nhìn + 12s chọn)",
       "rounds": [
         {
           "round": 1,
-          "viewMs": 2000,
-          "answerSec": 8,
+          "viewMs": 4000,
+          "answerSec": 12,
           "maxSelect": 3,
-          "hint": "Vòng 1: Chọn 2–3 từ gọi tên khung hình quen thuộc vừa lóe lên",
+          "hint": "Vòng 1 (4s quan sát + 12s chọn): Chọn 2–3 từ gọi tên khung hình quen thuộc",
           "svg": "<svg viewBox='0 0 260 150' width='100%' height='150' xmlns='http://www.w3.org/2000/svg'><rect width='260' height='150' rx='14' fill='#FFFBEB'/><circle cx='130' cy='90' r='28' fill='#F59E0B'/><rect x='95' y='110' width='70' height='12' rx='6' fill='#78350F'/><path d='M110 55 Q120 40 115 28 M140 52 Q150 38 145 25' stroke='#D97706' stroke-width='3' fill='none' stroke-linecap='round'/></svg>",
           "words": [
             { "text": "Ấm áp", "tone": "emotion" },
@@ -217,10 +217,10 @@
         },
         {
           "round": 2,
-          "viewMs": 1600,
-          "answerSec": 7,
+          "viewMs": 3500,
+          "answerSec": 12,
           "maxSelect": 3,
-          "hint": "Vòng 2: Khung hình cảm xúc — chọn 2–3 từ khớp cảm nhận nhất",
+          "hint": "Vòng 2 (3.5s quan sát + 12s chọn): Khung hình cảm xúc — chọn 2–3 từ khớp cảm nhận nhất",
           "svg": "<svg viewBox='0 0 260 150' width='100%' height='150' xmlns='http://www.w3.org/2000/svg'><rect width='260' height='150' rx='14' fill='#EEF2FF'/><path d='M50 110 Q130 30 210 110' stroke='#6366F1' stroke-width='5' fill='none'/><circle cx='130' cy='70' r='16' fill='#EC4899' opacity='0.8'/><path d='M30 128 L230 128' stroke='#94A3B8' stroke-width='2' stroke-dasharray='6 4'/></svg>",
           "words": [
             { "text": "Kết nối", "tone": "emotion" },
@@ -233,10 +233,10 @@
         },
         {
           "round": 3,
-          "viewMs": 1400,
-          "answerSec": 7,
+          "viewMs": 3500,
+          "answerSec": 12,
           "maxSelect": 3,
-          "hint": "Vòng 3: Có chi tiết ẩn & yếu tố thời gian/không gian",
+          "hint": "Vòng 3 (3.5s quan sát + 12s chọn): Có chi tiết ẩn & yếu tố thời gian/không gian",
           "svg": "<svg viewBox='0 0 260 150' width='100%' height='150' xmlns='http://www.w3.org/2000/svg'><rect width='260' height='150' rx='14' fill='#F0FDFA'/><circle cx='130' cy='75' r='44' fill='#FFFFFF' stroke='#0D9488' stroke-width='4'/><line x1='130' y1='75' x2='130' y2='45' stroke='#0F172A' stroke-width='3' stroke-linecap='round'/><line x1='130' y1='75' x2='154' y2='86' stroke='#F43F5E' stroke-width='3' stroke-linecap='round'/><circle cx='215' cy='32' r='6' fill='#14B8A6'/></svg>",
           "words": [
             { "text": "Ngay lúc này", "tone": "time" },
@@ -249,10 +249,10 @@
         },
         {
           "round": 4,
-          "viewMs": 1200,
-          "answerSec": 6,
+          "viewMs": 3200,
+          "answerSec": 12,
           "maxSelect": 3,
-          "hint": "Vòng 4: Hình hai nghĩa & các cặp từ đối lập",
+          "hint": "Vòng 4 (3.2s quan sát + 12s chọn): Hình hai nghĩa & các cặp từ đối lập",
           "svg": "<svg viewBox='0 0 260 150' width='100%' height='150' xmlns='http://www.w3.org/2000/svg'><rect width='260' height='150' rx='14' fill='#1E293B'/><path d='M130 20 C165 55, 165 95, 130 130 C95 95, 95 55, 130 20 Z' fill='#38BDF8' opacity='0.85'/><circle cx='130' cy='75' r='14' fill='#FDE047'/></svg>",
           "words": [
             { "text": "Giữ lại", "tone": "action" },
@@ -265,10 +265,10 @@
         },
         {
           "round": 5,
-          "viewMs": 1000,
-          "answerSec": 5,
+          "viewMs": 3000,
+          "answerSec": 12,
           "maxSelect": 3,
-          "hint": "Vòng 5 (Nhịp nhanh 5s): Chốt ấn tượng cuối cùng cho bức tranh của bạn!",
+          "hint": "Vòng 5 (3s quan sát + 12s chọn): Chốt ấn tượng cuối cùng cho bức tranh của bạn!",
           "svg": "<svg viewBox='0 0 260 150' width='100%' height='150' xmlns='http://www.w3.org/2000/svg'><rect width='260' height='150' rx='14' fill='#FDF4FF'/><path d='M35 115 L95 55 L145 92 L225 32' stroke='#9333EA' stroke-width='4.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/><circle cx='225' cy='32' r='8' fill='#F59E0B'/></svg>",
           "words": [
             { "text": "Bước tới", "tone": "action" },
