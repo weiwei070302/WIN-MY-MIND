@@ -792,7 +792,7 @@
     .rich-toolbar button.rich-color-dot { width: 15px; height: 15px; padding: 0; border-radius: 999px; border: 1px solid rgba(0,0,0,0.18); flex-shrink: 0; transition: transform 0.12s ease; }
     .rich-toolbar button.rich-color-dot:hover { transform: scale(1.18); border-color: #111827; }
     .rich-area {
-      min-height: 130px;
+      min-height: 150px;
       padding: 12px 14px;
       outline: none;
       font-size: 14px;
@@ -800,7 +800,12 @@
       color: var(--text-main);
       border-radius: 0 0 14px 14px;
       background: #fff;
+      resize: vertical;
+      overflow-y: auto;
     }
+    .rich-area--compact { min-height: 52px; padding: 9px 12px; }
+    .rich-area--medium { min-height: 185px; }
+    .rich-area--tall { min-height: 340px; padding: 16px 18px; font-size: 15px; }
     .rich-area ul { list-style: disc; padding-left: 22px; margin: 6px 0; }
     .rich-area ol { list-style: decimal; padding-left: 22px; margin: 6px 0; }
     .rich-area h2 { font-size: 1.35em; font-weight: 700; margin: 8px 0 4px; }
@@ -1898,22 +1903,34 @@
           </div>
         </div>
 
-        <!-- Brand & Founder Caption -->
-        <div class="grid-2">
-          <div>
-            <label class="text-xs font-bold text-main">Tên Thương hiệu Hiển thị</label>
-            <input id="cms-brand-title" type="text" class="input-field mt-1" value="Win My Mind" />
+        <!-- Brand & Founder Caption (Bilingual + Rich Toolbar) -->
+        <div class="space-y-4">
+          <div class="grid-2">
+            <div>
+              <label class="text-xs font-bold text-main">Tên Thương hiệu Hiển thị (Tiếng Việt)</label>
+              <div id="editor-brand-title" class="mt-1"></div>
+            </div>
+            <div>
+              <label class="text-xs font-bold text-main">Tên Thương hiệu Hiển thị (Tiếng Trung 中文)</label>
+              <div id="editor-brand-title-zh" class="mt-1"></div>
+            </div>
           </div>
-          <div>
-            <label class="text-xs font-bold text-main">Chú thích Ảnh Founder</label>
-            <input id="cms-founder-caption" type="text" class="input-field mt-1" value="Win My Mind • Founder Story" />
+          <div class="grid-2">
+            <div>
+              <label class="text-xs font-bold text-main">Chú thích Ảnh Founder (Tiếng Việt)</label>
+              <div id="editor-founder-caption" class="mt-1"></div>
+            </div>
+            <div>
+              <label class="text-xs font-bold text-main">Chú thích Ảnh Founder (Tiếng Trung 中文)</label>
+              <div id="editor-founder-caption-zh" class="mt-1"></div>
+            </div>
           </div>
         </div>
 
         <!-- Dedicated Founder Page (/founder) CMS -->
         <div style="padding:18px;border-radius:16px;background:#FAF8FB;border:1.5px solid #DFCFE4;" class="space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="text-xs font-bold" style="color:#4A3759;letter-spacing:0.06em;">🌿 TRÌNH SOẠN THẢO TRANG GIỚI THIỆU FOUNDER (/founder)</div>
+            <div class="text-xs font-bold" style="color:#4A3759;letter-spacing:0.06em;">🌿 TRÌNH SOẠN THẢO TRANG GIỚI THIỆU FOUNDER (/founder) — ĐẦY ĐỦ CÔNG CỤ &amp; SONG NGỮ VN/中文</div>
             <div class="flex flex-wrap gap-2">
               <button type="button" class="btn-soft" style="padding:5px 12px;font-size:12px;" onclick="switchTab('founder')">👁️ Xem trang /founder</button>
               <button type="button" class="btn-primary" style="padding:5px 14px;font-size:12px;" onclick="saveCMSConfig()">💾 Lưu &amp; Đồng bộ</button>
@@ -1922,12 +1939,23 @@
 
           <div class="grid-2">
             <div>
-              <label class="text-xs font-bold text-main">Tên Nhà sáng lập (Founder)</label>
-              <input id="cms-founder-name" type="text" class="input-field mt-1" value="Nhà sáng lập Win My Mind" />
+              <label class="text-xs font-bold text-main">Tên Nhà sáng lập (Tiếng Việt)</label>
+              <div id="editor-founder-name" class="mt-1"></div>
             </div>
             <div>
-              <label class="text-xs font-bold text-main">Chức danh / Vai trò</label>
-              <input id="cms-founder-role" type="text" class="input-field mt-1" value="Người kiến tạo không gian Tâm lý học &amp; Rèn luyện Não bộ dựa trên Khoa học" />
+              <label class="text-xs font-bold text-main">Tên Nhà sáng lập (Tiếng Trung 中文)</label>
+              <div id="editor-founder-name-zh" class="mt-1"></div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <label class="text-xs font-bold text-main">Chức danh / Vai trò (Tiếng Việt)</label>
+              <div id="editor-founder-role" class="mt-1"></div>
+            </div>
+            <div>
+              <label class="text-xs font-bold text-main">Chức danh / Vai trò (Tiếng Trung 中文)</label>
+              <div id="editor-founder-role-zh" class="mt-1"></div>
             </div>
           </div>
 
@@ -1937,96 +1965,190 @@
           </div>
 
           <div>
-            <label class="text-xs font-bold text-main">Câu trích dẫn nổi bật ở Hero (Quote — Có thanh công cụ)</label>
+            <label class="text-xs font-bold text-main">Câu trích dẫn nổi bật ở Hero (Tiếng Việt)</label>
             <div id="editor-founder-quote" class="mt-1"></div>
           </div>
+          <div>
+            <label class="text-xs font-bold text-main">Câu trích dẫn nổi bật ở Hero (Tiếng Trung 中文)</label>
+            <div id="editor-founder-quote-zh" class="mt-1"></div>
+          </div>
 
-          <div style="border-top:1px dashed #DFCFE4;padding-top:12px;" class="space-y-2.5">
-            <div class="text-xs font-bold" style="color:#6E5A7A;">DẢI TRIẾT LÝ KIẾN TẠO &amp; 3 NGUYÊN TẮC CỐT LÕI</div>
+          <div style="border-top:1px dashed #DFCFE4;padding-top:14px;" class="space-y-3">
+            <div class="text-xs font-bold" style="color:#6E5A7A;">DẢI TRIẾT LÝ KIẾN TẠO &amp; 3 NGUYÊN TẮC CỐT LÕI (VI &amp; 中文)</div>
             <div>
-              <label class="text-xs font-bold text-main">Câu Tuyên ngôn Triết lý (Nền tím đậm)</label>
-              <input id="cms-founder-manifesto" type="text" class="input-field mt-1" value="“Tâm trí không cần bị ép buộc sửa chữa — nó chỉ cần được lắng nghe bằng ngôn ngữ của khoa học và sự tử tế.”" />
+              <label class="text-xs font-bold text-main">Câu Tuyên ngôn Triết lý (Tiếng Việt)</label>
+              <div id="editor-founder-manifesto" class="mt-1"></div>
             </div>
-            <div class="grid-3" style="gap:10px;">
-              <div style="background:#fff;border:1px solid #EAE2EF;border-radius:10px;padding:10px;" class="space-y-1.5">
-                <label class="text-xs font-bold text-accent">Nguyên tắc 01</label>
-                <input id="cms-founder-p0-title" type="text" class="input-field" style="padding:6px 8px;font-size:12px;" placeholder="Tiêu đề 01" />
-                <textarea id="cms-founder-p0-desc" rows="2" class="input-field" style="padding:6px 8px;font-size:12px;" placeholder="Mô tả 01"></textarea>
+            <div>
+              <label class="text-xs font-bold text-main">Câu Tuyên ngôn Triết lý (Tiếng Trung 中文)</label>
+              <div id="editor-founder-manifesto-zh" class="mt-1"></div>
+            </div>
+            <div class="space-y-3">
+              <div style="background:#fff;border:1px solid #EAE2EF;border-radius:12px;padding:12px;" class="space-y-2.5">
+                <div class="text-xs font-bold text-accent">Nguyên tắc 01 (Tiếng Việt &amp; Tiếng Trung 中文)</div>
+                <div class="grid-2">
+                  <div>
+                    <label class="text-xs font-bold text-main">Tiêu đề 01 (Tiếng Việt)</label>
+                    <div id="editor-founder-p0-title" class="mt-1"></div>
+                  </div>
+                  <div>
+                    <label class="text-xs font-bold text-main">Tiêu đề 01 (Tiếng Trung 中文)</label>
+                    <div id="editor-founder-p0-title-zh" class="mt-1"></div>
+                  </div>
+                </div>
+                <div>
+                  <label class="text-xs font-bold text-main">Mô tả 01 (Tiếng Việt)</label>
+                  <div id="editor-founder-p0-desc" class="mt-1"></div>
+                </div>
+                <div>
+                  <label class="text-xs font-bold text-main">Mô tả 01 (Tiếng Trung 中文)</label>
+                  <div id="editor-founder-p0-desc-zh" class="mt-1"></div>
+                </div>
               </div>
-              <div style="background:#fff;border:1px solid #EAE2EF;border-radius:10px;padding:10px;" class="space-y-1.5">
-                <label class="text-xs font-bold text-accent">Nguyên tắc 02</label>
-                <input id="cms-founder-p1-title" type="text" class="input-field" style="padding:6px 8px;font-size:12px;" placeholder="Tiêu đề 02" />
-                <textarea id="cms-founder-p1-desc" rows="2" class="input-field" style="padding:6px 8px;font-size:12px;" placeholder="Mô tả 02"></textarea>
+              <div style="background:#fff;border:1px solid #EAE2EF;border-radius:12px;padding:12px;" class="space-y-2.5">
+                <div class="text-xs font-bold text-accent">Nguyên tắc 02 (Tiếng Việt &amp; Tiếng Trung 中文)</div>
+                <div class="grid-2">
+                  <div>
+                    <label class="text-xs font-bold text-main">Tiêu đề 02 (Tiếng Việt)</label>
+                    <div id="editor-founder-p1-title" class="mt-1"></div>
+                  </div>
+                  <div>
+                    <label class="text-xs font-bold text-main">Tiêu đề 02 (Tiếng Trung 中文)</label>
+                    <div id="editor-founder-p1-title-zh" class="mt-1"></div>
+                  </div>
+                </div>
+                <div>
+                  <label class="text-xs font-bold text-main">Mô tả 02 (Tiếng Việt)</label>
+                  <div id="editor-founder-p1-desc" class="mt-1"></div>
+                </div>
+                <div>
+                  <label class="text-xs font-bold text-main">Mô tả 02 (Tiếng Trung 中文)</label>
+                  <div id="editor-founder-p1-desc-zh" class="mt-1"></div>
+                </div>
               </div>
-              <div style="background:#fff;border:1px solid #EAE2EF;border-radius:10px;padding:10px;" class="space-y-1.5">
-                <label class="text-xs font-bold text-accent">Nguyên tắc 03</label>
-                <input id="cms-founder-p2-title" type="text" class="input-field" style="padding:6px 8px;font-size:12px;" placeholder="Tiêu đề 03" />
-                <textarea id="cms-founder-p2-desc" rows="2" class="input-field" style="padding:6px 8px;font-size:12px;" placeholder="Mô tả 03"></textarea>
+              <div style="background:#fff;border:1px solid #EAE2EF;border-radius:12px;padding:12px;" class="space-y-2.5">
+                <div class="text-xs font-bold text-accent">Nguyên tắc 03 (Tiếng Việt &amp; Tiếng Trung 中文)</div>
+                <div class="grid-2">
+                  <div>
+                    <label class="text-xs font-bold text-main">Tiêu đề 03 (Tiếng Việt)</label>
+                    <div id="editor-founder-p2-title" class="mt-1"></div>
+                  </div>
+                  <div>
+                    <label class="text-xs font-bold text-main">Tiêu đề 03 (Tiếng Trung 中文)</label>
+                    <div id="editor-founder-p2-title-zh" class="mt-1"></div>
+                  </div>
+                </div>
+                <div>
+                  <label class="text-xs font-bold text-main">Mô tả 03 (Tiếng Việt)</label>
+                  <div id="editor-founder-p2-desc" class="mt-1"></div>
+                </div>
+                <div>
+                  <label class="text-xs font-bold text-main">Mô tả 03 (Tiếng Trung 中文)</label>
+                  <div id="editor-founder-p2-desc-zh" class="mt-1"></div>
+                </div>
               </div>
             </div>
           </div>
 
-          <div style="border-top:1px dashed #DFCFE4;padding-top:12px;" class="space-y-2.5">
-            <div class="text-xs font-bold" style="color:#6E5A7A;">CHƯƠNG I • BÀI TỰ SỰ FOUNDER</div>
+          <div style="border-top:1px dashed #DFCFE4;padding-top:14px;" class="space-y-3">
+            <div class="text-xs font-bold" style="color:#6E5A7A;">CHƯƠNG I • BÀI TỰ SỰ FOUNDER (VI &amp; 中文)</div>
             <div>
-              <label class="text-xs font-bold text-main">Câu dẫn nổi bật ở cột trái (Pull-quote)</label>
-              <input id="cms-founder-pullquote" type="text" class="input-field mt-1" value="“Đưa tri thức tâm lý ra khỏi sách vở, trở thành một góc nhỏ gần gũi, dễ chạm và bớt đáng sợ hơn.”" />
+              <label class="text-xs font-bold text-main">Câu dẫn nổi bật ở cột trái — Pull-quote (Tiếng Việt)</label>
+              <div id="editor-founder-pullquote" class="mt-1"></div>
             </div>
             <div>
-              <label class="text-xs font-bold text-main">Nội dung Câu chuyện Sáng lập (Có thanh công cụ Font, Màu, Size...)</label>
+              <label class="text-xs font-bold text-main">Câu dẫn nổi bật ở cột trái — Pull-quote (Tiếng Trung 中文)</label>
+              <div id="editor-founder-pullquote-zh" class="mt-1"></div>
+            </div>
+            <div>
+              <label class="text-xs font-bold text-main">Nội dung Câu chuyện Sáng lập (Tiếng Việt — Khung rộng)</label>
               <div id="editor-founder-story" class="mt-1"></div>
             </div>
+            <div>
+              <label class="text-xs font-bold text-main">Nội dung Câu chuyện Sáng lập (Tiếng Trung 中文 — Khung rộng)</label>
+              <div id="editor-founder-story-zh" class="mt-1"></div>
+            </div>
           </div>
 
-          <div style="border-top:1px dashed #DFCFE4;padding-top:12px;" class="space-y-2.5">
-            <div class="text-xs font-bold" style="color:#6E5A7A;">DẤU ẤN HÀNH TRÌNH (4 GIAI ĐOẠN I — II — III — IV)</div>
-            <div class="grid-2" style="gap:10px;">
-              <div style="background:#fff;border:1px solid #EAE2EF;border-radius:10px;padding:10px;" class="space-y-1.5">
-                <div class="grid-2" style="gap:6px;">
-                  <input id="cms-founder-tl0-step" type="text" class="input-field" style="padding:5px 8px;font-size:12px;" placeholder="Giai đoạn 01" />
-                  <input id="cms-founder-tl0-title" type="text" class="input-field" style="padding:5px 8px;font-size:12px;" placeholder="Tiêu đề I" />
+          <div style="border-top:1px dashed #DFCFE4;padding-top:14px;" class="space-y-3">
+            <div class="text-xs font-bold" style="color:#6E5A7A;">DẤU ẤN HÀNH TRÌNH (4 GIAI ĐOẠN I — II — III — IV · VI &amp; 中文)</div>
+            <div class="space-y-3">
+              <div style="background:#fff;border:1px solid #EAE2EF;border-radius:12px;padding:12px;" class="space-y-2.5">
+                <div class="text-xs font-bold text-accent">Giai đoạn I</div>
+                <div class="grid-2">
+                  <div><label class="text-xs font-bold text-main">Nhãn giai đoạn (VN)</label><div id="editor-founder-tl0-step" class="mt-1"></div></div>
+                  <div><label class="text-xs font-bold text-main">Nhãn giai đoạn (中文)</label><div id="editor-founder-tl0-step-zh" class="mt-1"></div></div>
                 </div>
-                <textarea id="cms-founder-tl0-desc" rows="2" class="input-field" style="padding:5px 8px;font-size:12px;" placeholder="Mô tả giai đoạn 1"></textarea>
+                <div class="grid-2">
+                  <div><label class="text-xs font-bold text-main">Tiêu đề I (VN)</label><div id="editor-founder-tl0-title" class="mt-1"></div></div>
+                  <div><label class="text-xs font-bold text-main">Tiêu đề I (中文)</label><div id="editor-founder-tl0-title-zh" class="mt-1"></div></div>
+                </div>
+                <div><label class="text-xs font-bold text-main">Mô tả giai đoạn I (VN)</label><div id="editor-founder-tl0-desc" class="mt-1"></div></div>
+                <div><label class="text-xs font-bold text-main">Mô tả giai đoạn I (中文)</label><div id="editor-founder-tl0-desc-zh" class="mt-1"></div></div>
               </div>
-              <div style="background:#fff;border:1px solid #EAE2EF;border-radius:10px;padding:10px;" class="space-y-1.5">
-                <div class="grid-2" style="gap:6px;">
-                  <input id="cms-founder-tl1-step" type="text" class="input-field" style="padding:5px 8px;font-size:12px;" placeholder="Giai đoạn 02" />
-                  <input id="cms-founder-tl1-title" type="text" class="input-field" style="padding:5px 8px;font-size:12px;" placeholder="Tiêu đề II" />
+              <div style="background:#fff;border:1px solid #EAE2EF;border-radius:12px;padding:12px;" class="space-y-2.5">
+                <div class="text-xs font-bold text-accent">Giai đoạn II</div>
+                <div class="grid-2">
+                  <div><label class="text-xs font-bold text-main">Nhãn giai đoạn (VN)</label><div id="editor-founder-tl1-step" class="mt-1"></div></div>
+                  <div><label class="text-xs font-bold text-main">Nhãn giai đoạn (中文)</label><div id="editor-founder-tl1-step-zh" class="mt-1"></div></div>
                 </div>
-                <textarea id="cms-founder-tl1-desc" rows="2" class="input-field" style="padding:5px 8px;font-size:12px;" placeholder="Mô tả giai đoạn 2"></textarea>
+                <div class="grid-2">
+                  <div><label class="text-xs font-bold text-main">Tiêu đề II (VN)</label><div id="editor-founder-tl1-title" class="mt-1"></div></div>
+                  <div><label class="text-xs font-bold text-main">Tiêu đề II (中文)</label><div id="editor-founder-tl1-title-zh" class="mt-1"></div></div>
+                </div>
+                <div><label class="text-xs font-bold text-main">Mô tả giai đoạn II (VN)</label><div id="editor-founder-tl1-desc" class="mt-1"></div></div>
+                <div><label class="text-xs font-bold text-main">Mô tả giai đoạn II (中文)</label><div id="editor-founder-tl1-desc-zh" class="mt-1"></div></div>
               </div>
-              <div style="background:#fff;border:1px solid #EAE2EF;border-radius:10px;padding:10px;" class="space-y-1.5">
-                <div class="grid-2" style="gap:6px;">
-                  <input id="cms-founder-tl2-step" type="text" class="input-field" style="padding:5px 8px;font-size:12px;" placeholder="Giai đoạn 03" />
-                  <input id="cms-founder-tl2-title" type="text" class="input-field" style="padding:5px 8px;font-size:12px;" placeholder="Tiêu đề III" />
+              <div style="background:#fff;border:1px solid #EAE2EF;border-radius:12px;padding:12px;" class="space-y-2.5">
+                <div class="text-xs font-bold text-accent">Giai đoạn III</div>
+                <div class="grid-2">
+                  <div><label class="text-xs font-bold text-main">Nhãn giai đoạn (VN)</label><div id="editor-founder-tl2-step" class="mt-1"></div></div>
+                  <div><label class="text-xs font-bold text-main">Nhãn giai đoạn (中文)</label><div id="editor-founder-tl2-step-zh" class="mt-1"></div></div>
                 </div>
-                <textarea id="cms-founder-tl2-desc" rows="2" class="input-field" style="padding:5px 8px;font-size:12px;" placeholder="Mô tả giai đoạn 3"></textarea>
+                <div class="grid-2">
+                  <div><label class="text-xs font-bold text-main">Tiêu đề III (VN)</label><div id="editor-founder-tl2-title" class="mt-1"></div></div>
+                  <div><label class="text-xs font-bold text-main">Tiêu đề III (中文)</label><div id="editor-founder-tl2-title-zh" class="mt-1"></div></div>
+                </div>
+                <div><label class="text-xs font-bold text-main">Mô tả giai đoạn III (VN)</label><div id="editor-founder-tl2-desc" class="mt-1"></div></div>
+                <div><label class="text-xs font-bold text-main">Mô tả giai đoạn III (中文)</label><div id="editor-founder-tl2-desc-zh" class="mt-1"></div></div>
               </div>
-              <div style="background:#fff;border:1px solid #EAE2EF;border-radius:10px;padding:10px;" class="space-y-1.5">
-                <div class="grid-2" style="gap:6px;">
-                  <input id="cms-founder-tl3-step" type="text" class="input-field" style="padding:5px 8px;font-size:12px;" placeholder="Giai đoạn 04" />
-                  <input id="cms-founder-tl3-title" type="text" class="input-field" style="padding:5px 8px;font-size:12px;" placeholder="Tiêu đề IV" />
+              <div style="background:#fff;border:1px solid #EAE2EF;border-radius:12px;padding:12px;" class="space-y-2.5">
+                <div class="text-xs font-bold text-accent">Giai đoạn IV</div>
+                <div class="grid-2">
+                  <div><label class="text-xs font-bold text-main">Nhãn giai đoạn (VN)</label><div id="editor-founder-tl3-step" class="mt-1"></div></div>
+                  <div><label class="text-xs font-bold text-main">Nhãn giai đoạn (中文)</label><div id="editor-founder-tl3-step-zh" class="mt-1"></div></div>
                 </div>
-                <textarea id="cms-founder-tl3-desc" rows="2" class="input-field" style="padding:5px 8px;font-size:12px;" placeholder="Mô tả giai đoạn 4"></textarea>
+                <div class="grid-2">
+                  <div><label class="text-xs font-bold text-main">Tiêu đề IV (VN)</label><div id="editor-founder-tl3-title" class="mt-1"></div></div>
+                  <div><label class="text-xs font-bold text-main">Tiêu đề IV (中文)</label><div id="editor-founder-tl3-title-zh" class="mt-1"></div></div>
+                </div>
+                <div><label class="text-xs font-bold text-main">Mô tả giai đoạn IV (VN)</label><div id="editor-founder-tl3-desc" class="mt-1"></div></div>
+                <div><label class="text-xs font-bold text-main">Mô tả giai đoạn IV (中文)</label><div id="editor-founder-tl3-desc-zh" class="mt-1"></div></div>
               </div>
             </div>
           </div>
 
-          <div style="border-top:1px dashed #DFCFE4;padding-top:12px;">
-            <label class="text-xs font-bold text-main">Thư ngỏ — Lời nhắn gửi từ Nhà sáng lập (Có thanh công cụ)</label>
-            <div id="editor-founder-letter" class="mt-1"></div>
+          <div style="border-top:1px dashed #DFCFE4;padding-top:14px;" class="space-y-3">
+            <div>
+              <label class="text-xs font-bold text-main">Thư ngỏ — Lời nhắn gửi từ Nhà sáng lập (Tiếng Việt — Khung rộng)</label>
+              <div id="editor-founder-letter" class="mt-1"></div>
+            </div>
+            <div>
+              <label class="text-xs font-bold text-main">Thư ngỏ — Lời nhắn gửi từ Nhà sáng lập (Tiếng Trung 中文 — Khung rộng)</label>
+              <div id="editor-founder-letter-zh" class="mt-1"></div>
+            </div>
           </div>
         </div>
 
-        <!-- Bilingual Hero Titles -->
-        <div class="grid-2">
+        <!-- Bilingual Hero Titles (Rich Toolbar + Wide) -->
+        <div class="space-y-3">
           <div>
             <label class="text-xs font-bold text-main">Tiêu đề Chính Trang chủ (Tiếng Việt)</label>
-            <input id="cms-hero-title" type="text" class="input-field mt-1" value="Làm chủ tâm trí từ nền tảng khoa học &amp; thấu cảm" />
+            <div id="editor-hero-title" class="mt-1"></div>
           </div>
           <div>
             <label class="text-xs font-bold text-main">Tiêu đề Chính Trang chủ (Tiếng Trung 中文)</label>
-            <input id="cms-hero-title-zh" type="text" class="input-field mt-1" value="以科学与同理心掌控内在心智" />
+            <div id="editor-hero-title-zh" class="mt-1"></div>
           </div>
         </div>
 
@@ -2042,53 +2164,103 @@
         </div>
 
         <!-- Scientific Standards & Research Index Panel Editor -->
-        <div style="padding:18px;border-radius:14px;background:var(--bg-soft);border:1px solid var(--border-soft);" class="space-y-3">
+        <div style="padding:18px;border-radius:14px;background:var(--bg-soft);border:1px solid var(--border-soft);" class="space-y-4">
           <div>
-            <h3 class="font-serif text-lg font-bold">Bảng Chuẩn mực &amp; Chỉ số Khoa học (Bên phải Hero Trang chủ)</h3>
-            <p class="text-xs text-muted">Chỉnh sửa nhãn tiêu đề và 4 dòng chỉ số nghiên cứu hiển thị ở khung bên phải phần giới thiệu đầu trang.</p>
+            <h3 class="font-serif text-lg font-bold">Bảng Chuẩn mực &amp; Chỉ số Khoa học (Bên phải Hero Trang chủ — VI &amp; 中文)</h3>
+            <p class="text-xs text-muted">Chỉnh sửa nhãn tiêu đề và 4 dòng chỉ số nghiên cứu hiển thị ở khung bên phải phần giới thiệu đầu trang (có đầy đủ thanh công cụ &amp; tiếng Trung).</p>
           </div>
           <div class="grid-2">
             <div>
-              <label class="text-xs font-bold text-main">Nhãn phụ (Kicker)</label>
-              <input id="cms-sci-kicker" type="text" class="input-field mt-1" value="CHUẨN MỰC &amp; CẤU TRÚC NGHIÊN CỨU" />
+              <label class="text-xs font-bold text-main">Nhãn phụ Kicker (Tiếng Việt)</label>
+              <div id="editor-sci-kicker" class="mt-1"></div>
             </div>
             <div>
-              <label class="text-xs font-bold text-main">Tiêu đề bảng</label>
-              <input id="cms-sci-title" type="text" class="input-field mt-1" value="Hệ quy chiếu Thực hành Khoa học" />
+              <label class="text-xs font-bold text-main">Nhãn phụ Kicker (Tiếng Trung 中文)</label>
+              <div id="editor-sci-kicker-zh" class="mt-1"></div>
             </div>
           </div>
-          <div class="space-y-2">
-            <div class="grid-3" style="gap:10px;">
-              <input id="cms-sci-r0-title" type="text" class="input-field" placeholder="Dòng 1: Tiêu đề" />
-              <input id="cms-sci-r0-desc" type="text" class="input-field" placeholder="Dòng 1: Mô tả ngắn" />
-              <input id="cms-sci-r0-val" type="text" class="input-field" placeholder="Dòng 1: Giá trị (VD: 17+)" />
+          <div class="grid-2">
+            <div>
+              <label class="text-xs font-bold text-main">Tiêu đề bảng (Tiếng Việt)</label>
+              <div id="editor-sci-title" class="mt-1"></div>
             </div>
-            <div class="grid-3" style="gap:10px;">
-              <input id="cms-sci-r1-title" type="text" class="input-field" placeholder="Dòng 2: Tiêu đề" />
-              <input id="cms-sci-r1-desc" type="text" class="input-field" placeholder="Dòng 2: Mô tả ngắn" />
-              <input id="cms-sci-r1-val" type="text" class="input-field" placeholder="Dòng 2: Giá trị (VD: 10 Cấp)" />
+            <div>
+              <label class="text-xs font-bold text-main">Tiêu đề bảng (Tiếng Trung 中文)</label>
+              <div id="editor-sci-title-zh" class="mt-1"></div>
             </div>
-            <div class="grid-3" style="gap:10px;">
-              <input id="cms-sci-r2-title" type="text" class="input-field" placeholder="Dòng 3: Tiêu đề" />
-              <input id="cms-sci-r2-desc" type="text" class="input-field" placeholder="Dòng 3: Mô tả ngắn" />
-              <input id="cms-sci-r2-val" type="text" class="input-field" placeholder="Dòng 3: Giá trị (VD: 04)" />
+          </div>
+          <div class="space-y-3">
+            <div style="background:#fff;border:1px solid var(--border-soft);border-radius:12px;padding:12px;" class="space-y-2">
+              <div class="text-xs font-bold text-accent">Dòng 1 (VN &amp; 中文)</div>
+              <div class="grid-2">
+                <div><label class="text-xs font-bold text-main">Tiêu đề (VN)</label><div id="editor-sci-r0-title" class="mt-1"></div></div>
+                <div><label class="text-xs font-bold text-main">Tiêu đề (中文)</label><div id="editor-sci-r0-title-zh" class="mt-1"></div></div>
+              </div>
+              <div class="grid-2">
+                <div><label class="text-xs font-bold text-main">Mô tả ngắn (VN)</label><div id="editor-sci-r0-desc" class="mt-1"></div></div>
+                <div><label class="text-xs font-bold text-main">Mô tả ngắn (中文)</label><div id="editor-sci-r0-desc-zh" class="mt-1"></div></div>
+              </div>
+              <div class="grid-2">
+                <div><label class="text-xs font-bold text-main">Giá trị (VN)</label><div id="editor-sci-r0-val" class="mt-1"></div></div>
+                <div><label class="text-xs font-bold text-main">Giá trị (中文)</label><div id="editor-sci-r0-val-zh" class="mt-1"></div></div>
+              </div>
             </div>
-            <div class="grid-3" style="gap:10px;">
-              <input id="cms-sci-r3-title" type="text" class="input-field" placeholder="Dòng 4: Tiêu đề" />
-              <input id="cms-sci-r3-desc" type="text" class="input-field" placeholder="Dòng 4: Mô tả ngắn" />
-              <input id="cms-sci-r3-val" type="text" class="input-field" placeholder="Dòng 4: Giá trị (VD: APA · DSM)" />
+            <div style="background:#fff;border:1px solid var(--border-soft);border-radius:12px;padding:12px;" class="space-y-2">
+              <div class="text-xs font-bold text-accent">Dòng 2 (VN &amp; 中文)</div>
+              <div class="grid-2">
+                <div><label class="text-xs font-bold text-main">Tiêu đề (VN)</label><div id="editor-sci-r1-title" class="mt-1"></div></div>
+                <div><label class="text-xs font-bold text-main">Tiêu đề (中文)</label><div id="editor-sci-r1-title-zh" class="mt-1"></div></div>
+              </div>
+              <div class="grid-2">
+                <div><label class="text-xs font-bold text-main">Mô tả ngắn (VN)</label><div id="editor-sci-r1-desc" class="mt-1"></div></div>
+                <div><label class="text-xs font-bold text-main">Mô tả ngắn (中文)</label><div id="editor-sci-r1-desc-zh" class="mt-1"></div></div>
+              </div>
+              <div class="grid-2">
+                <div><label class="text-xs font-bold text-main">Giá trị (VN)</label><div id="editor-sci-r1-val" class="mt-1"></div></div>
+                <div><label class="text-xs font-bold text-main">Giá trị (中文)</label><div id="editor-sci-r1-val-zh" class="mt-1"></div></div>
+              </div>
+            </div>
+            <div style="background:#fff;border:1px solid var(--border-soft);border-radius:12px;padding:12px;" class="space-y-2">
+              <div class="text-xs font-bold text-accent">Dòng 3 (VN &amp; 中文)</div>
+              <div class="grid-2">
+                <div><label class="text-xs font-bold text-main">Tiêu đề (VN)</label><div id="editor-sci-r2-title" class="mt-1"></div></div>
+                <div><label class="text-xs font-bold text-main">Tiêu đề (中文)</label><div id="editor-sci-r2-title-zh" class="mt-1"></div></div>
+              </div>
+              <div class="grid-2">
+                <div><label class="text-xs font-bold text-main">Mô tả ngắn (VN)</label><div id="editor-sci-r2-desc" class="mt-1"></div></div>
+                <div><label class="text-xs font-bold text-main">Mô tả ngắn (中文)</label><div id="editor-sci-r2-desc-zh" class="mt-1"></div></div>
+              </div>
+              <div class="grid-2">
+                <div><label class="text-xs font-bold text-main">Giá trị (VN)</label><div id="editor-sci-r2-val" class="mt-1"></div></div>
+                <div><label class="text-xs font-bold text-main">Giá trị (中文)</label><div id="editor-sci-r2-val-zh" class="mt-1"></div></div>
+              </div>
+            </div>
+            <div style="background:#fff;border:1px solid var(--border-soft);border-radius:12px;padding:12px;" class="space-y-2">
+              <div class="text-xs font-bold text-accent">Dòng 4 (VN &amp; 中文)</div>
+              <div class="grid-2">
+                <div><label class="text-xs font-bold text-main">Tiêu đề (VN)</label><div id="editor-sci-r3-title" class="mt-1"></div></div>
+                <div><label class="text-xs font-bold text-main">Tiêu đề (中文)</label><div id="editor-sci-r3-title-zh" class="mt-1"></div></div>
+              </div>
+              <div class="grid-2">
+                <div><label class="text-xs font-bold text-main">Mô tả ngắn (VN)</label><div id="editor-sci-r3-desc" class="mt-1"></div></div>
+                <div><label class="text-xs font-bold text-main">Mô tả ngắn (中文)</label><div id="editor-sci-r3-desc-zh" class="mt-1"></div></div>
+              </div>
+              <div class="grid-2">
+                <div><label class="text-xs font-bold text-main">Giá trị (VN)</label><div id="editor-sci-r3-val" class="mt-1"></div></div>
+                <div><label class="text-xs font-bold text-main">Giá trị (中文)</label><div id="editor-sci-r3-val-zh" class="mt-1"></div></div>
+              </div>
             </div>
           </div>
         </div>
 
         <!-- Bilingual Mission Bodies -->
         <div>
-          <label class="text-xs font-bold text-main">Nội dung Câu chuyện &amp; Sứ mệnh (Tiếng Việt)</label>
+          <label class="text-xs font-bold text-main">Nội dung Câu chuyện &amp; Sứ mệnh (Tiếng Việt — Khung rộng)</label>
           <div id="editor-mission-vi" class="mt-1"></div>
         </div>
 
         <div>
-          <label class="text-xs font-bold text-main">Nội dung Câu chuyện &amp; Sứ mệnh (Tiếng Trung 中文)</label>
+          <label class="text-xs font-bold text-main">Nội dung Câu chuyện &amp; Sứ mệnh (Tiếng Trung 中文 — Khung rộng)</label>
           <div id="editor-mission-zh" class="mt-1"></div>
         </div>
 
@@ -2109,11 +2281,20 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 class="font-serif text-xl font-bold">Chỉnh sửa Toàn bộ Văn bản Hiển thị trên Trang (VN &amp; 中文)</h3>
-              <p class="text-xs text-muted">Mọi tiêu đề, nút bấm, mô tả trụ cột, lời nhắc và thông tin bản quyền cuối trang đều có thể chỉnh sửa trực tiếp tại đây.</p>
+              <p class="text-xs text-muted">Mọi tiêu đề, nút bấm, mô tả trụ cột, lời nhắc và thông tin bản quyền cuối trang đều có thể chỉnh sửa trực tiếp tại đây (cả Tiếng Việt &amp; Tiếng Trung).</p>
             </div>
             <input id="admin-text-search" type="text" class="input-field" style="max-width:260px;padding:7px 12px;font-size:12.5px;" placeholder="Tìm nhanh đoạn text cần sửa..." oninput="filterAdminTextItems(this.value)" />
           </div>
-          <div id="admin-all-texts-list" class="space-y-2" style="max-height:420px;overflow-y:auto;padding-right:4px;"></div>
+          <div class="rich-toolbar" style="border:1px solid var(--border-soft);border-radius:10px;padding:6px 10px;background:#fff;">
+            <span class="text-xs font-bold text-subtle" style="margin-right:6px;">Định dạng nhanh ô đang chọn:</span>
+            <button type="button" onmousedown="event.preventDefault()" onclick="formatActiveI18nInput('b')"><b>B</b></button>
+            <button type="button" onmousedown="event.preventDefault()" onclick="formatActiveI18nInput('i')"><i>I</i></button>
+            <button type="button" onmousedown="event.preventDefault()" onclick="formatActiveI18nInput('u')"><u>U</u></button>
+            <button type="button" onmousedown="event.preventDefault()" onclick="formatActiveI18nInput('color', '#6E5A7A')" style="color:#6E5A7A;font-weight:700;">A Tím</button>
+            <button type="button" onmousedown="event.preventDefault()" onclick="formatActiveI18nInput('color', '#0284C7')" style="color:#0284C7;font-weight:700;">A Xanh</button>
+            <button type="button" onmousedown="event.preventDefault()" onclick="formatActiveI18nInput('clear')">✕ Xóa thẻ</button>
+          </div>
+          <div id="admin-all-texts-list" class="space-y-2" style="max-height:560px;overflow-y:auto;padding-right:4px;"></div>
         </div>
 
         <div class="flex" style="justify-content:flex-end;">
@@ -2359,21 +2540,29 @@
         <!-- Payment QR & Instructions Card -->
         <div class="card space-y-4">
           <h2 class="font-serif text-xl font-bold">Phương thức Thanh toán &amp; Mã QR Chuyển khoản</h2>
-          <div class="grid-2" style="align-items:start;">
+          <div class="space-y-4">
             <div class="space-y-2">
               <label class="text-xs font-bold text-main">Tải ảnh Mã QR Thanh toán (hoặc dán Ctrl+V &amp; Cắt xén)</label>
-              <input type="file" accept="image/*" class="input-field" onchange="handleImageFile(event, 'payment_qr')" />
-              <div tabindex="0" onpaste="handlePasteImage(event, 'payment_qr')" class="input-field text-xs text-subtle text-center" style="border-style:dashed;cursor:pointer;">Bấm vào đây và nhấn Ctrl + V để dán ảnh Mã QR</div>
-              <div>
-                <button type="button" class="btn-soft" style="padding:4px 10px;font-size:11.5px;" onclick="reopenCropperForTarget('payment_qr')">✂️ Cắt xén lại ảnh QR</button>
-              </div>
-              <div id="admin-qr-preview-box" style="margin-top:8px;padding:12px;border-radius:16px;background:var(--bg-soft);text-align:center;">
-                <span class="text-xs text-subtle">Chưa có ảnh Mã QR</span>
+              <div class="grid-2" style="align-items:center;">
+                <div class="space-y-2">
+                  <input type="file" accept="image/*" class="input-field" onchange="handleImageFile(event, 'payment_qr')" />
+                  <div tabindex="0" onpaste="handlePasteImage(event, 'payment_qr')" class="input-field text-xs text-subtle text-center" style="border-style:dashed;cursor:pointer;">Bấm vào đây và nhấn Ctrl + V để dán ảnh Mã QR</div>
+                  <div>
+                    <button type="button" class="btn-soft" style="padding:4px 10px;font-size:11.5px;" onclick="reopenCropperForTarget('payment_qr')">✂️ Cắt xén lại ảnh QR</button>
+                  </div>
+                </div>
+                <div id="admin-qr-preview-box" style="padding:12px;border-radius:16px;background:var(--bg-soft);text-align:center;">
+                  <span class="text-xs text-subtle">Chưa có ảnh Mã QR</span>
+                </div>
               </div>
             </div>
             <div class="space-y-2">
-              <label class="text-xs font-bold text-main">Nội dung Hướng dẫn Thanh toán (Hiển thị trong Giỏ hàng)</label>
+              <label class="text-xs font-bold text-main">Nội dung Hướng dẫn Thanh toán (Tiếng Việt — Hiển thị trong Giỏ hàng)</label>
               <div id="editor-payment-text"></div>
+            </div>
+            <div class="space-y-2">
+              <label class="text-xs font-bold text-main">Nội dung Hướng dẫn Thanh toán (Tiếng Trung 中文 — Hiển thị trong Giỏ hàng)</label>
+              <div id="editor-payment-text-zh"></div>
             </div>
           </div>
           <button type="button" class="btn-primary" onclick="savePaymentSettings()">Lưu Phương thức Thanh toán &amp; QR</button>
@@ -2384,17 +2573,25 @@
           <h2 class="font-serif text-xl font-bold">Thêm Sản phẩm vào Cửa hàng</h2>
           <div class="grid-2">
             <div>
-              <label class="text-xs font-bold text-main">Tên sản phẩm</label>
-              <input id="prod-name" type="text" class="input-field mt-1" placeholder="Tên sản phẩm..." />
+              <label class="text-xs font-bold text-main">Tên sản phẩm (Tiếng Việt)</label>
+              <div id="editor-prod-name" class="mt-1"></div>
             </div>
             <div>
-              <label class="text-xs font-bold text-main">Giá bán (VNĐ)</label>
-              <input id="prod-price" type="number" min="0" class="input-field mt-1" placeholder="Giá bán (VNĐ)..." />
+              <label class="text-xs font-bold text-main">Tên sản phẩm (Tiếng Trung 中文)</label>
+              <div id="editor-prod-name-zh" class="mt-1"></div>
             </div>
           </div>
           <div>
-            <label class="text-xs font-bold text-main">Mô tả chi tiết sản phẩm</label>
+            <label class="text-xs font-bold text-main">Giá bán (VNĐ)</label>
+            <input id="prod-price" type="number" min="0" class="input-field mt-1" style="max-width:320px;" placeholder="Giá bán (VNĐ)..." />
+          </div>
+          <div>
+            <label class="text-xs font-bold text-main">Mô tả chi tiết sản phẩm (Tiếng Việt — Khung rộng)</label>
             <div id="editor-prod-desc" class="mt-1"></div>
+          </div>
+          <div>
+            <label class="text-xs font-bold text-main">Mô tả chi tiết sản phẩm (Tiếng Trung 中文 — Khung rộng)</label>
+            <div id="editor-prod-desc-zh" class="mt-1"></div>
           </div>
           <button type="button" class="btn-primary" onclick="saveNewProduct()">Lưu sản phẩm mới</button>
           <div id="admin-products-list" class="space-y-2 mt-4"></div>
@@ -3177,22 +3374,83 @@
     }
     window.addEventListener('resize', syncStickyHeaderOffset);
 
+    function stripHtmlToText(html) {
+      if (!html) return '';
+      const d = document.createElement('div');
+      d.innerHTML = String(html);
+      return (d.textContent || d.innerText || '').trim();
+    }
+
     function initRichEditors() {
       syncStickyHeaderOffset();
+      const sciCfg = (siteConfig.sciPanel && Array.isArray(siteConfig.sciPanel.items)) ? siteConfig.sciPanel : DEFAULT_SCI_PANEL;
       const configs = [
-        { id: 'editor-hero-desc', initial: siteConfig.heroDesc },
-        { id: 'editor-hero-desc-zh', initial: siteConfig.heroDescZh },
-        { id: 'editor-mission-vi', initial: siteConfig.missionBodyVi },
-        { id: 'editor-mission-zh', initial: siteConfig.missionBodyZh },
-        { id: 'editor-art-summary', initial: '' },
-        { id: 'editor-art-body', initial: '' },
-        { id: 'editor-art-summary-zh', initial: '' },
-        { id: 'editor-art-body-zh', initial: '' },
-        { id: 'editor-prod-desc', initial: '' },
-        { id: 'editor-payment-text', initial: siteConfig.paymentInstructions || '' },
-        { id: 'editor-founder-quote', initial: siteConfig.founderQuote || '' },
-        { id: 'editor-founder-story', initial: siteConfig.founderStory || '' },
-        { id: 'editor-founder-letter', initial: siteConfig.founderLetter || '' }
+        { id: 'editor-brand-title', initial: siteConfig.brandTitle || 'Win My Mind', size: 'compact' },
+        { id: 'editor-brand-title-zh', initial: siteConfig.brandTitleZh || 'Win My Mind', size: 'compact' },
+        { id: 'editor-founder-caption', initial: siteConfig.founderCaption || 'Win My Mind • Founder Story', size: 'compact' },
+        { id: 'editor-founder-caption-zh', initial: siteConfig.founderCaptionZh || 'Win My Mind • 创始人故事', size: 'compact' },
+
+        { id: 'editor-founder-name', initial: siteConfig.founderName || 'Nhà sáng lập Win My Mind', size: 'compact' },
+        { id: 'editor-founder-name-zh', initial: siteConfig.founderNameZh || 'Win My Mind 创始人', size: 'compact' },
+        { id: 'editor-founder-role', initial: siteConfig.founderRole || '', size: 'compact' },
+        { id: 'editor-founder-role-zh', initial: siteConfig.founderRoleZh || '基于循证科学打造心理学与前额叶认知训练空间的发起人', size: 'compact' },
+        { id: 'editor-founder-quote', initial: siteConfig.founderQuote || '', size: 'medium' },
+        { id: 'editor-founder-quote-zh', initial: siteConfig.founderQuoteZh || '“当大脑感到疲惫或健忘时，我们不必责备自己。理解神经系统的运作规律后，疗愈与训练就会像小蜗牛迈步一样从容而坚定。”', size: 'medium' },
+        { id: 'editor-founder-manifesto', initial: siteConfig.founderManifesto || '', size: 'medium' },
+        { id: 'editor-founder-manifesto-zh', initial: siteConfig.founderManifestoZh || '“心灵不需要被强行修正，它只需要被科学理解与温柔倾听。”', size: 'medium' },
+        ...[0, 1, 2].flatMap(i => [
+          { id: `editor-founder-p${i}-title`, initial: siteConfig.founderPillars?.[i]?.t || '', size: 'compact' },
+          { id: `editor-founder-p${i}-title-zh`, initial: siteConfig.founderPillars?.[i]?.tZh || '', size: 'compact' },
+          { id: `editor-founder-p${i}-desc`, initial: siteConfig.founderPillars?.[i]?.d || '', size: 'medium' },
+          { id: `editor-founder-p${i}-desc-zh`, initial: siteConfig.founderPillars?.[i]?.dZh || '', size: 'medium' }
+        ]),
+        { id: 'editor-founder-pullquote', initial: siteConfig.founderPullQuote || '', size: 'medium' },
+        { id: 'editor-founder-pullquote-zh', initial: siteConfig.founderPullQuoteZh || '“让心理学知识走出书本，成为温暖而易触及的日常陪伴。”', size: 'medium' },
+        { id: 'editor-founder-story', initial: siteConfig.founderStory || '', size: 'tall' },
+        { id: 'editor-founder-story-zh', initial: siteConfig.founderStoryZh || '', size: 'tall' },
+        ...[0, 1, 2, 3].flatMap(i => [
+          { id: `editor-founder-tl${i}-step`, initial: siteConfig.founderTimeline?.[i]?.s || '', size: 'compact' },
+          { id: `editor-founder-tl${i}-step-zh`, initial: siteConfig.founderTimeline?.[i]?.sZh || '', size: 'compact' },
+          { id: `editor-founder-tl${i}-title`, initial: siteConfig.founderTimeline?.[i]?.t || '', size: 'compact' },
+          { id: `editor-founder-tl${i}-title-zh`, initial: siteConfig.founderTimeline?.[i]?.tZh || '', size: 'compact' },
+          { id: `editor-founder-tl${i}-desc`, initial: siteConfig.founderTimeline?.[i]?.d || '', size: 'medium' },
+          { id: `editor-founder-tl${i}-desc-zh`, initial: siteConfig.founderTimeline?.[i]?.dZh || '', size: 'medium' }
+        ]),
+        { id: 'editor-founder-letter', initial: siteConfig.founderLetter || '', size: 'tall' },
+        { id: 'editor-founder-letter-zh', initial: siteConfig.founderLetterZh || '', size: 'tall' },
+
+        { id: 'editor-hero-title', initial: siteConfig.heroTitle || '', size: 'compact' },
+        { id: 'editor-hero-title-zh', initial: siteConfig.heroTitleZh || '', size: 'compact' },
+        { id: 'editor-hero-desc', initial: siteConfig.heroDesc || '', size: 'medium' },
+        { id: 'editor-hero-desc-zh', initial: siteConfig.heroDescZh || '', size: 'medium' },
+
+        { id: 'editor-sci-kicker', initial: sciCfg.kicker || '', size: 'compact' },
+        { id: 'editor-sci-kicker-zh', initial: sciCfg.kickerZh || '', size: 'compact' },
+        { id: 'editor-sci-title', initial: sciCfg.title || '', size: 'compact' },
+        { id: 'editor-sci-title-zh', initial: sciCfg.titleZh || '', size: 'compact' },
+        ...[0, 1, 2, 3].flatMap(i => [
+          { id: `editor-sci-r${i}-title`, initial: sciCfg.items?.[i]?.title || '', size: 'compact' },
+          { id: `editor-sci-r${i}-title-zh`, initial: sciCfg.items?.[i]?.titleZh || '', size: 'compact' },
+          { id: `editor-sci-r${i}-desc`, initial: sciCfg.items?.[i]?.desc || '', size: 'compact' },
+          { id: `editor-sci-r${i}-desc-zh`, initial: sciCfg.items?.[i]?.descZh || '', size: 'compact' },
+          { id: `editor-sci-r${i}-val`, initial: sciCfg.items?.[i]?.value || '', size: 'compact' },
+          { id: `editor-sci-r${i}-val-zh`, initial: sciCfg.items?.[i]?.valueZh || '', size: 'compact' }
+        ]),
+
+        { id: 'editor-mission-vi', initial: siteConfig.missionBodyVi || '', size: 'tall' },
+        { id: 'editor-mission-zh', initial: siteConfig.missionBodyZh || '', size: 'tall' },
+
+        { id: 'editor-art-summary', initial: '', size: 'medium' },
+        { id: 'editor-art-body', initial: '', size: 'tall' },
+        { id: 'editor-art-summary-zh', initial: '', size: 'medium' },
+        { id: 'editor-art-body-zh', initial: '', size: 'tall' },
+
+        { id: 'editor-prod-name', initial: '', size: 'compact' },
+        { id: 'editor-prod-name-zh', initial: '', size: 'compact' },
+        { id: 'editor-prod-desc', initial: '', size: 'tall' },
+        { id: 'editor-prod-desc-zh', initial: '', size: 'tall' },
+        { id: 'editor-payment-text', initial: siteConfig.paymentInstructions || '', size: 'medium' },
+        { id: 'editor-payment-text-zh', initial: siteConfig.paymentInstructionsZh || '', size: 'medium' }
       ];
 
       configs.forEach(cfg => {
@@ -3202,9 +3460,11 @@
         if (existingArea && (document.activeElement === existingArea || (cfg.initial === '' && existingArea.innerHTML.trim() !== ''))) {
           return;
         }
+        const sizeCls = `rich-area--${cfg.size || 'medium'}`;
+        const stickyStyle = cfg.size === 'compact' ? ' style="position:static;"' : '';
         host.innerHTML = `
           <div class="rich-wrap">
-            <div class="rich-sticky-head">
+            <div class="rich-sticky-head"${stickyStyle}>
               <div class="rich-menubar">
                 <div class="rich-menu-item">
                   <button type="button" class="rich-menu-btn" onmousedown="event.preventDefault()" onclick="toggleRichMenu(event, '${cfg.id}', 'file')">Tệp tin ▾</button>
@@ -3417,7 +3677,7 @@
               </div>
             </div>
             <input id="${cfg.id}-img-input" type="file" accept="image/*" class="hidden" onchange="handleRichImageFile(event, '${cfg.id}')" />
-            <div id="${cfg.id}-area" class="rich-area" contenteditable="true" onkeyup="saveRichSelection('${cfg.id}')" onmouseup="saveRichSelection('${cfg.id}')" onblur="saveRichSelection('${cfg.id}')" onpaste="handleRichPaste(event, '${cfg.id}')">${cfg.initial || ''}</div>
+            <div id="${cfg.id}-area" class="rich-area ${sizeCls}" contenteditable="true" onkeyup="saveRichSelection('${cfg.id}')" onmouseup="saveRichSelection('${cfg.id}')" onblur="saveRichSelection('${cfg.id}')" onpaste="handleRichPaste(event, '${cfg.id}')">${cfg.initial || ''}</div>
           </div>
         `;
       });
@@ -6358,19 +6618,19 @@
       if (!root) return;
       const isZh = currentLang === 'zh';
       const photoUrl = siteConfig.founderPhotoUrl || '';
-      const cap = siteConfig.founderCaption || 'Win My Mind • Founder Story';
-      const name = isZh ? 'Win My Mind 创始人' : (siteConfig.founderName || 'Nhà sáng lập Win My Mind');
+      const cap = isZh ? (siteConfig.founderCaptionZh || siteConfig.founderCaption || 'Win My Mind • 创始人故事') : (siteConfig.founderCaption || 'Win My Mind • Founder Story');
+      const name = isZh ? (siteConfig.founderNameZh || 'Win My Mind 创始人') : (siteConfig.founderName || 'Nhà sáng lập Win My Mind');
       const role = isZh
-        ? '基于循证科学打造心理学与前额叶认知训练空间的发起人'
+        ? (siteConfig.founderRoleZh || '基于循证科学打造心理学与前额叶认知训练空间的发起人')
         : (siteConfig.founderRole || 'Người kiến tạo không gian Tâm lý học & Rèn luyện Não bộ dựa trên Khoa học');
       const quote = isZh
-        ? '“当大脑感到疲惫或健忘时，我们不必责备自己。理解神经系统的运作规律后，疗愈与训练就会像小蜗牛迈步一样从容而坚定。”'
+        ? (siteConfig.founderQuoteZh || '“当大脑感到疲惫或健忘时，我们不必责备自己。理解神经系统的运作规律后，疗愈与训练就会像小蜗牛迈步一样从容而坚定。”')
         : (siteConfig.founderQuote || '“Chúng ta không cần phải tự trách mình khi tâm trí mệt mỏi hay hay quên. Khi hiểu cách bộ não vận hành, việc chữa lành và rèn luyện trở nên nhẹ nhàng như từng bước đi của chú ốc sên.”');
       const storyRaw = isZh
-        ? 'Win My Mind 源于一个贴近生活的观察：无论是面临高压的年轻人，还是担心记忆力减退的长辈，人们往往在分心、焦虑或情绪波动时习惯责怪自己。\n\n现代神经科学告诉我们，这并非“性格缺陷”，而是前额叶皮层（PFC）和神经系统发出的信号——它们需要的是被理解与循序渐进的科学训练。\n\n因此，Win My Mind 将标准化心理量表、认知行为疗法（CBT）与可视化脑区训练结合，让每个人都能在没有压力的氛围中认识自己的心智。'
+        ? (siteConfig.founderStoryZh || 'Win My Mind 源于一个贴近生活的观察：无论是面临高压的年轻人，还是担心记忆力减退的长辈，人们往往在分心、焦虑或情绪波动时习惯责怪自己。\n\n现代神经科学告诉我们，这并非“性格缺陷”，而是前额叶皮层（PFC）和神经系统发出的信号——它们需要的是被理解与循序渐进的科学训练。\n\n因此，Win My Mind 将标准化心理量表、认知行为疗法（CBT）与可视化脑区训练结合，让每个人都能在没有压力的氛围中认识自己的心智。')
         : (siteConfig.founderStory || 'Win My Mind bắt đầu từ một trăn trở rất đời thường: nhiều người trong chúng ta — từ người trẻ đối diện áp lực công việc đến cô chú lớn tuổi lo lắng về trí nhớ — thường tự trách bản thân mỗi khi mất tập trung, căng thẳng hay phản ứng vội vàng.');
       const letter = isZh
-        ? '感谢您来到 Win My Mind。无论您是想缓解焦虑、通过量表更了解自己，还是每天花几分钟锻炼大脑活力，都希望这里能成为您内心温暖、科学且值得信赖的栖息地。'
+        ? (siteConfig.founderLetterZh || '感谢您来到 Win My Mind。无论您是想缓解焦虑、通过量表更了解自己，还是每天花几分钟锻炼大脑活力，都希望这里能成为您内心温暖、科学且值得信赖的栖息地。')
         : (siteConfig.founderLetter || 'Cảm ơn bạn đã dành thời gian ghé thăm Win My Mind. Dù bạn đang tìm kiếm sự bình yên trước những cơn lo âu, muốn hiểu sâu hơn về bản thân qua các thang đo, hay đơn giản là tập vài phút mỗi ngày để giữ đầu óc minh mẫn — mong rằng nơi đây sẽ luôn là một góc nhỏ tử tế và đáng tin cậy cho tâm trí bạn.');
 
       const storyParagraphs = /<[a-z][\s\S]*>/i.test(storyRaw)
@@ -6383,11 +6643,15 @@
         { t: 'Thấu cảm, Không Phán xét', d: 'Không gắn nhãn đúng/sai hay gây áp lực thời gian; tôn trọng nhịp độ riêng của từng người dùng.' },
         { t: 'Bền bỉ từng Bước nhỏ', d: 'Tin vào khả năng tái tạo thần kinh (Neuroplasticity) qua những bước tiến nhỏ mỗi ngày.' }
       ];
-      const pillars = isZh ? [
+      const defaultPillarsZh = [
         { t: '01. 科学严谨却通俗易懂', d: '所有练习与解析均基于权威文献，并以清晰直观的图文呈现在用户面前。' },
         { t: '02. 共情理解，不带评判', d: '不设高压倒计时与绝对对错，尊重每一位使用者的节奏。' },
         { t: '03. 温和而持久的进步', d: '相信神经可塑性（Neuroplasticity），每天一小步也能带来长久改变。' }
-      ] : defaultPillarsVi.map((def, idx) => ({
+      ];
+      const pillars = isZh ? defaultPillarsZh.map((def, idx) => ({
+        t: siteConfig.founderPillars?.[idx]?.tZh || def.t,
+        d: siteConfig.founderPillars?.[idx]?.dZh || def.d
+      })) : defaultPillarsVi.map((def, idx) => ({
         t: siteConfig.founderPillars?.[idx]?.t || def.t,
         d: siteConfig.founderPillars?.[idx]?.d || def.d
       }));
@@ -6398,22 +6662,27 @@
         { s: 'Giai đoạn 03', t: 'Mini-Game Tri giác CBT', d: 'Xây dựng các bài tập nhẹ nhàng giúp nhận diện thói quen suy nghĩ tự động và cách não đọc hình ảnh.' },
         { s: 'Giai đoạn 04', t: 'Đồng hành cùng Mọi thế hệ', d: 'Tối ưu chữ rõ, ví dụ trực quan và trợ lý Audii AI để cả người trẻ lẫn người lớn tuổi đều dễ dùng.' }
       ];
-      const timeline = isZh ? [
+      const defaultTlZh = [
         { s: '阶段 01', t: '学术文献梳理', d: '整合标准化心理量表、CBT 认知模型与前额叶神经科学研究。' },
         { s: '阶段 02', t: '10 级 PFC 实验室', d: '打造四大执行功能支柱与实时脑区激活图谱，让训练部位一目了然。' },
         { s: '阶段 03', t: 'CBT 觉察小游戏', d: '设计无压力的视觉与语言反应练习，帮助觉察自动化思维习惯。' },
         { s: '阶段 04', t: '全龄陪伴体验', d: '优化大字图解与 Audii AI 助手，让年轻人与长辈都能轻松上手。' }
-      ] : defaultTlVi.map((def, idx) => ({
+      ];
+      const timeline = isZh ? defaultTlZh.map((def, idx) => ({
+        s: siteConfig.founderTimeline?.[idx]?.sZh || def.s,
+        t: siteConfig.founderTimeline?.[idx]?.tZh || def.t,
+        d: siteConfig.founderTimeline?.[idx]?.dZh || def.d
+      })) : defaultTlVi.map((def, idx) => ({
         s: siteConfig.founderTimeline?.[idx]?.s || def.s,
         t: siteConfig.founderTimeline?.[idx]?.t || def.t,
         d: siteConfig.founderTimeline?.[idx]?.d || def.d
       }));
 
       const manifesto = isZh
-        ? '“心灵不需要被强行修正，它只需要被科学理解与温柔倾听。”'
+        ? (siteConfig.founderManifestoZh || '“心灵不需要被强行修正，它只需要被科学理解与温柔倾听。”')
         : (siteConfig.founderManifesto || '“Tâm trí không cần bị ép buộc sửa chữa — nó chỉ cần được lắng nghe bằng ngôn ngữ của khoa học và sự tử tế.”');
       const pullQuote = isZh
-        ? '“让心理学知识走出书本，成为温暖而易触及的日常陪伴。”'
+        ? (siteConfig.founderPullQuoteZh || '“让心理学知识走出书本，成为温暖而易触及的日常陪伴。”')
         : (siteConfig.founderPullQuote || '“Đưa tri thức tâm lý ra khỏi sách vở, trở thành một góc nhỏ gần gũi, dễ chạm và bớt đáng sợ hơn.”');
 
       root.innerHTML = `
@@ -6632,8 +6901,8 @@
         });
       } else if (tabName === 'founder') {
         pushCleanUrl('/founder', skipUrlUpdate);
-        const fName = siteConfig.founderName || 'Nhà sáng lập Win My Mind';
-        const fRole = siteConfig.founderRole || 'Người kiến tạo không gian Tâm lý học & Rèn luyện Não bộ dựa trên Khoa học';
+        const fName = stripHtmlToText(siteConfig.founderName) || 'Nhà sáng lập Win My Mind';
+        const fRole = stripHtmlToText(siteConfig.founderRole) || 'Người kiến tạo không gian Tâm lý học & Rèn luyện Não bộ dựa trên Khoa học';
         const fExtraKw = String(siteConfig.founderSeoKeywords || '').trim();
         const altNames = fExtraKw ? fExtraKw.split(',').map(x => x.trim()).filter(Boolean) : [];
         const tmpDiv = document.createElement('div');
@@ -6775,9 +7044,17 @@
     const defaultLogoPreviewDataUri = "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='8' fill='%236E5A7A'/%3E%3Crect x='2' y='2' width='32' height='32' rx='6' fill='none' stroke='%23E9D8DE' stroke-width='1.2'/%3E%3Ctext x='18' y='22' text-anchor='middle' font-family='serif' font-weight='bold' font-size='13' fill='%23FFFFFF'%3EWM%3C/text%3E%3C/svg%3E";
 
     function applySiteConfigToUI() {
+      const isZh = currentLang === 'zh';
+      const setRichAreaVal = (id, val) => {
+        const area = document.getElementById(`${id}-area`);
+        if (area && document.activeElement !== area) area.innerHTML = val || '';
+      };
+
       document.documentElement.style.setProperty('--bg-page', siteConfig.bgColor || '#FAF7F8');
       document.documentElement.style.setProperty('--accent', siteConfig.accentColor || '#6E5A7A');
-      document.getElementById('brand-title-el').textContent = siteConfig.brandTitle || 'Win My Mind';
+      const brandEl = document.getElementById('brand-title-el');
+      if (brandEl) brandEl.innerHTML = isZh ? (siteConfig.brandTitleZh || siteConfig.brandTitle || 'Win My Mind') : (siteConfig.brandTitle || 'Win My Mind');
+
       const logoBox = document.getElementById('brand-logo-box');
       const prevLogo = document.getElementById('admin-preview-logo');
       if (siteConfig.logoDataUrl) {
@@ -6796,7 +7073,7 @@
         if (prevFounder) prevFounder.src = siteConfig.founderPhotoUrl;
       }
       const fCapEl = document.getElementById('founder-caption-display');
-      if (fCapEl) fCapEl.textContent = siteConfig.founderCaption || 'Win My Mind • Founder Story';
+      if (fCapEl) fCapEl.innerHTML = isZh ? (siteConfig.founderCaptionZh || siteConfig.founderCaption || 'Win My Mind • 创始人故事') : (siteConfig.founderCaption || 'Win My Mind • Founder Story');
 
       const dict = getActiveDict(currentLang);
       document.querySelectorAll('[data-i18n]').forEach(el => {
@@ -6808,78 +7085,88 @@
         qrPrev.innerHTML = `<img src="${siteConfig.paymentQrDataUrl}" alt="QR Preview" style="max-width:160px;border-radius:12px;margin:0 auto;" />`;
       }
       if (currentLang === 'vi') {
-        document.getElementById('hero-title-el').textContent = siteConfig.heroTitle;
+        document.getElementById('hero-title-el').innerHTML = siteConfig.heroTitle;
         document.getElementById('hero-desc-el').innerHTML = siteConfig.heroDesc;
         document.getElementById('mission-body-el').innerHTML = siteConfig.missionBodyVi;
       } else {
-        document.getElementById('hero-title-el').textContent = siteConfig.heroTitleZh || '以科学与同理心掌控内在心智';
+        document.getElementById('hero-title-el').innerHTML = siteConfig.heroTitleZh || '以科学与同理心掌控内在心智';
         document.getElementById('hero-desc-el').innerHTML = siteConfig.heroDescZh || '';
         document.getElementById('mission-body-el').innerHTML = siteConfig.missionBodyZh;
       }
-      const cmsBrand = document.getElementById('cms-brand-title');
-      if (cmsBrand) cmsBrand.value = siteConfig.brandTitle || 'Win My Mind';
+
       const cmsBg = document.getElementById('cms-bg-color');
       if (cmsBg) cmsBg.value = siteConfig.bgColor || '#FBF4F6';
       const cmsColor = document.getElementById('cms-accent-color');
       if (cmsColor) cmsColor.value = siteConfig.accentColor || '#423349';
       const cmsHi = document.getElementById('cms-highlight-color');
       if (cmsHi) cmsHi.value = siteConfig.highlightColor || '#0284C7';
-      const cmsCap = document.getElementById('cms-founder-caption');
-      if (cmsCap) cmsCap.value = siteConfig.founderCaption || 'Win My Mind • Founder Story';
-      const cmsFName = document.getElementById('cms-founder-name');
-      if (cmsFName) cmsFName.value = siteConfig.founderName || 'Nhà sáng lập Win My Mind';
-      const cmsFRole = document.getElementById('cms-founder-role');
-      if (cmsFRole) cmsFRole.value = siteConfig.founderRole || '';
+
+      setRichAreaVal('editor-brand-title', siteConfig.brandTitle || 'Win My Mind');
+      setRichAreaVal('editor-brand-title-zh', siteConfig.brandTitleZh || 'Win My Mind');
+      setRichAreaVal('editor-founder-caption', siteConfig.founderCaption || 'Win My Mind • Founder Story');
+      setRichAreaVal('editor-founder-caption-zh', siteConfig.founderCaptionZh || 'Win My Mind • 创始人故事');
+
+      setRichAreaVal('editor-founder-name', siteConfig.founderName || 'Nhà sáng lập Win My Mind');
+      setRichAreaVal('editor-founder-name-zh', siteConfig.founderNameZh || 'Win My Mind 创始人');
+      setRichAreaVal('editor-founder-role', siteConfig.founderRole || '');
+      setRichAreaVal('editor-founder-role-zh', siteConfig.founderRoleZh || '基于循证科学打造心理学与前额叶认知训练空间的发起人');
       const cmsFSeo = document.getElementById('cms-founder-seo-keywords');
       if (cmsFSeo) cmsFSeo.value = siteConfig.founderSeoKeywords || '';
-      const fQuoteArea = document.getElementById('editor-founder-quote-area');
-      if (fQuoteArea && document.activeElement !== fQuoteArea) fQuoteArea.innerHTML = siteConfig.founderQuote || '';
-      const fStoryArea = document.getElementById('editor-founder-story-area');
-      if (fStoryArea && document.activeElement !== fStoryArea) fStoryArea.innerHTML = siteConfig.founderStory || '';
-      const fLetterArea = document.getElementById('editor-founder-letter-area');
-      if (fLetterArea && document.activeElement !== fLetterArea) fLetterArea.innerHTML = siteConfig.founderLetter || '';
-      const fMan = document.getElementById('cms-founder-manifesto');
-      if (fMan) fMan.value = siteConfig.founderManifesto || '“Tâm trí không cần bị ép buộc sửa chữa — nó chỉ cần được lắng nghe bằng ngôn ngữ của khoa học và sự tử tế.”';
-      const fPull = document.getElementById('cms-founder-pullquote');
-      if (fPull) fPull.value = siteConfig.founderPullQuote || '“Đưa tri thức tâm lý ra khỏi sách vở, trở thành một góc nhỏ gần gũi, dễ chạm và bớt đáng sợ hơn.”';
+      setRichAreaVal('editor-founder-quote', siteConfig.founderQuote || '');
+      setRichAreaVal('editor-founder-quote-zh', siteConfig.founderQuoteZh || '“当大脑感到疲惫或健忘时，我们不必责备自己。理解神经系统的运作规律后，疗愈与训练就会像小蜗牛迈步一样从容而坚定。”');
+      setRichAreaVal('editor-founder-story', siteConfig.founderStory || '');
+      setRichAreaVal('editor-founder-story-zh', siteConfig.founderStoryZh || '');
+      setRichAreaVal('editor-founder-letter', siteConfig.founderLetter || '');
+      setRichAreaVal('editor-founder-letter-zh', siteConfig.founderLetterZh || '');
+      setRichAreaVal('editor-founder-manifesto', siteConfig.founderManifesto || '“Tâm trí không cần bị ép buộc sửa chữa — nó chỉ cần được lắng nghe bằng ngôn ngữ của khoa học và sự tử tế.”');
+      setRichAreaVal('editor-founder-manifesto-zh', siteConfig.founderManifestoZh || '“心灵不需要被强行修正，它只需要被科学理解与温柔倾听。”');
+      setRichAreaVal('editor-founder-pullquote', siteConfig.founderPullQuote || '“Đưa tri thức tâm lý ra khỏi sách vở, trở thành một góc nhỏ gần gũi, dễ chạm và bớt đáng sợ hơn.”');
+      setRichAreaVal('editor-founder-pullquote-zh', siteConfig.founderPullQuoteZh || '“让心理学知识走出书本，成为温暖而易触及的日常陪伴。”');
+
       const defP = [
-        { t: 'Khoa học nhưng Dễ hiểu', d: 'Mọi bài tập và báo cáo đều dựa trên y văn uy tín, nhưng được diễn giải bằng ngôn ngữ gần gũi, trực quan.' },
-        { t: 'Thấu cảm, Không Phán xét', d: 'Không gắn nhãn đúng/sai hay gây áp lực thời gian; tôn trọng nhịp độ riêng của từng người dùng.' },
-        { t: 'Bền bỉ từng Bước nhỏ', d: 'Tin vào khả năng tái tạo thần kinh (Neuroplasticity) qua những bước tiến nhỏ mỗi ngày.' }
+        { t: 'Khoa học nhưng Dễ hiểu', d: 'Mọi bài tập và báo cáo đều dựa trên y văn uy tín, nhưng được diễn giải bằng ngôn ngữ gần gũi, trực quan.', tZh: '01. 科学严谨却通俗易懂', dZh: '所有练习与解析均基于权威文献，并以清晰直观的图文呈现在用户面前。' },
+        { t: 'Thấu cảm, Không Phán xét', d: 'Không gắn nhãn đúng/sai hay gây áp lực thời gian; tôn trọng nhịp độ riêng của từng người dùng.', tZh: '02. 共情理解，不带评判', dZh: '不设高压倒计时与绝对对错，尊重每一位使用者的节奏。' },
+        { t: 'Bền bỉ từng Bước nhỏ', d: 'Tin vào khả năng tái tạo thần kinh (Neuroplasticity) qua những bước tiến nhỏ mỗi ngày.', tZh: '03. 温和而持久的进步', dZh: '相信神经可塑性（Neuroplasticity），每天一小步也能带来长久改变。' }
       ];
       [0, 1, 2].forEach(i => {
-        const pt = document.getElementById(`cms-founder-p${i}-title`);
-        const pd = document.getElementById(`cms-founder-p${i}-desc`);
-        if (pt) pt.value = siteConfig.founderPillars?.[i]?.t || defP[i].t;
-        if (pd) pd.value = siteConfig.founderPillars?.[i]?.d || defP[i].d;
+        setRichAreaVal(`editor-founder-p${i}-title`, siteConfig.founderPillars?.[i]?.t || defP[i].t);
+        setRichAreaVal(`editor-founder-p${i}-title-zh`, siteConfig.founderPillars?.[i]?.tZh || defP[i].tZh);
+        setRichAreaVal(`editor-founder-p${i}-desc`, siteConfig.founderPillars?.[i]?.d || defP[i].d);
+        setRichAreaVal(`editor-founder-p${i}-desc-zh`, siteConfig.founderPillars?.[i]?.dZh || defP[i].dZh);
       });
       const defTl = [
-        { s: 'Giai đoạn 01', t: 'Nghiên cứu Y văn', d: 'Tổng hợp hệ thống thang đo tâm lý chuẩn hóa & nghiên cứu CBT, Rorschach, Khoa học thần kinh PFC.' },
-        { s: 'Giai đoạn 02', t: 'Phòng lab PFC 10 Cấp độ', d: 'Thiết kế 4 trụ cột năng lực điều hành với hình giải phẫu vùng não chớp đèn trực quan.' },
-        { s: 'Giai đoạn 03', t: 'Mini-Game Tri giác CBT', d: 'Xây dựng các bài tập nhẹ nhàng giúp nhận diện thói quen suy nghĩ tự động và cách não đọc hình ảnh.' },
-        { s: 'Giai đoạn 04', t: 'Đồng hành cùng Mọi thế hệ', d: 'Tối ưu chữ rõ, ví dụ trực quan và trợ lý Audii AI để cả người trẻ lẫn người lớn tuổi đều dễ dùng.' }
+        { s: 'Giai đoạn 01', t: 'Nghiên cứu Y văn', d: 'Tổng hợp hệ thống thang đo tâm lý chuẩn hóa & nghiên cứu CBT, Rorschach, Khoa học thần kinh PFC.', sZh: '阶段 01', tZh: '学术文献梳理', dZh: '整合标准化心理量表、CBT 认知模型与前额叶神经科学研究。' },
+        { s: 'Giai đoạn 02', t: 'Phòng lab PFC 10 Cấp độ', d: 'Thiết kế 4 trụ cột năng lực điều hành với hình giải phẫu vùng não chớp đèn trực quan.', sZh: '阶段 02', tZh: '10 级 PFC 实验室', dZh: '打造四大执行功能支柱与实时脑区激活图谱，让训练部位一目了然。' },
+        { s: 'Giai đoạn 03', t: 'Mini-Game Tri giác CBT', d: 'Xây dựng các bài tập nhẹ nhàng giúp nhận diện thói quen suy nghĩ tự động và cách não đọc hình ảnh.', sZh: '阶段 03', tZh: 'CBT 觉察小游戏', dZh: '设计无压力的视觉与语言反应练习，帮助觉察自动化思维习惯。' },
+        { s: 'Giai đoạn 04', t: 'Đồng hành cùng Mọi thế hệ', d: 'Tối ưu chữ rõ, ví dụ trực quan và trợ lý Audii AI để cả người trẻ lẫn người lớn tuổi đều dễ dùng.', sZh: '阶段 04', tZh: '全龄陪伴体验', dZh: '优化大字图解与 Audii AI 助手，让年轻人与长辈都能轻松上手。' }
       ];
       [0, 1, 2, 3].forEach(i => {
-        const ts = document.getElementById(`cms-founder-tl${i}-step`);
-        const tt = document.getElementById(`cms-founder-tl${i}-title`);
-        const td = document.getElementById(`cms-founder-tl${i}-desc`);
-        if (ts) ts.value = siteConfig.founderTimeline?.[i]?.s || defTl[i].s;
-        if (tt) tt.value = siteConfig.founderTimeline?.[i]?.t || defTl[i].t;
-        if (td) td.value = siteConfig.founderTimeline?.[i]?.d || defTl[i].d;
+        setRichAreaVal(`editor-founder-tl${i}-step`, siteConfig.founderTimeline?.[i]?.s || defTl[i].s);
+        setRichAreaVal(`editor-founder-tl${i}-step-zh`, siteConfig.founderTimeline?.[i]?.sZh || defTl[i].sZh);
+        setRichAreaVal(`editor-founder-tl${i}-title`, siteConfig.founderTimeline?.[i]?.t || defTl[i].t);
+        setRichAreaVal(`editor-founder-tl${i}-title-zh`, siteConfig.founderTimeline?.[i]?.tZh || defTl[i].tZh);
+        setRichAreaVal(`editor-founder-tl${i}-desc`, siteConfig.founderTimeline?.[i]?.d || defTl[i].d);
+        setRichAreaVal(`editor-founder-tl${i}-desc-zh`, siteConfig.founderTimeline?.[i]?.dZh || defTl[i].dZh);
       });
+
       if (currentTab === 'founder' && typeof renderFounderPage === 'function') renderFounderPage();
-      const cmsHero = document.getElementById('cms-hero-title');
-      if (cmsHero) cmsHero.value = siteConfig.heroTitle || '';
-      const cmsHeroZh = document.getElementById('cms-hero-title-zh');
-      if (cmsHeroZh) cmsHeroZh.value = siteConfig.heroTitleZh || '';
+      setRichAreaVal('editor-hero-title', siteConfig.heroTitle || '');
+      setRichAreaVal('editor-hero-title-zh', siteConfig.heroTitleZh || '');
+      setRichAreaVal('editor-hero-desc', siteConfig.heroDesc || '');
+      setRichAreaVal('editor-hero-desc-zh', siteConfig.heroDescZh || '');
+      setRichAreaVal('editor-mission-vi', siteConfig.missionBodyVi || '');
+      setRichAreaVal('editor-mission-zh', siteConfig.missionBodyZh || '');
+      setRichAreaVal('editor-payment-text', siteConfig.paymentInstructions || '');
+      setRichAreaVal('editor-payment-text-zh', siteConfig.paymentInstructionsZh || '');
+
       const sciCfg = (siteConfig.sciPanel && Array.isArray(siteConfig.sciPanel.items))
         ? siteConfig.sciPanel
         : DEFAULT_SCI_PANEL;
       const sciIsZh = currentLang === 'zh';
       const sciKickerEl = document.getElementById('sci-index-kicker-el');
-      if (sciKickerEl) sciKickerEl.textContent = (sciIsZh ? (sciCfg.kickerZh || sciCfg.kicker) : sciCfg.kicker) || '';
+      if (sciKickerEl) sciKickerEl.innerHTML = (sciIsZh ? (sciCfg.kickerZh || sciCfg.kicker) : sciCfg.kicker) || '';
       const sciTitleEl = document.getElementById('sci-index-title-el');
-      if (sciTitleEl) sciTitleEl.textContent = (sciIsZh ? (sciCfg.titleZh || sciCfg.title) : sciCfg.title) || '';
+      if (sciTitleEl) sciTitleEl.innerHTML = (sciIsZh ? (sciCfg.titleZh || sciCfg.title) : sciCfg.title) || '';
       const sciRowsEl = document.getElementById('sci-index-rows-el');
       if (sciRowsEl) {
         sciRowsEl.innerHTML = '';
@@ -6889,36 +7176,37 @@
           const left = document.createElement('div');
           const t = document.createElement('div');
           t.className = 'text-sm font-semibold text-main';
-          t.textContent = (sciIsZh ? (item.titleZh || item.title) : item.title) || '';
+          t.innerHTML = (sciIsZh ? (item.titleZh || item.title) : item.title) || '';
           const d = document.createElement('div');
           d.className = 'text-xs text-muted';
-          d.textContent = (sciIsZh ? (item.descZh || item.desc) : item.desc) || '';
+          d.innerHTML = (sciIsZh ? (item.descZh || item.desc) : item.desc) || '';
           left.appendChild(t);
           left.appendChild(d);
           const right = document.createElement('div');
-          const isLastBadge = idx === (sciCfg.items.length - 1) && (item.value || '').length > 6;
+          const rawVal = (sciIsZh ? (item.valueZh || item.value) : item.value) || '';
+          const isLastBadge = idx === (sciCfg.items.length - 1) && stripHtmlToText(rawVal).length > 6;
           right.className = isLastBadge
             ? 'text-xs font-bold text-subtle'
             : 'font-serif text-xl font-bold text-accent';
           right.style.whiteSpace = 'nowrap';
           if (isLastBadge) right.style.letterSpacing = '0.06em';
-          right.textContent = item.value || '';
+          right.innerHTML = rawVal;
           row.appendChild(left);
           row.appendChild(right);
           sciRowsEl.appendChild(row);
         });
       }
-      const cmsSciKicker = document.getElementById('cms-sci-kicker');
-      if (cmsSciKicker) cmsSciKicker.value = sciCfg.kicker || '';
-      const cmsSciTitle = document.getElementById('cms-sci-title');
-      if (cmsSciTitle) cmsSciTitle.value = sciCfg.title || '';
+      setRichAreaVal('editor-sci-kicker', sciCfg.kicker || '');
+      setRichAreaVal('editor-sci-kicker-zh', sciCfg.kickerZh || '');
+      setRichAreaVal('editor-sci-title', sciCfg.title || '');
+      setRichAreaVal('editor-sci-title-zh', sciCfg.titleZh || '');
       (sciCfg.items || []).slice(0, 4).forEach((item, idx) => {
-        const ti = document.getElementById(`cms-sci-r${idx}-title`);
-        const di = document.getElementById(`cms-sci-r${idx}-desc`);
-        const vi = document.getElementById(`cms-sci-r${idx}-val`);
-        if (ti) ti.value = item.title || '';
-        if (di) di.value = item.desc || '';
-        if (vi) vi.value = item.value || '';
+        setRichAreaVal(`editor-sci-r${idx}-title`, item.title || '');
+        setRichAreaVal(`editor-sci-r${idx}-title-zh`, item.titleZh || '');
+        setRichAreaVal(`editor-sci-r${idx}-desc`, item.desc || '');
+        setRichAreaVal(`editor-sci-r${idx}-desc-zh`, item.descZh || '');
+        setRichAreaVal(`editor-sci-r${idx}-val`, item.value || '');
+        setRichAreaVal(`editor-sci-r${idx}-val-zh`, item.valueZh || '');
       });
       const secGemini = document.getElementById('sec-gemini-key');
       if (secGemini) secGemini.value = siteConfig.geminiApiKey || '';
@@ -7049,6 +7337,31 @@
       if (langKey === 'zh') siteConfig.customI18nZh[txtKey] = inp.value;
     };
 
+    let lastFocusedI18nInput = null;
+    window.trackActiveI18nInput = (el) => { lastFocusedI18nInput = el; };
+    window.formatActiveI18nInput = (cmd, val) => {
+      const inp = (document.activeElement && document.activeElement.classList?.contains('admin-i18n-input'))
+        ? document.activeElement
+        : lastFocusedI18nInput;
+      if (!inp) return showAdminNotice('Hãy bấm chọn một ô văn bản Tiếng Việt hoặc Tiếng Trung bên dưới trước.');
+      const start = inp.selectionStart ?? 0;
+      const end = inp.selectionEnd ?? inp.value.length;
+      const selected = inp.value.slice(start, end) || inp.value;
+      let replaced = selected;
+      if (cmd === 'b') replaced = `<b>${selected}</b>`;
+      else if (cmd === 'i') replaced = `<i>${selected}</i>`;
+      else if (cmd === 'u') replaced = `<u>${selected}</u>`;
+      else if (cmd === 'color') replaced = `<span style="color:${val};">${selected}</span>`;
+      else if (cmd === 'clear') replaced = stripHtmlToText(selected);
+      if (inp.selectionStart !== inp.selectionEnd) {
+        inp.value = inp.value.slice(0, start) + replaced + inp.value.slice(end);
+      } else {
+        inp.value = replaced;
+      }
+      updateCustomI18nDraft(inp);
+      inp.focus();
+    };
+
     function renderAdminAllTextsList(filterQuery = '') {
       const host = document.getElementById('admin-all-texts-list');
       if (!host) return;
@@ -7064,20 +7377,28 @@
         return lbl.includes(q) || vStr.includes(q) || zStr.includes(q) || k.includes(q);
       });
 
+      const escHtml = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
       host.innerHTML = keys.map(k => {
-        const safeVi = (dictVi[k] || '').replace(/"/g, '&quot;');
-        const safeZh = (dictZh[k] || '').replace(/"/g, '&quot;');
+        const rawVi = dictVi[k] || '';
+        const rawZh = dictZh[k] || '';
+        const isLong = rawVi.length > 50 || rawZh.length > 30;
+        const safeVi = rawVi.replace(/"/g, '&quot;');
+        const safeZh = rawZh.replace(/"/g, '&quot;');
         return `
           <div style="background:var(--bg-soft);border:1px solid var(--border-soft);border-radius:14px;padding:12px;">
             <div class="text-xs font-bold text-main mb-2">${i18nKeyLabels[k] || k}</div>
             <div class="grid-2">
               <div>
                 <span class="text-xs text-subtle">Tiếng Việt</span>
-                <input type="text" class="input-field mt-1 admin-i18n-input" data-lang="vi" data-key="${k}" value="${safeVi}" oninput="updateCustomI18nDraft(this)" style="padding:7px 10px;font-size:12.5px;" />
+                ${isLong
+                  ? `<textarea rows="3" class="input-field mt-1 admin-i18n-input" data-lang="vi" data-key="${k}" onfocus="trackActiveI18nInput(this)" oninput="updateCustomI18nDraft(this)" style="padding:8px 10px;font-size:13px;resize:vertical;">${escHtml(rawVi)}</textarea>`
+                  : `<input type="text" class="input-field mt-1 admin-i18n-input" data-lang="vi" data-key="${k}" value="${safeVi}" onfocus="trackActiveI18nInput(this)" oninput="updateCustomI18nDraft(this)" style="padding:8px 10px;font-size:13px;" />`}
               </div>
               <div>
                 <span class="text-xs text-subtle">Tiếng Trung (中文)</span>
-                <input type="text" class="input-field mt-1 admin-i18n-input" data-lang="zh" data-key="${k}" value="${safeZh}" oninput="updateCustomI18nDraft(this)" style="padding:7px 10px;font-size:12.5px;" />
+                ${isLong
+                  ? `<textarea rows="3" class="input-field mt-1 admin-i18n-input" data-lang="zh" data-key="${k}" onfocus="trackActiveI18nInput(this)" oninput="updateCustomI18nDraft(this)" style="padding:8px 10px;font-size:13px;resize:vertical;">${escHtml(rawZh)}</textarea>`
+                  : `<input type="text" class="input-field mt-1 admin-i18n-input" data-lang="zh" data-key="${k}" value="${safeZh}" onfocus="trackActiveI18nInput(this)" oninput="updateCustomI18nDraft(this)" style="padding:8px 10px;font-size:13px;" />`}
               </div>
             </div>
           </div>
@@ -7797,49 +8118,70 @@
 
     window.saveCMSConfig = async () => {
       try {
-        siteConfig.brandTitle = (document.getElementById('cms-brand-title')?.value || '').trim() || siteConfig.brandTitle || 'Win My Mind';
+        const readRich = (id, fallback = '') => {
+          const el = document.getElementById(`${id}-area`);
+          return el ? el.innerHTML : fallback;
+        };
+
         siteConfig.bgColor = document.getElementById('cms-bg-color')?.value || siteConfig.bgColor;
         siteConfig.accentColor = document.getElementById('cms-accent-color')?.value || siteConfig.accentColor;
         siteConfig.highlightColor = document.getElementById('cms-highlight-color')?.value || siteConfig.highlightColor;
-        const founderCaptionEl = document.getElementById('cms-founder-caption');
-        if (founderCaptionEl) siteConfig.founderCaption = founderCaptionEl.value.trim();
-        siteConfig.founderName = (document.getElementById('cms-founder-name')?.value || '').trim() || 'Nhà sáng lập Win My Mind';
-        siteConfig.founderRole = (document.getElementById('cms-founder-role')?.value || '').trim();
+
+        siteConfig.brandTitle = readRich('editor-brand-title', siteConfig.brandTitle || 'Win My Mind') || 'Win My Mind';
+        siteConfig.brandTitleZh = readRich('editor-brand-title-zh', siteConfig.brandTitleZh || 'Win My Mind') || 'Win My Mind';
+        siteConfig.founderCaption = readRich('editor-founder-caption', siteConfig.founderCaption || '');
+        siteConfig.founderCaptionZh = readRich('editor-founder-caption-zh', siteConfig.founderCaptionZh || '');
+
+        siteConfig.founderName = readRich('editor-founder-name', siteConfig.founderName || 'Nhà sáng lập Win My Mind') || 'Nhà sáng lập Win My Mind';
+        siteConfig.founderNameZh = readRich('editor-founder-name-zh', siteConfig.founderNameZh || 'Win My Mind 创始人') || 'Win My Mind 创始人';
+        siteConfig.founderRole = readRich('editor-founder-role', siteConfig.founderRole || '');
+        siteConfig.founderRoleZh = readRich('editor-founder-role-zh', siteConfig.founderRoleZh || '');
         siteConfig.founderSeoKeywords = (document.getElementById('cms-founder-seo-keywords')?.value || '').trim();
-        siteConfig.founderQuote = document.getElementById('editor-founder-quote-area')?.innerHTML ?? siteConfig.founderQuote ?? '';
-        siteConfig.founderStory = document.getElementById('editor-founder-story-area')?.innerHTML ?? siteConfig.founderStory ?? '';
-        siteConfig.founderLetter = document.getElementById('editor-founder-letter-area')?.innerHTML ?? siteConfig.founderLetter ?? '';
-        siteConfig.founderManifesto = (document.getElementById('cms-founder-manifesto')?.value || '').trim();
-        siteConfig.founderPullQuote = (document.getElementById('cms-founder-pullquote')?.value || '').trim();
+        siteConfig.founderQuote = readRich('editor-founder-quote', siteConfig.founderQuote || '');
+        siteConfig.founderQuoteZh = readRich('editor-founder-quote-zh', siteConfig.founderQuoteZh || '');
+        siteConfig.founderStory = readRich('editor-founder-story', siteConfig.founderStory || '');
+        siteConfig.founderStoryZh = readRich('editor-founder-story-zh', siteConfig.founderStoryZh || '');
+        siteConfig.founderLetter = readRich('editor-founder-letter', siteConfig.founderLetter || '');
+        siteConfig.founderLetterZh = readRich('editor-founder-letter-zh', siteConfig.founderLetterZh || '');
+        siteConfig.founderManifesto = readRich('editor-founder-manifesto', siteConfig.founderManifesto || '');
+        siteConfig.founderManifestoZh = readRich('editor-founder-manifesto-zh', siteConfig.founderManifestoZh || '');
+        siteConfig.founderPullQuote = readRich('editor-founder-pullquote', siteConfig.founderPullQuote || '');
+        siteConfig.founderPullQuoteZh = readRich('editor-founder-pullquote-zh', siteConfig.founderPullQuoteZh || '');
         siteConfig.founderPillars = [0, 1, 2].map(i => ({
-          t: (document.getElementById(`cms-founder-p${i}-title`)?.value || '').trim(),
-          d: (document.getElementById(`cms-founder-p${i}-desc`)?.value || '').trim()
+          t: readRich(`editor-founder-p${i}-title`, siteConfig.founderPillars?.[i]?.t || ''),
+          tZh: readRich(`editor-founder-p${i}-title-zh`, siteConfig.founderPillars?.[i]?.tZh || ''),
+          d: readRich(`editor-founder-p${i}-desc`, siteConfig.founderPillars?.[i]?.d || ''),
+          dZh: readRich(`editor-founder-p${i}-desc-zh`, siteConfig.founderPillars?.[i]?.dZh || '')
         }));
         siteConfig.founderTimeline = [0, 1, 2, 3].map(i => ({
-          s: (document.getElementById(`cms-founder-tl${i}-step`)?.value || '').trim(),
-          t: (document.getElementById(`cms-founder-tl${i}-title`)?.value || '').trim(),
-          d: (document.getElementById(`cms-founder-tl${i}-desc`)?.value || '').trim()
+          s: readRich(`editor-founder-tl${i}-step`, siteConfig.founderTimeline?.[i]?.s || ''),
+          sZh: readRich(`editor-founder-tl${i}-step-zh`, siteConfig.founderTimeline?.[i]?.sZh || ''),
+          t: readRich(`editor-founder-tl${i}-title`, siteConfig.founderTimeline?.[i]?.t || ''),
+          tZh: readRich(`editor-founder-tl${i}-title-zh`, siteConfig.founderTimeline?.[i]?.tZh || ''),
+          d: readRich(`editor-founder-tl${i}-desc`, siteConfig.founderTimeline?.[i]?.d || ''),
+          dZh: readRich(`editor-founder-tl${i}-desc-zh`, siteConfig.founderTimeline?.[i]?.dZh || '')
         }));
-        const heroTitleEl = document.getElementById('cms-hero-title');
-        if (heroTitleEl) siteConfig.heroTitle = heroTitleEl.value.trim();
-        const heroTitleZhEl = document.getElementById('cms-hero-title-zh');
-        if (heroTitleZhEl) siteConfig.heroTitleZh = heroTitleZhEl.value.trim();
-        const heroDescEl = document.getElementById('editor-hero-desc-area');
-        if (heroDescEl) siteConfig.heroDesc = heroDescEl.innerHTML;
-        const heroDescZhEl = document.getElementById('editor-hero-desc-zh-area');
-        if (heroDescZhEl) siteConfig.heroDescZh = heroDescZhEl.innerHTML;
-        const missionViEl = document.getElementById('editor-mission-vi-area');
-        if (missionViEl) siteConfig.missionBodyVi = missionViEl.innerHTML;
-        const missionZhEl = document.getElementById('editor-mission-zh-area');
-        if (missionZhEl) siteConfig.missionBodyZh = missionZhEl.innerHTML;
+
+        siteConfig.heroTitle = readRich('editor-hero-title', siteConfig.heroTitle || '');
+        siteConfig.heroTitleZh = readRich('editor-hero-title-zh', siteConfig.heroTitleZh || '');
+        siteConfig.heroDesc = readRich('editor-hero-desc', siteConfig.heroDesc || '');
+        siteConfig.heroDescZh = readRich('editor-hero-desc-zh', siteConfig.heroDescZh || '');
+        siteConfig.missionBodyVi = readRich('editor-mission-vi', siteConfig.missionBodyVi || '');
+        siteConfig.missionBodyZh = readRich('editor-mission-zh', siteConfig.missionBodyZh || '');
+
         siteConfig.sciPanel = {
-          kicker: (document.getElementById('cms-sci-kicker')?.value || '').trim() || DEFAULT_SCI_PANEL.kicker,
-          title: (document.getElementById('cms-sci-title')?.value || '').trim() || DEFAULT_SCI_PANEL.title,
+          kicker: readRich('editor-sci-kicker', DEFAULT_SCI_PANEL.kicker) || DEFAULT_SCI_PANEL.kicker,
+          kickerZh: readRich('editor-sci-kicker-zh', DEFAULT_SCI_PANEL.kickerZh || ''),
+          title: readRich('editor-sci-title', DEFAULT_SCI_PANEL.title) || DEFAULT_SCI_PANEL.title,
+          titleZh: readRich('editor-sci-title-zh', DEFAULT_SCI_PANEL.titleZh || ''),
           items: [0, 1, 2, 3].map((idx) => ({
-            title: (document.getElementById(`cms-sci-r${idx}-title`)?.value || '').trim(),
-            desc: (document.getElementById(`cms-sci-r${idx}-desc`)?.value || '').trim(),
-            value: (document.getElementById(`cms-sci-r${idx}-val`)?.value || '').trim()
-          })).filter(it => it.title || it.desc || it.value)
+            title: readRich(`editor-sci-r${idx}-title`, ''),
+            titleZh: readRich(`editor-sci-r${idx}-title-zh`, ''),
+            desc: readRich(`editor-sci-r${idx}-desc`, ''),
+            descZh: readRich(`editor-sci-r${idx}-desc-zh`, ''),
+            value: readRich(`editor-sci-r${idx}-val`, ''),
+            valueZh: readRich(`editor-sci-r${idx}-val-zh`, '')
+          })).filter(it => stripHtmlToText(it.title) || stripHtmlToText(it.desc) || stripHtmlToText(it.value) || stripHtmlToText(it.titleZh))
         };
 
         document.querySelectorAll('.admin-i18n-input').forEach(inp => {
@@ -7864,10 +8206,12 @@
 
     window.savePaymentSettings = async () => {
       const ed = document.getElementById('editor-payment-text-area');
+      const edZh = document.getElementById('editor-payment-text-zh-area');
       if (ed) siteConfig.paymentInstructions = ed.innerHTML;
+      if (edZh) siteConfig.paymentInstructionsZh = edZh.innerHTML;
       applySiteConfigToUI();
-      await syncPublicDataToFirestore();
-      showAdminNotice('Đã lưu Mã QR & Hướng dẫn thanh toán!');
+      const synced = await syncPublicDataToFirestore();
+      showAdminNotice(synced ? 'Đã lưu & đồng bộ Mã QR & Hướng dẫn thanh toán!' : 'Đã lưu cục bộ Mã QR & Hướng dẫn thanh toán (Cloud: ' + (window.lastCloudSyncError || 'chưa đồng bộ') + ')');
     };
 
     let editingArticleIdx = -1;
@@ -8404,15 +8748,21 @@
     };
 
     window.saveNewProduct = async () => {
-      const name = document.getElementById('prod-name').value.trim();
-      const price = Number(document.getElementById('prod-price').value || 0);
-      const desc = document.getElementById('editor-prod-desc-area').innerHTML;
-      if (!name) return showAdminNotice('Vui lòng nhập tên sản phẩm!');
-      productsList.unshift({ name, nameZh: name, price, desc, descZh: desc });
+      const nameEl = document.getElementById('editor-prod-name-area');
+      const nameZhEl = document.getElementById('editor-prod-name-zh-area');
+      const descEl = document.getElementById('editor-prod-desc-area');
+      const descZhEl = document.getElementById('editor-prod-desc-zh-area');
+      const name = (nameEl ? nameEl.innerHTML : '').trim();
+      const nameZh = (nameZhEl ? nameZhEl.innerHTML : '').trim() || name;
+      const price = Number(document.getElementById('prod-price')?.value || 0);
+      const desc = descEl ? descEl.innerHTML : '';
+      const descZh = (descZhEl ? descZhEl.innerHTML : '') || desc;
+      if (!stripHtmlToText(name)) return showAdminNotice('Vui lòng nhập tên sản phẩm!');
+      productsList.unshift({ name, nameZh, price, desc, descZh });
       renderStore();
       renderAdminLists();
-      await syncPublicDataToFirestore();
-      showAdminNotice('Đã thêm sản phẩm lên Cửa hàng!');
+      const synced = await syncPublicDataToFirestore();
+      showAdminNotice(synced ? 'Đã thêm & đồng bộ sản phẩm lên Cửa hàng!' : 'Đã thêm sản phẩm cục bộ (Cloud: ' + (window.lastCloudSyncError || 'chưa đồng bộ') + ')');
     };
 
     window.deleteProduct = async (idx) => {
@@ -8673,7 +9023,7 @@
                   ? `<img src="${siteConfig.paymentQrDataUrl}" alt="Payment QR" style="max-width:180px;width:100%;border-radius:14px;margin:0 auto;" />`
                   : `<div class="p-4 text-xs text-subtle" style="background:#fff;border-radius:12px;">${isZh ? '管理员尚未上传收款二维码' : 'Chưa tải ảnh Mã QR (Cập nhật trong Admin → Cửa hàng & Thanh toán QR)'}</div>`}
               </div>
-              <div class="text-sm text-muted">${siteConfig.paymentInstructions || ''}</div>
+              <div class="text-sm text-muted">${isZh ? (siteConfig.paymentInstructionsZh || siteConfig.paymentInstructions || '') : (siteConfig.paymentInstructions || '')}</div>
             </div>
           </div>
           <div class="mt-4">
