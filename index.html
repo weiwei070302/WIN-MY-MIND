@@ -9764,8 +9764,33 @@
         if (launcher) launcher.innerHTML = `<div class="card" style="grid-column:1/-1;color:#B91C1C;">${isZh ? '无法加载 <code>gamesConfig.json</code>，请检查网络连接。' : 'Không thể tải <code>gamesConfig.json</code>. Vui lòng kiểm tra kết nối.'}</div>`;
         return;
       }
+      const MG_SCIENTIFIC_INTROS = {
+        word_snap: {
+          what: 'Bài tập phản xạ ngôn ngữ: bạn sắp xếp 5–6 từ rời rạc thành cụm câu có nghĩa theo trực giác tự nhiên trong 12–14 giây mỗi vòng.',
+          goal: 'Nhận diện cấu trúc Suy nghĩ Tự động (Automatic Thoughts) — cách tâm trí ưu tiên bản thân, hành động, cảm xúc hay từ điều kiện/phủ định.',
+          science: 'Dựa trên <b>Liệu pháp Nhận thức (Beck et al., 1979)</b> về Suy nghĩ Tự động, <b>Thuyết Xử lý Kép Hệ thống 1 &amp; 2 (Kahneman, 2011)</b> và nghiên cứu ngôn ngữ học tâm lý về đại từ/từ điều kiện (<b>Pennebaker, 2011</b>, <i>The Secret Life of Pronouns</i>).'
+        },
+        icon_cipher: {
+          what: 'Hoạt động chọn và sắp xếp chuỗi biểu tượng ẩn dụ (chìa khóa, la bàn, sóng nước, chiếc khiên...) trong 12–14 giây mỗi vòng.',
+          goal: 'Khám phá cách bạn mã hóa nhu cầu và cảm xúc hiện tại qua tư duy ẩn dụ (tìm phương hướng, sự an toàn, kết nối hay giải tỏa áp lực).',
+          science: 'Dựa trên <b>Thuyết Ẩn dụ Ý niệm (Lakoff &amp; Johnson, 1980</b>, <i>Metaphors We Live By</i>) và ứng dụng lâm sàng của ẩn dụ hình ảnh trong <b>Trị liệu Nhận thức - Hành vi (Stott et al., 2010</b>, <i>Oxford Guide to Metaphors in CBT</i>).'
+        },
+        first_glance: {
+          what: 'Trải nghiệm quan sát tranh ảo giác đa tầng &amp; vết mực Rorschach (3.5–4.5 giây), sau đó chọn ấn tượng đầu tiên hiện lên trong 15 giây (5 Level × 3 vòng).',
+          goal: 'Đo lường xu hướng chú ý thị giác (Tổng cục vs. Chi tiết) và khuynh hướng diễn giải nhận thức tự động (cân bằng, tái cấu trúc hay cảnh giác rủi ro) theo khung CBT.',
+          science: 'Kết hợp <b>Mô hình CBT về Thiên lệch Chú ý &amp; Diễn giải (Beck, 1979; Clark &amp; Beck, 2010; Mathews &amp; MacLeod, 2005</b>, <i>Annual Review of Clinical Psychology</i>) cùng <b>Hệ thống Đánh giá Kích thích Mơ hồ Rorschach (Mihura et al., 2013</b>, <i>Psychological Bulletin</i>).'
+        },
+        snap_frame_phrase: {
+          what: 'Bài tập kết hợp thị giác – ngôn ngữ: quan sát khung hình biểu tượng (3–4 giây) rồi chọn 2–3 từ khóa gọi tên khoảnh khắc đó trong 12 giây.',
+          goal: 'Quan sát cơ chế Gán nhãn Cảm xúc (Affect Labeling) — xem bạn thường ưu tiên gọi tên trạng thái cảm xúc, hành động, thời gian hay không gian.',
+          science: 'Dựa trên nghiên cứu thần kinh học về <b>Gán nhãn Cảm xúc (Lieberman et al., 2007</b>, <i>Psychological Science</i> — gọi tên cảm xúc giúp điều hòa hạch hạnh nhân qua vỏ não trước trán VLPFC) và <b>Thuyết Mã hóa Kép (Paivio, 1991)</b>.'
+        }
+      };
+
       const useZh = currentLang === 'zh';
-      launcher.innerHTML = cfg.games.map(g => `
+      launcher.innerHTML = cfg.games.map(g => {
+        const sci = MG_SCIENTIFIC_INTROS[g.id];
+        return `
         <div class="card space-y-3" style="display:flex;flex-direction:column;justify-content:space-between;">
           <div>
             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
@@ -9774,17 +9799,48 @@
             </div>
             <h3 class="font-serif text-xl font-bold mt-3">${getMgField(g, 'title')}</h3>
             <p class="text-sm text-muted mt-2" style="line-height:1.6;">${getMgField(g, 'shortDesc')}</p>
+            ${sci && !useZh ? `
+              <div class="mt-3 p-3 text-xs space-y-1.5" style="background:#FAF8FC;border:1px solid #EAE2EF;border-radius:12px;color:#4A3759;line-height:1.5;">
+                <div><b>• Đây là gì:</b> ${sci.what}</div>
+                <div><b>• Mục tiêu:</b> ${sci.goal}</div>
+                <div><b>• Cơ sở khoa học:</b> ${sci.science}</div>
+              </div>
+            ` : ''}
           </div>
           <div class="pt-2">
             <button type="button" class="btn-primary" style="width:100%;" onclick="startMiniGame('${g.id}')">${useZh ? '立即开始 →' : 'Chơi ngay →'}</button>
           </div>
         </div>
-      `).join('');
+      `;
+      }).join('');
     };
 
     window.exitMiniGame = () => {
       clearMgTimers();
       window.initMiniGamesTab();
+    };
+
+    const MG_SCI_DETAILS = {
+      word_snap: {
+        what: 'Bài tập phản xạ ngôn ngữ nhanh: sắp xếp 5–6 từ rời rạc thành cụm câu theo trực giác tự nhiên trong 12–14 giây/vòng.',
+        goal: 'Nhận diện cấu trúc Suy nghĩ Tự động (Automatic Thoughts) — cách não bộ đặt trọng tâm vào bản thân, hành động, cảm xúc hay điều kiện/phủ định.',
+        science: 'Liệu pháp Nhận thức (Beck et al., 1979), Thuyết Xử lý Kép Hệ thống 1 vs. 2 (Kahneman, 2011) & Tâm lý ngôn ngữ học đại từ (Pennebaker, 2011).'
+      },
+      icon_cipher: {
+        what: 'Hoạt động lựa chọn và sắp xếp chuỗi biểu tượng ẩn dụ đời thực theo nhịp thoải mái 12–14 giây/vòng.',
+        goal: 'Khám phá cách tâm trí mã hóa nhu cầu nội tâm (phương hướng, an toàn, kết nối, buông xả) thông qua biểu tượng.',
+        science: 'Thuyết Ẩn dụ Ý niệm (Lakoff & Johnson, 1980 — Metaphors We Live By) & Trị liệu Ẩn dụ trong CBT (Stott et al., 2010, Oxford University Press).'
+      },
+      first_glance: {
+        what: 'Quan sát tranh ảo giác đa tầng & vết mực Rorschach (3.5–4.5 giây), rồi chọn ấn tượng đầu tiên hiện lên trong 15 giây (5 Level × 3 vòng).',
+        goal: 'Đánh giá xu hướng chú ý thị giác (Tổng thể vs. Chi tiết) và kiểu diễn giải nhận thức tự động theo Liệu pháp Nhận thức - Hành vi (CBT).',
+        science: 'Mô hình CBT về Thiên lệch Chú ý & Diễn giải (Beck, 1979; Clark & Beck, 2010; Mathews & MacLeod, 2005, Annual Review of Clinical Psychology) & Rorschach (Mihura et al., 2013, Psychological Bulletin).'
+      },
+      snap_frame_phrase: {
+        what: 'Quan sát khung hình biểu tượng (3–4 giây) rồi chọn 2–3 từ khóa gọi tên khoảnh khắc đó trong 12 giây.',
+        goal: 'Quan sát cơ chế Gán nhãn Cảm xúc (Affect Labeling) và cách bạn kết nối hình ảnh với ngôn từ (cảm xúc, hành động, thời gian, không gian).',
+        science: 'Nghiên cứu fMRI về Gán nhãn Cảm xúc (Lieberman et al., 2007, Psychological Science) & Thuyết Mã hóa Kép (Paivio, 1991, Oxford University Press).'
+      }
     };
 
     window.startMiniGame = async (gameId) => {
@@ -9819,7 +9875,7 @@
       const fill = document.getElementById('mg-timer-fill');
       const txt = document.getElementById('mg-timer-text');
       if (fill) fill.style.width = '100%';
-      if (txt) txt.textContent = gDur || (isZh ? `${g.rounds.length} 轮` : '5 vòng');
+      if (txt) txt.textContent = gDur || (isZh ? `${g.rounds.length} 轮` : `${g.rounds.length} vòng`);
 
       const area = document.getElementById('mg-play-area');
       if (area) {
@@ -9836,6 +9892,7 @@
           const maxD = Math.round(Math.max(...g.rounds.map(x => x.durationSec || 14)) * timeScale);
           timingDetailVi = `<b>⏱️ Thời gian cụ thể:</b> ${g.rounds.length} vòng · Mỗi vòng có <b>${minD === maxD ? minD : `${minD}–${maxD}`} giây</b> để lựa chọn thoải mái.`;
         }
+        const sci = MG_SCI_DETAILS[g.id];
         const lvPills = [1, 2, 3, 4, 5].map(lv => {
           const lbl = MG_LEVEL_LABELS[lv]?.[isZh ? 'zh' : 'vi'] || `Lv ${lv}`;
           return `<button type="button" data-mg-lv="${lv}" class="btn-soft" style="padding:6px 12px;font-size:12px;border-radius:999px;" onclick="setMgLevel(${lv});document.getElementById('mg-stage-round').textContent='${isZh ? `准备就绪 · ${g.rounds.length} 轮 · Level ` : `Sẵn sàng · ${g.rounds.length} vòng · Level `}'+mgLevel+'${isZh ? '' : '/5'}';">Lv ${lv} · ${lbl}</button>`;
@@ -9844,12 +9901,14 @@
           <div style="text-align:center;padding:24px 16px;background:var(--bg-soft);border:1px solid var(--border-soft);border-radius:16px;" class="space-y-4">
             <div class="text-xs font-bold text-subtle" style="letter-spacing:0.1em;">${gBadge.toUpperCase()}</div>
             <div class="font-serif text-xl font-bold" style="color:#3B2B42;">${isZh ? `准备好开始「${gTitle}」了吗？` : `Bạn đã sẵn sàng bắt đầu ${gTitle}?`}</div>
-            <p class="text-sm text-muted" style="max-width:500px;margin:0 auto;line-height:1.6;">
-              ${isZh
-                ? `本游戏共有 <b>${g.rounds.length} 轮柔和体验</b>，节奏科学从容，没有对错之分，请顺着你的第一直觉选择。`
-                : `Trò chơi gồm <b>${g.rounds.length} vòng nhẹ nhàng</b> theo nhịp độ khoa học định tính — không chấm điểm đúng/sai, bạn cứ quan sát thoải mái và chọn theo cảm nhận tự nhiên.`}
-            </p>
-            <div style="max-width:480px;margin:0 auto;background:#FFFFFF;border:1px solid #E5DFEA;border-radius:12px;padding:10px 14px;font-size:12.5px;color:#4A3759;">
+            ${sci && !isZh ? `
+              <div style="max-width:560px;margin:0 auto;text-align:left;background:#FFFFFF;border:1px solid #E5DFEA;border-radius:14px;padding:14px 16px;font-size:12.5px;color:#4A3759;line-height:1.58;" class="space-y-2">
+                <div><b>1. Đây là gì?</b> ${sci.what}</div>
+                <div><b>2. Mục tiêu là gì?</b> ${sci.goal}</div>
+                <div><b>3. Dựa trên nghiên cứu khoa học nào?</b> ${sci.science}</div>
+              </div>
+            ` : ''}
+            <div style="max-width:560px;margin:0 auto;background:#FFFFFF;border:1px solid #E5DFEA;border-radius:12px;padding:10px 14px;font-size:12.5px;color:#4A3759;">
               ${isZh ? `⏱️ 共 ${g.rounds.length} 轮 · 节奏从容，请安心作答。` : timingDetailVi}
             </div>
             <div class="flex flex-wrap justify-center gap-1.5 pt-1">${lvPills}</div>
