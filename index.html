@@ -1031,6 +1031,17 @@
       background: #EF4444;
       animation: brainDotFlash 0.9s ease-in-out infinite;
     }
+    .pfc-arena-split {
+      display: grid;
+      grid-template-columns: minmax(310px, 395px) 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 920px) {
+      .pfc-arena-split {
+        grid-template-columns: 1fr;
+      }
+    }
 
     /* Floating AI Button & Drawer */
     .ai-fab {
@@ -1597,11 +1608,11 @@
       <!-- Feedback Banner -->
       <div id="pfc-feedback-banner" class="hidden" style="background:#ECFDF5;border:1px solid #A7F3D0;color:#065F46;padding:12px 18px;border-radius:16px;font-size:13.5px;font-weight:600;"></div>
 
-      <!-- Game Arena -->
-      <div id="pfc-game-arena" class="card" style="min-height:340px;display:flex;align-items:center;justify-content:center;"></div>
-
-      <!-- Interactive Brain Region Map & Analysis -->
-      <div id="pfc-brain-map-card" class="card space-y-3"></div>
+      <!-- Split Layout: Brain Map on Left + Game Arena on Right -->
+      <div class="pfc-arena-split">
+        <div id="pfc-brain-map-card" class="card space-y-3"></div>
+        <div id="pfc-game-arena" class="card" style="min-height:380px;display:flex;align-items:center;justify-content:center;"></div>
+      </div>
 
       <!-- Level Competency Analysis -->
       <div id="pfc-level-analysis-card" class="card space-y-4"></div>
@@ -8171,7 +8182,7 @@
         roleVi: 'Ghi nhớ tạm thời, lập kế hoạch & giữ tập trung',
         roleZh: '工作记忆、计划与专注保持',
         color: '#8B5CF6',
-        cx: 112, cy: 86
+        cx: 660, cy: 295, rx: 95, ry: 72, rot: 22
       },
       acc: {
         nameVi: 'Vỏ não Đai trước (ACC)',
@@ -8179,7 +8190,7 @@
         roleVi: 'Phát hiện xung đột, sửa sai & cảnh báo nhầm lẫn',
         roleZh: '冲突监测与错误察觉',
         color: '#F59E0B',
-        cx: 158, cy: 96
+        cx: 1095, cy: 270, rx: 112, ry: 42, rot: -18
       },
       vlpfc: {
         nameVi: 'Vỏ não Trước trán Dưới (VLPFC / rIFG)',
@@ -8187,7 +8198,7 @@
         roleVi: 'Kiềm chế xung động, thắng phanh phản xạ bốc đồng',
         roleZh: '冲动抑制与刹车控制',
         color: '#EF4444',
-        cx: 88, cy: 130
+        cx: 685, cy: 455, rx: 78, ry: 54, rot: 12
       },
       parietal: {
         nameVi: 'Thùy Đỉnh Sau (PPC)',
@@ -8195,7 +8206,7 @@
         roleVi: 'Định vị không gian, quét mắt & chú ý thị giác',
         roleZh: '空间定位与视觉注意扫描',
         color: '#0EA5E9',
-        cx: 222, cy: 76
+        cx: 385, cy: 255, rx: 112, ry: 74, rot: -15
       },
       occipital: {
         nameVi: 'Thùy Chẩm (Vỏ Thị giác)',
@@ -8203,7 +8214,7 @@
         roleVi: 'Nhận diện nhanh hình ảnh, con số & màu sắc',
         roleZh: '快速视觉识别与数字/颜色感知',
         color: '#10B981',
-        cx: 274, cy: 132
+        cx: 165, cy: 440, rx: 75, ry: 85, rot: -10
       },
       bg: {
         nameVi: 'Hạch nền & Vùng Vận động Bổ sung (SMA)',
@@ -8211,7 +8222,7 @@
         roleVi: 'Chuyển đổi quy tắc nhanh & phối hợp hành động',
         roleZh: '规则切换与动作协调',
         color: '#EC4899',
-        cx: 162, cy: 140
+        cx: 1165, cy: 410, rx: 68, ry: 44, rot: -8
       }
     };
 
@@ -8288,98 +8299,72 @@
       if (!card) return;
       const isZh = currentLang === 'zh';
       const info = PFC_SUBGAME_BRAIN_MAP[activeSubGame] || PFC_SUBGAME_BRAIN_MAP.wm_nback;
-      const activeSet = new Set(info.regions || []);
       const subObj = (pfcPillars[activePillar]?.subs || []).find(x => x.id === activeSubGame);
       const roundTitle = subObj ? (isZh ? subObj.nameZh : subObj.nameVi) : '';
 
-      const lobeClass = (key) => activeSet.has(key)
-        ? (pfcBrainPlaying ? 'brain-lobe-active' : 'brain-lobe-idle')
-        : '';
-
-      const lobeStyle = (key, baseFill) => {
-        const reg = PFC_BRAIN_REGIONS[key];
-        if (!activeSet.has(key)) return `fill:${baseFill};fill-opacity:0.25;stroke:#C7BDD0;stroke-width:1.4;`;
-        return `fill:${reg.color};stroke:${reg.color};`;
-      };
-
-      const beaconsHtml = (info.regions || []).map(key => {
+      const hotspotsHtml = (info.regions || []).map(key => {
         const reg = PFC_BRAIN_REGIONS[key];
         if (!reg) return '';
-        if (pfcBrainPlaying) {
-          return `
-            <g>
-              <circle cx="${reg.cx}" cy="${reg.cy}" r="14" fill="${reg.color}" fill-opacity="0.28" class="brain-beacon-ring" />
-              <circle cx="${reg.cx}" cy="${reg.cy}" r="6.5" fill="${reg.color}" stroke="#FFFFFF" stroke-width="2" />
-            </g>
-          `;
-        }
-        return `<circle cx="${reg.cx}" cy="${reg.cy}" r="5.5" fill="${reg.color}" stroke="#FFFFFF" stroke-width="2" />`;
+        const rotAttr = reg.rot ? ` transform="rotate(${reg.rot} ${reg.cx} ${reg.cy})"` : '';
+        const glowCls = pfcBrainPlaying ? 'brain-lobe-active' : 'brain-lobe-idle';
+        const beacon = pfcBrainPlaying
+          ? `<g>
+               <circle cx="${reg.cx}" cy="${reg.cy}" r="48" fill="${reg.color}" fill-opacity="0.32" class="brain-beacon-ring" />
+               <circle cx="${reg.cx}" cy="${reg.cy}" r="18" fill="${reg.color}" stroke="#FFFFFF" stroke-width="5" />
+             </g>`
+          : `<circle cx="${reg.cx}" cy="${reg.cy}" r="15" fill="${reg.color}" stroke="#FFFFFF" stroke-width="4" />`;
+        return `
+          <g>
+            <ellipse cx="${reg.cx}" cy="${reg.cy}" rx="${reg.rx}" ry="${reg.ry}"${rotAttr}
+              class="${glowCls}" style="fill:${reg.color};stroke:${reg.color};stroke-width:4;mix-blend-mode:multiply;" />
+            ${beacon}
+          </g>
+        `;
       }).join('');
 
       const badgesHtml = (info.regions || []).map(key => {
         const reg = PFC_BRAIN_REGIONS[key];
         if (!reg) return '';
         return `
-          <div style="display:flex;align-items:flex-start;gap:8px;background:#FAF8FB;border:1px solid #EAE2EE;border-left:4px solid ${reg.color};border-radius:10px;padding:8px 10px;">
+          <div style="display:flex;align-items:flex-start;gap:8px;background:#FAF8FB;border:1px solid #EAE2EE;border-left:4px solid ${reg.color};border-radius:10px;padding:7px 10px;">
             <span style="display:inline-block;width:10px;height:10px;border-radius:999px;background:${reg.color};margin-top:4px;flex-shrink:0;${pfcBrainPlaying ? 'animation:brainDotFlash 0.9s infinite;' : ''}"></span>
             <div>
-              <div style="font-size:12.5px;font-weight:700;color:#3B2B42;">${isZh ? reg.nameZh : reg.nameVi}</div>
-              <div style="font-size:12px;color:#5A4B66;">${isZh ? reg.roleZh : reg.roleVi}</div>
+              <div style="font-size:12px;font-weight:700;color:#3B2B42;">${isZh ? reg.nameZh : reg.nameVi}</div>
+              <div style="font-size:11.5px;color:#5A4B66;">${isZh ? reg.roleZh : reg.roleVi}</div>
             </div>
           </div>
         `;
       }).join('');
 
       card.innerHTML = `
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <div class="text-xs font-bold text-subtle" style="letter-spacing:0.08em;">
-              ${isZh ? '🧠 大脑激活实时图谱' : '🧠 BẢN ĐỒ NÃO BỘ — VÙNG NÃO ĐANG TẬP LUYỆN'}
+        <div class="space-y-1.5">
+          <div class="flex flex-wrap items-center justify-between gap-1.5">
+            <div class="text-xs font-bold text-subtle" style="letter-spacing:0.06em;">
+              ${isZh ? '🧠 大脑激活实时图谱' : '🧠 BẢN ĐỒ NÃO BỘ TRỰC QUAN'}
             </div>
-            <h3 class="font-serif text-lg font-bold mt-0.5" style="color:#3B2B42;">${roundTitle}</h3>
+            <div style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:700;${pfcBrainPlaying ? 'background:#FEF2F2;color:#B91C1C;border:1px solid #FECACA;' : 'background:#F3EEF7;color:#5D4A68;border:1px solid #DFCFE4;'}">
+              ${pfcBrainPlaying
+                ? `<span class="brain-live-dot"></span> ${isZh ? '正在闪烁激活' : 'Đang chớp đèn vùng não'}`
+                : `<span>💡</span> ${isZh ? '开始后闪烁' : 'Sẽ chớp đèn khi tập'}`}
+            </div>
           </div>
-          <div style="display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:999px;font-size:12px;font-weight:700;${pfcBrainPlaying ? 'background:#FEF2F2;color:#B91C1C;border:1px solid #FECACA;' : 'background:#F3EEF7;color:#5D4A68;border:1px solid #DFCFE4;'}">
-            ${pfcBrainPlaying
-              ? `<span class="brain-live-dot"></span> ${isZh ? '正在激活对应脑区' : 'Đang sáng đèn vùng não hoạt động'}`
-              : `<span>💡</span> ${isZh ? '开始训练后将闪烁提示' : 'Sẽ chớp đèn khi bạn bắt đầu tập'}`}
+          <h3 class="font-serif text-base font-bold" style="color:#3B2B42;">${roundTitle}</h3>
+        </div>
+        <div style="position:relative;border:1px solid #E6DCEB;border-radius:14px;overflow:hidden;background:#FFFFFF;">
+          <img src="/assets/brain-anatomy.jpg" alt="Giải phẫu não bộ mặt ngoài và mặt cắt dọc" style="width:100%;height:auto;display:block;" />
+          <svg viewBox="0 0 1600 900" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;" aria-hidden="true">
+            ${hotspotsHtml}
+          </svg>
+          <div style="display:flex;justify-content:space-between;padding:4px 10px 6px;font-size:11px;font-weight:700;color:#6E5A7A;background:#FAF8FB;border-top:1px solid #EFEAF4;">
+            <span>${isZh ? '外侧面 (Outer)' : 'Mặt ngoài (Bán cầu)'}</span>
+            <span>${isZh ? '内侧切面 (Inner)' : 'Mặt cắt dọc (Bên trong)'}</span>
           </div>
         </div>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;align-items:center;">
-          <div style="background:linear-gradient(145deg,#FBF9FC 0%,#F3EEF7 100%);border:1px solid #E6DCEB;border-radius:16px;padding:12px;text-align:center;">
-            <svg viewBox="0 0 340 230" style="width:100%;max-width:320px;display:block;margin:0 auto;" aria-label="Sơ đồ các vùng não bộ đang hoạt động">
-              <!-- Brain stem & Cerebellum -->
-              <path d="M192,168 C205,168 232,170 245,184 C252,192 246,208 228,210 C210,212 192,202 186,188 Z" fill="#E5DFEA" stroke="#BFB4C9" stroke-width="1.5" />
-              <path d="M168,168 C176,186 178,204 176,218 L194,218 C194,202 192,185 188,168 Z" fill="#DFD8E6" stroke="#BFB4C9" stroke-width="1.5" />
-              <!-- Outer Brain Silhouette -->
-              <path d="M58,136 C46,112 54,74 82,54 C110,32 152,24 196,30 C244,36 286,66 296,108 C302,134 290,164 264,172 C240,178 214,168 188,168 C166,168 152,158 136,158 C108,162 72,160 58,136 Z" fill="#FFFFFF" stroke="#9F8FB0" stroke-width="2" />
-              <!-- DLPFC (Upper/Mid Frontal) -->
-              <path id="brain-lobe-dlpfc" class="${lobeClass('dlpfc')}" style="${lobeStyle('dlpfc', '#E9D5FF')}" d="M68,94 C78,66 106,46 146,40 L152,102 C122,106 94,106 68,94 Z" />
-              <!-- VLPFC (Lower Frontal) -->
-              <path id="brain-lobe-vlpfc" class="${lobeClass('vlpfc')}" style="${lobeStyle('vlpfc', '#FECACA')}" d="M60,132 C56,116 60,104 68,94 C94,106 122,106 138,118 C134,142 114,156 84,152 C70,150 64,142 60,132 Z" />
-              <!-- ACC (Anterior Cingulate) -->
-              <path id="brain-lobe-acc" class="${lobeClass('acc')}" style="${lobeStyle('acc', '#FDE68A')}" d="M146,40 C166,38 184,42 194,54 C186,86 178,108 152,118 C144,106 142,74 146,40 Z" />
-              <!-- Parietal (Upper Back) -->
-              <path id="brain-lobe-parietal" class="${lobeClass('parietal')}" style="${lobeStyle('parietal', '#BAE6FD')}" d="M194,54 C230,44 268,62 286,96 C258,106 226,110 192,104 C188,86 190,68 194,54 Z" />
-              <!-- Occipital (Back) -->
-              <path id="brain-lobe-occipital" class="${lobeClass('occipital')}" style="${lobeStyle('occipital', '#A7F3D0')}" d="M244,104 C264,100 282,98 292,110 C296,134 286,160 262,166 C244,168 232,152 234,126 Z" />
-              <!-- Basal Ganglia / SMA (Central Subcortical) -->
-              <ellipse id="brain-lobe-bg" class="${lobeClass('bg')}" style="${lobeStyle('bg', '#FBCFE8')}" cx="164" cy="140" rx="28" ry="18" />
-              <!-- Subtle anatomical sulci lines -->
-              <path d="M98,66 Q116,80 110,96 M160,64 Q176,78 170,96 M218,66 Q236,80 228,96 M256,120 Q270,132 262,146" fill="none" stroke="#8C7A9B" stroke-width="1.2" stroke-opacity="0.4" stroke-linecap="round" />
-              <!-- Front / Back Orientation labels -->
-              <text x="48" y="218" font-size="10.5" font-weight="700" fill="#6E5A7A">${isZh ? '← 前额 (面朝左)' : '← Trán (Mặt hướng trái)'}</text>
-              <text x="234" y="218" font-size="10.5" font-weight="700" fill="#6E5A7A">${isZh ? '后脑 →' : 'Sau gáy →'}</text>
-              ${beaconsHtml}
-            </svg>
-          </div>
-          <div class="space-y-2.5">
-            <div class="space-y-1.5">${badgesHtml}</div>
-            <div style="font-size:13px;color:#3B2B42;line-height:1.55;background:#FFFFFF;border:1px solid #EAE2EE;border-radius:12px;padding:10px 12px;" class="space-y-1">
-              <div>${isZh ? info.summaryZh : info.summaryVi}</div>
-              <div style="color:#065F46;"><b>✨ ${isZh ? '现实益处：' : 'Lợi ích đời thực:'}</b> ${isZh ? info.benefitZh : info.benefitVi}</div>
-              <div style="font-size:11.5px;color:#7A6B85;">📚 ${info.ref}</div>
-            </div>
-          </div>
+        <div class="space-y-1.5">${badgesHtml}</div>
+        <div style="font-size:12.5px;color:#3B2B42;line-height:1.5;background:#FAF8FB;border:1px solid #EAE2EE;border-radius:12px;padding:10px 12px;" class="space-y-1">
+          <div>${isZh ? info.summaryZh : info.summaryVi}</div>
+          <div style="color:#065F46;"><b>✨ ${isZh ? '现实益处：' : 'Lợi ích đời thực:'}</b> ${isZh ? info.benefitZh : info.benefitVi}</div>
+          <div style="font-size:11px;color:#7A6B85;">📚 ${info.ref}</div>
         </div>
       `;
     }
