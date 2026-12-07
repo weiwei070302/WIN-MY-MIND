@@ -529,6 +529,14 @@ function injectServerSEO(html, pathname, hostHeader, matchedArticle = null) {
     const safeJson = JSON.stringify(matchedArticle).replace(/<\/script/gi, '<\\/script');
     out = out.replace('</head>', `  <script>window.__SSR_ARTICLE__ = ${safeJson};</script>\n</head>`);
   }
+  const articleLinksHtml = (cachedArticles || []).slice(0, 60).map(a => {
+    const slug = (a && a.slug && String(a.slug).trim()) ? slugifyVi(a.slug) : slugifyVi(a && a.title);
+    if (!slug) return '';
+    return `<a href="${origin}/bai-viet/${encodeURIComponent(slug)}">${escapeHtmlAttr(a.title || slug)}</a>`;
+  }).filter(Boolean).join(' | ');
+  if (articleLinksHtml) {
+    out = out.replace('</body>', `  <noscript><nav aria-label="Win My Mind Directory">${articleLinksHtml}</nav></noscript>\n</body>`);
+  }
   return out;
 }
 

@@ -2472,6 +2472,16 @@
   <!-- Site Legal & Copyright Footer -->
   <footer class="container mt-6">
     <div class="card" style="padding:22px 26px;background:var(--bg-card);border-color:var(--border-soft);">
+      <div class="flex flex-wrap justify-center gap-x-4 gap-y-1.5 text-xs font-semibold pb-3 mb-3" style="border-bottom:1px solid var(--border-soft);color:var(--accent);">
+        <a href="/" style="color:inherit;text-decoration:none;" onclick="event.preventDefault();switchTab('home');">Trang chủ</a>
+        <a href="/founder" style="color:inherit;text-decoration:none;" onclick="event.preventDefault();switchTab('founder');">Nhà sáng lập</a>
+        <a href="/bai-viet" style="color:inherit;text-decoration:none;" onclick="event.preventDefault();switchLibraryMode('articles');switchTab('library');">Bài viết Tâm lý</a>
+        <a href="/thang-do" style="color:inherit;text-decoration:none;" onclick="event.preventDefault();switchLibraryMode('scales');switchTab('library');">Thang đo Tâm lý</a>
+        <a href="/phong-lab-pfc" style="color:inherit;text-decoration:none;" onclick="event.preventDefault();switchTab('pfc');">Phòng lab PFC</a>
+        <a href="/mini-game" style="color:inherit;text-decoration:none;" onclick="event.preventDefault();switchTab('minigames');">Mini-Game</a>
+        <a href="/cua-hang" style="color:inherit;text-decoration:none;" onclick="event.preventDefault();switchTab('store');">Cửa hàng</a>
+        <a href="/sitemap.xml" style="color:inherit;text-decoration:none;" target="_blank" rel="noopener">Sitemap</a>
+      </div>
       <div class="space-y-2 text-center">
         <div class="font-serif font-bold text-base text-main" data-i18n="footer_copyright">
           © 2026 Win My Mind (winmymind.com). Mọi bản quyền và quyền giải thích thuộc về Win My Mind.
@@ -7114,12 +7124,35 @@
       const statusEl = document.getElementById('cloud-sync-status');
       try {
         const { doc, setDoc } = fbFirestoreMod;
+        window.lastCloudSyncError = '';
+        let syncSiteConfig = siteConfig;
+        let hasExtraSiteConfig = false;
         const baseBytes = utf8ByteLen({ siteConfig, productsList });
-        const fullBytes = baseBytes + utf8ByteLen(cleanedArticles);
+        if (baseBytes > 550000) {
+          const extraKeys = ['customGamesConfig', 'mbtiCatImages', 'founderPhotoUrl', 'paymentQrDataUrl', 'logoDataUrl'];
+          const extraSiteConfig = {};
+          syncSiteConfig = { ...siteConfig };
+          extraKeys.forEach((k) => {
+            if (syncSiteConfig[k] !== undefined) {
+              extraSiteConfig[k] = syncSiteConfig[k];
+              delete syncSiteConfig[k];
+            }
+          });
+          await Promise.race([
+            setDoc(doc(db, 'public_site', 'site_extra_config'), {
+              extraSiteConfig,
+              updatedAt: Date.now()
+            }),
+            new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 25000))
+          ]);
+          hasExtraSiteConfig = true;
+        }
+        const fullBytes = utf8ByteLen({ siteConfig: syncSiteConfig, productsList }) + utf8ByteLen(cleanedArticles);
         if (fullBytes <= 550000) {
           await Promise.race([
             setDoc(doc(db, 'public_site', 'main_config'), {
-              siteConfig,
+              siteConfig: syncSiteConfig,
+              hasExtraSiteConfig,
               articlesList: cleanedArticles,
               articlesShardCount: 0,
               productsList,
@@ -7174,7 +7207,8 @@
                 setDoc(doc(db, 'public_site', `articles_shard_${sIdx}`), { items, updatedAt: Date.now() })
               ),
               setDoc(doc(db, 'public_site', 'main_config'), {
-                siteConfig,
+                siteConfig: syncSiteConfig,
+                hasExtraSiteConfig,
                 articlesList: [],
                 articlesShardCount: shards.length,
                 productsList,
@@ -7192,6 +7226,7 @@
       } catch (e) {
         console.warn("Firestore sync warning:", e);
         lastCloudSyncError = e?.code || e?.message || 'Lỗi kết nối Firestore';
+        window.lastCloudSyncError = lastCloudSyncError;
         if (statusEl) {
           statusEl.style.color = '#FCD34D';
           statusEl.textContent = `Lưu cục bộ thành công (Lưu ý Cloud: ${lastCloudSyncError}).`;
@@ -7761,54 +7796,70 @@
     };
 
     window.saveCMSConfig = async () => {
-      siteConfig.brandTitle = document.getElementById('cms-brand-title').value.trim() || 'Win My Mind';
-      siteConfig.bgColor = document.getElementById('cms-bg-color').value;
-      siteConfig.accentColor = document.getElementById('cms-accent-color').value;
-      siteConfig.highlightColor = document.getElementById('cms-highlight-color').value;
-      siteConfig.founderCaption = document.getElementById('cms-founder-caption').value.trim();
-      siteConfig.founderName = (document.getElementById('cms-founder-name')?.value || '').trim() || 'Nhà sáng lập Win My Mind';
-      siteConfig.founderRole = (document.getElementById('cms-founder-role')?.value || '').trim();
-      siteConfig.founderSeoKeywords = (document.getElementById('cms-founder-seo-keywords')?.value || '').trim();
-      siteConfig.founderQuote = document.getElementById('editor-founder-quote-area')?.innerHTML || siteConfig.founderQuote || '';
-      siteConfig.founderStory = document.getElementById('editor-founder-story-area')?.innerHTML || siteConfig.founderStory || '';
-      siteConfig.founderLetter = document.getElementById('editor-founder-letter-area')?.innerHTML || siteConfig.founderLetter || '';
-      siteConfig.founderManifesto = (document.getElementById('cms-founder-manifesto')?.value || '').trim();
-      siteConfig.founderPullQuote = (document.getElementById('cms-founder-pullquote')?.value || '').trim();
-      siteConfig.founderPillars = [0, 1, 2].map(i => ({
-        t: (document.getElementById(`cms-founder-p${i}-title`)?.value || '').trim(),
-        d: (document.getElementById(`cms-founder-p${i}-desc`)?.value || '').trim()
-      }));
-      siteConfig.founderTimeline = [0, 1, 2, 3].map(i => ({
-        s: (document.getElementById(`cms-founder-tl${i}-step`)?.value || '').trim(),
-        t: (document.getElementById(`cms-founder-tl${i}-title`)?.value || '').trim(),
-        d: (document.getElementById(`cms-founder-tl${i}-desc`)?.value || '').trim()
-      }));
-      siteConfig.heroTitle = document.getElementById('cms-hero-title').value.trim();
-      siteConfig.heroTitleZh = document.getElementById('cms-hero-title-zh').value.trim();
-      siteConfig.heroDesc = document.getElementById('editor-hero-desc-area').innerHTML;
-      siteConfig.heroDescZh = document.getElementById('editor-hero-desc-zh-area').innerHTML;
-      siteConfig.missionBodyVi = document.getElementById('editor-mission-vi-area').innerHTML;
-      siteConfig.missionBodyZh = document.getElementById('editor-mission-zh-area').innerHTML;
-      siteConfig.sciPanel = {
-        kicker: (document.getElementById('cms-sci-kicker')?.value || '').trim() || DEFAULT_SCI_PANEL.kicker,
-        title: (document.getElementById('cms-sci-title')?.value || '').trim() || DEFAULT_SCI_PANEL.title,
-        items: [0, 1, 2, 3].map((idx) => ({
-          title: (document.getElementById(`cms-sci-r${idx}-title`)?.value || '').trim(),
-          desc: (document.getElementById(`cms-sci-r${idx}-desc`)?.value || '').trim(),
-          value: (document.getElementById(`cms-sci-r${idx}-val`)?.value || '').trim()
-        })).filter(it => it.title || it.desc || it.value)
-      };
+      try {
+        siteConfig.brandTitle = (document.getElementById('cms-brand-title')?.value || '').trim() || siteConfig.brandTitle || 'Win My Mind';
+        siteConfig.bgColor = document.getElementById('cms-bg-color')?.value || siteConfig.bgColor;
+        siteConfig.accentColor = document.getElementById('cms-accent-color')?.value || siteConfig.accentColor;
+        siteConfig.highlightColor = document.getElementById('cms-highlight-color')?.value || siteConfig.highlightColor;
+        const founderCaptionEl = document.getElementById('cms-founder-caption');
+        if (founderCaptionEl) siteConfig.founderCaption = founderCaptionEl.value.trim();
+        siteConfig.founderName = (document.getElementById('cms-founder-name')?.value || '').trim() || 'Nhà sáng lập Win My Mind';
+        siteConfig.founderRole = (document.getElementById('cms-founder-role')?.value || '').trim();
+        siteConfig.founderSeoKeywords = (document.getElementById('cms-founder-seo-keywords')?.value || '').trim();
+        siteConfig.founderQuote = document.getElementById('editor-founder-quote-area')?.innerHTML ?? siteConfig.founderQuote ?? '';
+        siteConfig.founderStory = document.getElementById('editor-founder-story-area')?.innerHTML ?? siteConfig.founderStory ?? '';
+        siteConfig.founderLetter = document.getElementById('editor-founder-letter-area')?.innerHTML ?? siteConfig.founderLetter ?? '';
+        siteConfig.founderManifesto = (document.getElementById('cms-founder-manifesto')?.value || '').trim();
+        siteConfig.founderPullQuote = (document.getElementById('cms-founder-pullquote')?.value || '').trim();
+        siteConfig.founderPillars = [0, 1, 2].map(i => ({
+          t: (document.getElementById(`cms-founder-p${i}-title`)?.value || '').trim(),
+          d: (document.getElementById(`cms-founder-p${i}-desc`)?.value || '').trim()
+        }));
+        siteConfig.founderTimeline = [0, 1, 2, 3].map(i => ({
+          s: (document.getElementById(`cms-founder-tl${i}-step`)?.value || '').trim(),
+          t: (document.getElementById(`cms-founder-tl${i}-title`)?.value || '').trim(),
+          d: (document.getElementById(`cms-founder-tl${i}-desc`)?.value || '').trim()
+        }));
+        const heroTitleEl = document.getElementById('cms-hero-title');
+        if (heroTitleEl) siteConfig.heroTitle = heroTitleEl.value.trim();
+        const heroTitleZhEl = document.getElementById('cms-hero-title-zh');
+        if (heroTitleZhEl) siteConfig.heroTitleZh = heroTitleZhEl.value.trim();
+        const heroDescEl = document.getElementById('editor-hero-desc-area');
+        if (heroDescEl) siteConfig.heroDesc = heroDescEl.innerHTML;
+        const heroDescZhEl = document.getElementById('editor-hero-desc-zh-area');
+        if (heroDescZhEl) siteConfig.heroDescZh = heroDescZhEl.innerHTML;
+        const missionViEl = document.getElementById('editor-mission-vi-area');
+        if (missionViEl) siteConfig.missionBodyVi = missionViEl.innerHTML;
+        const missionZhEl = document.getElementById('editor-mission-zh-area');
+        if (missionZhEl) siteConfig.missionBodyZh = missionZhEl.innerHTML;
+        siteConfig.sciPanel = {
+          kicker: (document.getElementById('cms-sci-kicker')?.value || '').trim() || DEFAULT_SCI_PANEL.kicker,
+          title: (document.getElementById('cms-sci-title')?.value || '').trim() || DEFAULT_SCI_PANEL.title,
+          items: [0, 1, 2, 3].map((idx) => ({
+            title: (document.getElementById(`cms-sci-r${idx}-title`)?.value || '').trim(),
+            desc: (document.getElementById(`cms-sci-r${idx}-desc`)?.value || '').trim(),
+            value: (document.getElementById(`cms-sci-r${idx}-val`)?.value || '').trim()
+          })).filter(it => it.title || it.desc || it.value)
+        };
 
-      document.querySelectorAll('.admin-i18n-input').forEach(inp => {
-        const langKey = inp.dataset.lang;
-        const txtKey = inp.dataset.key;
-        if (langKey === 'vi') siteConfig.customI18nVi[txtKey] = inp.value;
-        if (langKey === 'zh') siteConfig.customI18nZh[txtKey] = inp.value;
-      });
+        document.querySelectorAll('.admin-i18n-input').forEach(inp => {
+          const langKey = inp.dataset.lang;
+          const txtKey = inp.dataset.key;
+          if (langKey === 'vi') siteConfig.customI18nVi[txtKey] = inp.value;
+          if (langKey === 'zh') siteConfig.customI18nZh[txtKey] = inp.value;
+        });
 
-      applySiteConfigToUI();
-      await syncPublicDataToFirestore();
-      showAdminNotice('Đã lưu & đồng bộ toàn bộ văn bản, ảnh mèo MBTI và giao diện lên trang chính!');
+        applySiteConfigToUI();
+        const synced = await syncPublicDataToFirestore();
+        if (synced) {
+          showAdminNotice('Đã lưu & đồng bộ toàn bộ văn bản, ảnh mèo MBTI và giao diện lên trang chính!');
+        } else {
+          showAdminNotice('Đã lưu trên máy, nhưng chưa đồng bộ được lên Cloud: ' + (window.lastCloudSyncError || 'Vui lòng kiểm tra kết nối hoặc đăng nhập Admin lại.'), true);
+        }
+      } catch (err) {
+        console.error('saveCMSConfig error:', err);
+        showAdminNotice('Lỗi khi lưu cấu hình: ' + (err?.message || err), true);
+      }
     };
 
     window.savePaymentSettings = async () => {
@@ -12054,6 +12105,16 @@
           if (snap.exists()) {
             const d = snap.data();
             if (d.siteConfig) siteConfig = { ...siteConfig, ...d.siteConfig };
+            if (d.hasExtraSiteConfig) {
+              try {
+                const extraSnap = await getDoc(doc(db, 'public_site', 'site_extra_config'));
+                if (extraSnap.exists() && extraSnap.data()?.extraSiteConfig) {
+                  siteConfig = { ...siteConfig, ...extraSnap.data().extraSiteConfig };
+                }
+              } catch (ex) {
+                console.warn('Could not load site_extra_config:', ex);
+              }
+            }
             if (Array.isArray(d.articlesList) && d.articlesList.length) {
               articlesList = d.articlesList;
             } else if (d.articlesShardCount > 0) {
