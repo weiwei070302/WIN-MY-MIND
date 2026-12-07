@@ -59,6 +59,11 @@ const ROUTE_SEO = {
     desc: 'Khám phá sổ tay theo dõi cảm xúc, thẻ bài nhận diện nhu cầu tâm lý và cẩm nang thực hành tại Win My Mind.',
     keywords: 'cửa hàng tâm lý, sổ tay cảm xúc, thẻ bài trị liệu, Win My Mind'
   },
+  '/founder': {
+    title: 'Nhà sáng lập Win My Mind — Câu chuyện & Sứ mệnh | Win My Mind',
+    desc: 'Tìm hiểu câu chuyện Nhà sáng lập Win My Mind — hành trình kiến tạo không gian tâm lý học chuẩn hóa, trị liệu CBT và rèn luyện Vỏ não Trước trán (PFC) dựa trên khoa học & thấu cảm.',
+    keywords: 'nhà sáng lập Win My Mind, founder Win My Mind, câu chuyện sáng lập, tâm lý học khoa học, rèn luyện vỏ não trước trán'
+  },
   '/ho-so': {
     title: 'Hồ sơ Cá nhân & Lịch sử Luyện tập | Win My Mind',
     desc: 'Theo dõi lịch sử làm thang đo tâm lý và tiến độ rèn luyện vỏ não trước trán (PFC) của bạn trên Win My Mind.',
@@ -350,6 +355,7 @@ function buildSitemapXml(origin) {
     { loc: '/bai-viet', changefreq: 'daily', priority: '0.95' },
     { loc: '/thu-vien', changefreq: 'weekly', priority: '0.85' },
     { loc: '/cua-hang', changefreq: 'weekly', priority: '0.8' },
+    { loc: '/founder', changefreq: 'monthly', priority: '0.85' },
     { loc: '/ho-so', changefreq: 'monthly', priority: '0.6' }
   ];
 

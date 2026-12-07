@@ -6445,10 +6445,25 @@
         });
       } else if (tabName === 'founder') {
         pushCleanUrl('/founder', skipUrlUpdate);
+        const fName = siteConfig.founderName || 'Nhà sáng lập Win My Mind';
+        const fRole = siteConfig.founderRole || 'Người kiến tạo không gian Tâm lý học & Rèn luyện Não bộ dựa trên Khoa học';
         updatePageSEO({
-          title: `${siteConfig.founderName || 'Nhà sáng lập'} — Win My Mind`,
-          description: siteConfig.founderRole || 'Câu chuyện Nhà sáng lập Win My Mind — Hành trình kiến tạo không gian tâm lý học và rèn luyện não bộ dựa trên khoa học.',
-          path: '/founder'
+          title: `${fName} — Nhà sáng lập Win My Mind`,
+          description: siteConfig.founderRole || 'Câu chuyện Nhà sáng lập Win My Mind — Hành trình kiến tạo không gian tâm lý học chuẩn hóa, CBT và rèn luyện vỏ não trước trán (PFC) dựa trên khoa học & thấu cảm.',
+          keywords: 'nhà sáng lập Win My Mind, founder Win My Mind, câu chuyện sáng lập, tâm lý học khoa học, rèn luyện PFC',
+          path: '/founder',
+          schema: {
+            "@context": "https://schema.org",
+            "@type": "ProfilePage",
+            "url": "https://winmymind.com/founder",
+            "mainEntity": {
+              "@type": "Person",
+              "name": fName,
+              "jobTitle": fRole,
+              "description": (siteConfig.founderStory || '').slice(0, 280),
+              "worksFor": { "@type": "Organization", "name": "Win My Mind", "url": "https://winmymind.com" }
+            }
+          }
         });
       } else if (tabName === 'store') {
         pushCleanUrl('/cua-hang', skipUrlUpdate);
