@@ -1057,6 +1057,94 @@
       padding: 28px;
       box-shadow: 0 24px 56px rgba(15, 23, 42, 0.22);
     }
+    .admin-art-stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (max-width: 760px) {
+      .admin-art-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .admin-stat-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 2px 10px rgba(36, 28, 41, 0.04);
+    }
+    .admin-stat-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+    .admin-art-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 310px;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 980px) {
+      .admin-art-layout { grid-template-columns: 1fr; }
+    }
+    .admin-panel-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 14px 16px;
+      box-shadow: 0 4px 14px rgba(36, 28, 41, 0.05);
+    }
+    .admin-cats-scroll {
+      max-height: 185px;
+      overflow-y: auto;
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 8px 10px;
+      background: #FAFAFC;
+    }
+    .admin-cat-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 4px;
+      font-size: 13.5px;
+      color: var(--text-main);
+      cursor: pointer;
+      border-radius: 6px;
+    }
+    .admin-cat-item:hover { background: #F3EFF6; }
+    .admin-cat-item input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      accent-color: #2546A6;
+      cursor: pointer;
+    }
+    .admin-cover-box {
+      border: 1.5px dashed #CBD5E1;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #F4F9FF;
+      min-height: 145px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      position: relative;
+    }
+    .admin-cover-box img {
+      width: 100%;
+      height: 160px;
+      object-fit: cover;
+      display: block;
+    }
   </style>
 </head>
 <body>
@@ -1782,82 +1870,203 @@
       </div>
 
       <!-- Admin Sub 2: Articles -->
-      <div id="admin-sub-articles" class="hidden card space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 id="art-form-heading" class="font-serif text-xl font-bold">Đăng Bài viết Tâm lý Học thuật Mới</h2>
-          <button type="button" id="art-cancel-edit-btn" class="btn-soft hidden" onclick="cancelEditArticle()">Hủy chỉnh sửa</button>
-        </div>
-        <div class="grid-2">
+      <div id="admin-sub-articles" class="hidden card space-y-5">
+        <!-- Header -->
+        <div class="flex flex-wrap items-center justify-between gap-3" style="padding-bottom:14px;border-bottom:1px solid var(--border-soft);">
           <div>
-            <label class="text-xs font-bold text-main">Tiêu đề bài viết</label>
-            <input id="art-title" type="text" class="input-field mt-1" placeholder="Tiêu đề bài viết..." oninput="onArticleTitleInput(this.value)" />
+            <h2 class="font-serif text-2xl font-bold" style="margin:0;">Quản lý bài viết</h2>
+            <p class="text-xs sm:text-sm text-muted mt-1">Tạo, chỉnh sửa, lưu nháp, hẹn giờ xuất bản và theo dõi lượt xem bài viết của bạn.</p>
           </div>
-          <div>
-            <label class="text-xs font-bold text-main">Chuyên mục</label>
-            <input id="art-cat" type="text" class="input-field mt-1" placeholder="Chuyên mục (VD: Thần kinh nhận thức)..." />
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" class="btn-primary" style="background:#2546A6;padding:8px 16px;" onclick="startNewArticleForm()">+ Viết bài mới</button>
+            <button type="button" class="btn-soft" style="padding:8px 14px;" onclick="document.getElementById('admin-art-guide').classList.toggle('hidden')">? Hướng dẫn</button>
           </div>
-        </div>
-        <div class="grid-2">
-          <div>
-            <label class="text-xs font-bold text-main">Đường dẫn URL (Slug — tự tạo từ tiêu đề, có thể sửa tay)</label>
-            <input id="art-slug" type="text" class="input-field mt-1" placeholder="vd: co-che-sinh-ly-cua-cac-roi-loan" oninput="onArticleSlugInput(this.value)" />
-            <div class="text-xs text-subtle mt-1">Link bài viết: <span id="art-slug-preview" style="font-family:monospace;">https://winmymind.com/bai-viet/...</span></div>
-          </div>
-          <div>
-            <label class="text-xs font-bold text-main">Từ khóa SEO (cách nhau bởi dấu phẩy)</label>
-            <input id="art-keywords" type="text" class="input-field mt-1" placeholder="VD: vỏ não trước trán, điều hòa cảm xúc, tâm lý học..." />
-          </div>
-        </div>
-        <div style="background:var(--bg-page);border:1px solid var(--border-soft);border-radius:10px;padding:14px;" class="space-y-3">
-          <div class="text-xs font-bold text-subtle" style="letter-spacing:0.06em;">CẤU HÌNH SEO HIỂN THỊ TRÊN GOOGLE &amp; MẠNG XÃ HỘI</div>
-          <div>
-            <label class="text-xs font-bold text-main">Meta Title (Tiêu đề SEO — để trống sẽ tự lấy theo Tiêu đề bài viết)</label>
-            <input id="art-meta-title" type="text" class="input-field mt-1" placeholder="Tiêu đề hiển thị trên kết quả tìm kiếm Google (khuyên dùng 50–60 ký tự)..." />
-          </div>
-          <div>
-            <label class="text-xs font-bold text-main">Meta Description (Mô tả SEO — để trống sẽ tự lấy theo tóm tắt/đoạn đầu)</label>
-            <textarea id="art-meta-desc" rows="2" class="input-field mt-1" placeholder="Mô tả ngắn gọn hiển thị dưới tiêu đề trên Google (khuyên dùng 140–160 ký tự)..."></textarea>
-          </div>
-        </div>
-        <div>
-          <label class="text-xs font-bold text-main">Tóm tắt ngắn gọn</label>
-          <div id="editor-art-summary" class="mt-1"></div>
-        </div>
-        <div>
-          <label class="text-xs font-bold text-main">Nội dung bài viết đầy đủ</label>
-          <div id="editor-art-body" class="mt-1"></div>
         </div>
 
-        <!-- Chinese Version Fields (Optional) -->
-        <div style="background:var(--bg-soft);border:1px solid var(--border-soft);border-radius:12px;padding:16px;" class="space-y-3">
-          <div>
-            <div class="text-xs font-bold text-subtle" style="letter-spacing:0.06em;">PHIÊN BẢN TIẾNG TRUNG (中文 — TÙY CHỌN)</div>
-            <p class="text-xs text-muted mt-1">Tự nhập nội dung tiếng Trung chuẩn xác cho bài viết. Nếu để trống ô nào, hệ thống sẽ tự động dịch khi người dùng chuyển sang 中文.</p>
-          </div>
-          <div class="grid-2">
+        <div id="admin-art-guide" class="hidden p-4 text-xs sm:text-sm space-y-1" style="background:#F0F6FF;border:1px solid #BFDBFE;border-radius:12px;color:#1E3A8A;">
+          <div><b>• Lưu nháp:</b> Lưu bài viết riêng tư để viết tiếp sau, chưa hiển thị ra trang chủ.</div>
+          <div><b>• Xem trước:</b> Xem thử bố cục bài viết y như độc giả sẽ thấy trước khi xuất bản.</div>
+          <div><b>• Đặt lịch xuất bản:</b> Chọn ngày giờ tương lai, bài viết sẽ tự động hiển thị công khai đúng thời điểm đã hẹn.</div>
+          <div><b>• Ảnh đại diện &amp; Chuyên mục:</b> Tùy chọn ảnh bìa riêng hoặc dùng ảnh Win My Mind tự tạo theo tiêu đề; tích chọn một hoặc nhiều chuyên mục.</div>
+        </div>
+
+        <!-- 4 Stat Cards -->
+        <div class="admin-art-stats">
+          <div class="admin-stat-card">
+            <div class="admin-stat-icon" style="background:#DBEAFE;color:#2563EB;">📄</div>
             <div>
-              <label class="text-xs font-bold text-main">Tiêu đề bài viết (Tiếng Trung 中文)</label>
-              <input id="art-title-zh" type="text" class="input-field mt-1" placeholder="文章标题（中文）..." />
-            </div>
-            <div>
-              <label class="text-xs font-bold text-main">Chuyên mục (Tiếng Trung 中文)</label>
-              <input id="art-cat-zh" type="text" class="input-field mt-1" placeholder="专栏分类（如：认知神经科学）..." />
+              <div class="text-xs text-muted">Đã xuất bản</div>
+              <div class="text-lg font-bold"><span id="stat-art-published">0</span> <span class="text-xs font-normal text-muted">bài</span></div>
             </div>
           </div>
-          <div>
-            <label class="text-xs font-bold text-main">Tóm tắt ngắn gọn (Tiếng Trung 中文)</label>
-            <div id="editor-art-summary-zh" class="mt-1"></div>
+          <div class="admin-stat-card">
+            <div class="admin-stat-icon" style="background:#DCFCE7;color:#16A34A;">📝</div>
+            <div>
+              <div class="text-xs text-muted">Bản nháp</div>
+              <div class="text-lg font-bold"><span id="stat-art-draft">0</span> <span class="text-xs font-normal text-muted">bài</span></div>
+            </div>
           </div>
-          <div>
-            <label class="text-xs font-bold text-main">Nội dung bài viết đầy đủ (Tiếng Trung 中文)</label>
-            <div id="editor-art-body-zh" class="mt-1"></div>
+          <div class="admin-stat-card">
+            <div class="admin-stat-icon" style="background:#FEF3C7;color:#D97706;">🕒</div>
+            <div>
+              <div class="text-xs text-muted">Hẹn giờ xuất bản</div>
+              <div class="text-lg font-bold"><span id="stat-art-scheduled">0</span> <span class="text-xs font-normal text-muted">bài</span></div>
+            </div>
+          </div>
+          <div class="admin-stat-card">
+            <div class="admin-stat-icon" style="background:#EDE9FE;color:#7C3AED;">👁️</div>
+            <div>
+              <div class="text-xs text-muted">Tổng lượt xem</div>
+              <div class="text-lg font-bold" id="stat-art-views">0</div>
+            </div>
           </div>
         </div>
 
-        <button type="button" id="art-save-btn" class="btn-primary" style="background:#0284C7;" onclick="saveNewArticle()">Đăng bài viết lên Trang chính</button>
+        <!-- 2-Column Editor + Sidebar -->
+        <div id="admin-art-editor-anchor" class="admin-art-layout">
+          <!-- Main Editor Column -->
+          <div class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 id="art-form-heading" class="font-serif text-xl font-bold">Đăng Bài viết Tâm lý Học thuật Mới</h3>
+              <button type="button" id="art-cancel-edit-btn" class="btn-soft hidden" onclick="cancelEditArticle()">Hủy chỉnh sửa</button>
+            </div>
+            <div class="grid-2">
+              <div>
+                <label class="text-xs font-bold text-main">Tiêu đề bài viết</label>
+                <input id="art-title" type="text" class="input-field mt-1" placeholder="Tiêu đề bài viết..." oninput="onArticleTitleInput(this.value)" />
+              </div>
+              <div>
+                <label class="text-xs font-bold text-main">Chuyên mục hiển thị (tự đồng bộ từ mục đã tích)</label>
+                <input id="art-cat" type="text" class="input-field mt-1" placeholder="Chuyên mục (VD: Thần kinh nhận thức)..." oninput="syncCategoryCheckboxesFromInput()" />
+              </div>
+            </div>
+            <div class="grid-2">
+              <div>
+                <label class="text-xs font-bold text-main">Đường dẫn URL (Slug — tự tạo từ tiêu đề, có thể sửa tay)</label>
+                <input id="art-slug" type="text" class="input-field mt-1" placeholder="vd: co-che-sinh-ly-cua-cac-roi-loan" oninput="onArticleSlugInput(this.value)" />
+                <div class="text-xs text-subtle mt-1">Link bài viết: <span id="art-slug-preview" style="font-family:monospace;">https://winmymind.com/bai-viet/...</span></div>
+              </div>
+              <div>
+                <label class="text-xs font-bold text-main">Từ khóa SEO (cách nhau bởi dấu phẩy)</label>
+                <input id="art-keywords" type="text" class="input-field mt-1" placeholder="VD: vỏ não trước trán, điều hòa cảm xúc, tâm lý học..." />
+              </div>
+            </div>
+            <div style="background:var(--bg-page);border:1px solid var(--border-soft);border-radius:10px;padding:14px;" class="space-y-3">
+              <div class="text-xs font-bold text-subtle" style="letter-spacing:0.06em;">CẤU HÌNH SEO HIỂN THỊ TRÊN GOOGLE &amp; MẠNG XÃ HỘI</div>
+              <div>
+                <label class="text-xs font-bold text-main">Meta Title (Tiêu đề SEO — để trống sẽ tự lấy theo Tiêu đề bài viết có dấu)</label>
+                <input id="art-meta-title" type="text" class="input-field mt-1" placeholder="Tiêu đề hiển thị trên kết quả tìm kiếm Google &amp; Facebook (khuyên dùng 50–60 ký tự)..." />
+              </div>
+              <div>
+                <label class="text-xs font-bold text-main">Meta Description (Mô tả SEO — để trống sẽ tự lấy theo tóm tắt/đoạn đầu)</label>
+                <textarea id="art-meta-desc" rows="2" class="input-field mt-1" placeholder="Mô tả ngắn gọn hiển thị dưới tiêu đề trên Google (khuyên dùng 140–160 ký tự)..."></textarea>
+              </div>
+            </div>
+            <div>
+              <label class="text-xs font-bold text-main">Tóm tắt ngắn gọn</label>
+              <div id="editor-art-summary" class="mt-1"></div>
+            </div>
+            <div>
+              <label class="text-xs font-bold text-main">Nội dung bài viết đầy đủ</label>
+              <div id="editor-art-body" class="mt-1"></div>
+            </div>
 
-        <div class="mt-6 space-y-2">
-          <h3 class="font-bold text-sm">Danh sách Bài viết hiện có</h3>
+            <!-- Chinese Version Fields (Optional) -->
+            <div style="background:var(--bg-soft);border:1px solid var(--border-soft);border-radius:12px;padding:16px;" class="space-y-3">
+              <div>
+                <div class="text-xs font-bold text-subtle" style="letter-spacing:0.06em;">PHIÊN BẢN TIẾNG TRUNG (中文 — TÙY CHỌN)</div>
+                <p class="text-xs text-muted mt-1">Tự nhập nội dung tiếng Trung chuẩn xác cho bài viết. Nếu để trống ô nào, hệ thống sẽ tự động dịch khi người dùng chuyển sang 中文.</p>
+              </div>
+              <div class="grid-2">
+                <div>
+                  <label class="text-xs font-bold text-main">Tiêu đề bài viết (Tiếng Trung 中文)</label>
+                  <input id="art-title-zh" type="text" class="input-field mt-1" placeholder="文章标题（中文）..." />
+                </div>
+                <div>
+                  <label class="text-xs font-bold text-main">Chuyên mục (Tiếng Trung 中文)</label>
+                  <input id="art-cat-zh" type="text" class="input-field mt-1" placeholder="专栏分类（如：认知神经科学）..." />
+                </div>
+              </div>
+              <div>
+                <label class="text-xs font-bold text-main">Tóm tắt ngắn gọn (Tiếng Trung 中文)</label>
+                <div id="editor-art-summary-zh" class="mt-1"></div>
+              </div>
+              <div>
+                <label class="text-xs font-bold text-main">Nội dung bài viết đầy đủ (Tiếng Trung 中文)</label>
+                <div id="editor-art-body-zh" class="mt-1"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Sidebar: Publish, Cover, Categories -->
+          <div class="space-y-4">
+            <!-- Panel 1: Xuất bản -->
+            <div class="admin-panel-card space-y-3">
+              <div class="flex items-center justify-between">
+                <h4 class="font-bold text-base" style="margin:0;">Xuất bản</h4>
+                <span id="art-current-status-badge" class="text-xs font-bold" style="padding:2px 8px;border-radius:999px;background:#DBEAFE;color:#1D4ED8;">Mới</span>
+              </div>
+              <div class="grid-2" style="gap:8px;">
+                <button type="button" class="btn-primary" style="background:#2546A6;padding:8px 10px;font-size:13px;" onclick="saveNewArticle('draft')">Lưu nháp</button>
+                <button type="button" class="btn-soft" style="padding:8px 10px;font-size:13px;" onclick="previewDraftArticle()">Xem trước</button>
+              </div>
+              <div style="background:#F8FAFC;border:1px solid var(--border-soft);border-radius:12px;padding:10px;" class="space-y-2">
+                <label class="text-xs font-bold text-main" style="display:block;">Lịch xuất bản</label>
+                <input id="art-schedule-at" type="datetime-local" class="input-field" style="font-size:12.5px;padding:7px 9px;" />
+                <p class="text-xs text-muted" style="line-height:1.4;">Theo giờ thiết bị. Chọn thời điểm rồi nhấn “Đặt lịch xuất bản”.</p>
+              </div>
+              <button type="button" id="art-save-btn" class="btn-primary" style="width:100%;background:#2546A6;padding:10px 14px;" onclick="saveNewArticle('published')">Xuất bản bài viết</button>
+              <button type="button" class="btn-soft" style="width:100%;padding:8px 14px;color:#2546A6;border-color:#BFDBFE;font-weight:700;" onclick="saveNewArticle('scheduled')">Đặt lịch xuất bản</button>
+            </div>
+
+            <!-- Panel 2: Ảnh đại diện -->
+            <div class="admin-panel-card space-y-3">
+              <h4 class="font-bold text-base" style="margin:0;">Ảnh đại diện</h4>
+              <div id="art-cover-preview" class="admin-cover-box">
+                <div class="p-4 space-y-1">
+                  <div class="text-xs font-bold" style="color:#2546A6;">Win My Mind</div>
+                  <div id="art-cover-auto-title" class="text-sm font-bold text-main">Kiến thức tâm lý học</div>
+                </div>
+              </div>
+              <p class="text-xs text-muted" style="line-height:1.45;">Nếu không chọn ảnh, bài viết dùng ảnh Win My Mind mặc định với tiêu đề bài viết.</p>
+              <input id="art-cover-input" type="file" accept="image/*" class="hidden" onchange="handleArticleCoverUpload(event)" />
+              <button type="button" class="btn-primary" style="width:100%;background:#2546A6;padding:8px 12px;font-size:13px;" onclick="document.getElementById('art-cover-input').click()">Tải ảnh đại diện từ máy</button>
+              <button type="button" id="art-cover-clear-btn" class="btn-soft hidden" style="width:100%;padding:7px 12px;font-size:12.5px;" onclick="clearArticleCover()">Xóa ảnh (dùng mặc định)</button>
+            </div>
+
+            <!-- Panel 3: Chuyên mục -->
+            <div class="admin-panel-card space-y-3">
+              <h4 class="font-bold text-base" style="margin:0;">Chuyên mục</h4>
+              <div id="art-cats-checklist" class="admin-cats-scroll"></div>
+              <div class="flex gap-2">
+                <input id="art-cat-custom-add" type="text" class="input-field" style="padding:6px 10px;font-size:12.5px;" placeholder="Thêm chuyên mục mới..." onkeydown="if(event.key==='Enter'){event.preventDefault();addCustomArticleCategory();}" />
+                <button type="button" class="btn-soft" style="padding:6px 10px;font-size:12px;white-space:nowrap;" onclick="addCustomArticleCategory()">+ Thêm</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Search & Filter Bar + Article List -->
+        <div class="mt-6 space-y-3" style="padding-top:16px;border-top:1px solid var(--border-soft);">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-bold text-base" style="margin:0;">Danh sách Bài viết hiện có</h3>
+          </div>
+          <div class="flex flex-wrap items-end gap-2 p-3" style="background:#F8FAFC;border:1px solid var(--border-soft);border-radius:14px;">
+            <div style="flex:1;min-width:200px;">
+              <label class="text-xs font-bold text-muted" style="display:block;margin-bottom:4px;">Tìm kiếm</label>
+              <input id="admin-art-search" type="text" class="input-field" style="padding:8px 12px;font-size:13px;" placeholder="Tìm bài viết theo tiêu đề, chuyên mục..." oninput="renderAdminLists()" />
+            </div>
+            <div style="min-width:175px;">
+              <label class="text-xs font-bold text-muted" style="display:block;margin-bottom:4px;">Trạng thái</label>
+              <select id="admin-art-status-filter" class="input-field" style="padding:8px 10px;font-size:13px;" onchange="renderAdminLists()">
+                <option value="all">Tất cả trạng thái</option>
+                <option value="published">Đã xuất bản</option>
+                <option value="draft">Bản nháp</option>
+                <option value="scheduled">Đặt lịch xuất bản</option>
+              </select>
+            </div>
+            <button type="button" class="btn-soft" style="padding:8px 14px;font-size:13px;" onclick="resetAdminArticleFilters()">Đặt lại</button>
+          </div>
           <div id="admin-articles-list" class="space-y-2"></div>
         </div>
       </div>
@@ -5435,6 +5644,24 @@
       return words.slice(0, maxWords).join(' ') + '…';
     }
 
+    let previewArticleObj = null;
+    const sessionViewedArticleKeys = new Set();
+
+    function getArticleEffectiveStatus(art) {
+      if (!art) return 'published';
+      const st = art.status || 'published';
+      if (st === 'draft') return 'draft';
+      if (st === 'scheduled') {
+        if (art.scheduledAt && Date.now() >= Number(art.scheduledAt)) return 'published';
+        return 'scheduled';
+      }
+      return 'published';
+    }
+
+    function isArticlePublished(art) {
+      return getArticleEffectiveStatus(art) === 'published';
+    }
+
     function renderArticles() {
       const isZh = currentLang === 'zh';
       const buildCards = (container, itemsWithIdx) => {
@@ -5446,8 +5673,10 @@
           card.style.cssText = 'cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;';
           const rawSummary = isZh ? (art.summaryZh || art.summary) : art.summary;
           const shortSummary = truncateArticleSummary(rawSummary, isZh, 85);
+          const coverHtml = art.cover ? `<img src="${art.cover}" alt="" style="width:100%;height:156px;object-fit:cover;border-radius:10px;margin-bottom:12px;" loading="lazy" />` : '';
           card.innerHTML = `
             <div>
+              ${coverHtml}
               <div class="text-xs font-bold text-subtle">${isZh ? (art.catZh || art.cat) : art.cat}</div>
               <h3 class="font-serif text-xl font-bold mt-2">${isZh ? (art.titleZh || art.title) : art.title}</h3>
               <div class="text-sm text-muted mt-2" style="line-height:1.65;">${shortSummary}</div>
@@ -5459,21 +5688,27 @@
         });
       };
 
-      const mappedAll = articlesList.map((art, realIdx) => ({ art, realIdx }));
+      const mappedAll = articlesList
+        .map((art, realIdx) => ({ art, realIdx }))
+        .filter(({ art }) => isArticlePublished(art));
       buildCards(document.getElementById('home-articles-grid'), mappedAll.slice(0, 3));
       buildCards(document.getElementById('library-articles-grid'), mappedAll);
     }
 
     function renderActiveBlogPost() {
-      const art = articlesList[activeBlogIdx] || articlesList[0];
+      const isPreview = Boolean(previewArticleObj);
+      const art = previewArticleObj || articlesList[activeBlogIdx] || articlesList[0];
       if (!art) return;
       const isZh = currentLang === 'zh';
       const container = document.getElementById('blog-post-container');
       const rawText = (isZh ? (art.bodyZh || art.body) : art.body).replace(/<[^>]+>/g, ' ');
       const words = rawText.trim().split(/\s+/).filter(Boolean).length;
       const readMins = Math.max(2, Math.ceil(words / 180));
+      const previewBanner = isPreview ? `<div style="background:#FEF3C7;border:1px solid #F59E0B;color:#78350F;padding:8px 14px;border-radius:10px;font-size:12.5px;font-weight:700;margin-bottom:14px;">👁️ Chế độ Xem trước (bài viết chưa lưu/chưa xuất bản công khai)</div>` : '';
+      const coverBanner = art.cover ? `<img src="${art.cover}" alt="" style="width:100%;max-height:360px;object-fit:cover;border-radius:14px;margin-top:16px;" />` : '';
 
       container.innerHTML = `
+        ${previewBanner}
         <div class="flex flex-wrap items-center gap-2 text-xs font-bold text-subtle">
           <span style="background:var(--bg-soft);padding:4px 12px;border-radius:999px;color:var(--accent);">${isZh ? (art.catZh || art.cat) : art.cat}</span>
           <span>•</span>
@@ -5484,6 +5719,7 @@
         <h1 class="font-serif text-3xl font-bold mt-4" style="line-height:1.22;">
           ${isZh ? (art.titleZh || art.title) : art.title}
         </h1>
+        ${coverBanner}
         <div class="text-base text-muted mt-3" style="padding-bottom:18px;border-bottom:1px solid var(--border-soft);">
           ${isZh ? (art.summaryZh || art.summary) : art.summary}
         </div>
@@ -5496,7 +5732,7 @@
       if (relatedGrid) {
         relatedGrid.innerHTML = '';
         articlesList.forEach((relArt, rIdx) => {
-          if (rIdx === activeBlogIdx) return;
+          if (rIdx === activeBlogIdx || !isArticlePublished(relArt)) return;
           const rCard = document.createElement('div');
           rCard.className = 'card';
           rCard.style.cursor = 'pointer';
@@ -5511,14 +5747,23 @@
       }
     }
 
-    window.openBlogPostPage = (idx, skipUrlUpdate = false) => {
+    window.openBlogPostPage = (idx, skipUrlUpdate = false, previewObj = null) => {
       if (currentTab !== 'blog-post') {
         prevTabBeforeBlog = currentTab || 'home';
       }
+      previewArticleObj = previewObj || null;
       const safeIdx = (idx >= 0 && idx < articlesList.length) ? idx : 0;
       activeBlogIdx = safeIdx;
-      const art = articlesList[safeIdx];
-      if (art) {
+      const art = previewArticleObj || articlesList[safeIdx];
+      if (art && !previewArticleObj) {
+        if (isArticlePublished(art)) {
+          const viewKey = art.slug || art.title || String(safeIdx);
+          if (!sessionViewedArticleKeys.has(viewKey)) {
+            sessionViewedArticleKeys.add(viewKey);
+            art.views = (Number(art.views) || 0) + 1;
+            try { localStorage.setItem('wmm_articles', JSON.stringify(articlesList)); } catch (e) {}
+          }
+        }
         recordUserHistory('articles', {
           id: art.title,
           articleIdx: safeIdx,
@@ -6914,6 +7159,131 @@
 
     let editingArticleIdx = -1;
     let articleSlugManuallyEdited = false;
+    let editingArticleCover = '';
+    const DEFAULT_ART_CATEGORIES = [
+      'Tâm lý học',
+      'Lượng giá Tâm lý',
+      'Nghiên cứu',
+      'Sức khỏe',
+      'Khoa học thần kinh',
+      'Phát triển bản thân',
+      'Gia đình & Trẻ em'
+    ];
+    let customArticleCategories = safeParseStorage('wmm_custom_art_cats', []) || [];
+
+    function getAllKnownArticleCategories() {
+      const set = new Set([...DEFAULT_ART_CATEGORIES, ...customArticleCategories]);
+      (articlesList || []).forEach(a => {
+        if (Array.isArray(a?.cats)) a.cats.forEach(c => { if (String(c).trim()) set.add(String(c).trim()); });
+        if (a?.cat) String(a.cat).split(',').forEach(c => { if (c.trim()) set.add(c.trim()); });
+      });
+      return Array.from(set);
+    }
+
+    function renderArticleCategoriesChecklist(selectedList = null) {
+      const host = document.getElementById('art-cats-checklist');
+      if (!host) return;
+      const curVal = (document.getElementById('art-cat')?.value || '').trim();
+      const selected = new Set(
+        Array.isArray(selectedList)
+          ? selectedList.map(s => String(s).trim()).filter(Boolean)
+          : curVal.split(',').map(s => s.trim()).filter(Boolean)
+      );
+      const cats = getAllKnownArticleCategories();
+      host.innerHTML = cats.map(c => {
+        const esc = c.replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+        const checked = selected.has(c) ? 'checked' : '';
+        return `
+          <label class="admin-cat-item">
+            <input type="checkbox" value="${esc}" ${checked} onchange="onArticleCatCheckboxChange()" />
+            <span>${esc}</span>
+          </label>
+        `;
+      }).join('');
+    }
+
+    window.onArticleCatCheckboxChange = () => {
+      const host = document.getElementById('art-cats-checklist');
+      const catInp = document.getElementById('art-cat');
+      if (!host || !catInp) return;
+      const checked = Array.from(host.querySelectorAll('input[type="checkbox"]:checked')).map(i => i.value);
+      catInp.value = checked.join(', ');
+    };
+
+    window.syncCategoryCheckboxesFromInput = () => {
+      renderArticleCategoriesChecklist();
+    };
+
+    window.addCustomArticleCategory = () => {
+      const inp = document.getElementById('art-cat-custom-add');
+      const val = (inp?.value || '').trim();
+      if (!val) return;
+      if (!customArticleCategories.includes(val)) {
+        customArticleCategories.push(val);
+        try { localStorage.setItem('wmm_custom_art_cats', JSON.stringify(customArticleCategories)); } catch (e) {}
+      }
+      const catInp = document.getElementById('art-cat');
+      const cur = (catInp?.value || '').split(',').map(s => s.trim()).filter(Boolean);
+      if (!cur.includes(val)) cur.push(val);
+      if (catInp) catInp.value = cur.join(', ');
+      if (inp) inp.value = '';
+      renderArticleCategoriesChecklist(cur);
+    };
+
+    function renderArticleCoverPreview() {
+      const box = document.getElementById('art-cover-preview');
+      const clrBtn = document.getElementById('art-cover-clear-btn');
+      const titleVal = (document.getElementById('art-title')?.value || '').trim() || 'Kiến thức tâm lý học';
+      if (!box) return;
+      if (editingArticleCover) {
+        box.innerHTML = `<img src="${editingArticleCover}" alt="Ảnh đại diện bài viết" />`;
+        if (clrBtn) clrBtn.classList.remove('hidden');
+      } else {
+        const esc = titleVal.replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+        box.innerHTML = `
+          <div class="p-4 space-y-1">
+            <div class="text-xs font-bold" style="color:#2546A6;">Win My Mind</div>
+            <div id="art-cover-auto-title" class="text-sm font-bold text-main">${esc}</div>
+          </div>
+        `;
+        if (clrBtn) clrBtn.classList.add('hidden');
+      }
+    }
+
+    window.handleArticleCoverUpload = (event) => {
+      const file = event?.target?.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 960;
+          const scale = img.width > maxW ? (maxW / img.width) : 1;
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          editingArticleCover = canvas.toDataURL('image/jpeg', 0.78);
+          renderArticleCoverPreview();
+          showAdminNotice('Đã tải ảnh đại diện bài viết!');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    };
+
+    window.clearArticleCover = () => {
+      editingArticleCover = '';
+      renderArticleCoverPreview();
+    };
+
+    window.startNewArticleForm = () => {
+      cancelEditArticle();
+      document.getElementById('admin-art-editor-anchor')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      document.getElementById('art-title')?.focus();
+    };
 
     function updateArticleSlugPreview(slugVal) {
       const prevEl = document.getElementById('art-slug-preview');
@@ -6924,6 +7294,10 @@
     }
 
     window.onArticleTitleInput = (val) => {
+      if (!editingArticleCover) {
+        const autoEl = document.getElementById('art-cover-auto-title');
+        if (autoEl) autoEl.textContent = val.trim() || 'Kiến thức tâm lý học';
+      }
       if (articleSlugManuallyEdited) return;
       const slugInp = document.getElementById('art-slug');
       const generated = slugifyVi(val);
@@ -6936,9 +7310,18 @@
       updateArticleSlugPreview(slugifyVi(val));
     };
 
+    function toDatetimeLocalStr(ts) {
+      if (!ts) return '';
+      const d = new Date(Number(ts));
+      if (Number.isNaN(d.getTime())) return '';
+      const pad = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
     window.cancelEditArticle = () => {
       editingArticleIdx = -1;
       articleSlugManuallyEdited = false;
+      editingArticleCover = '';
       document.getElementById('art-title').value = '';
       document.getElementById('art-cat').value = '';
       document.getElementById('art-slug').value = '';
@@ -6951,11 +7334,16 @@
       const cz = document.getElementById('art-cat-zh'); if (cz) cz.value = '';
       const sz = document.getElementById('editor-art-summary-zh-area'); if (sz) sz.innerHTML = '';
       const bz = document.getElementById('editor-art-body-zh-area'); if (bz) bz.innerHTML = '';
+      const sch = document.getElementById('art-schedule-at'); if (sch) sch.value = '';
+      const badge = document.getElementById('art-current-status-badge');
+      if (badge) { badge.textContent = 'Mới'; badge.style.background = '#DBEAFE'; badge.style.color = '#1D4ED8'; }
       updateArticleSlugPreview('');
+      renderArticleCoverPreview();
+      renderArticleCategoriesChecklist([]);
       const h = document.getElementById('art-form-heading');
       if (h) h.textContent = 'Đăng Bài viết Tâm lý Học thuật Mới';
       const btn = document.getElementById('art-save-btn');
-      if (btn) btn.textContent = 'Đăng bài viết lên Trang chính';
+      if (btn) btn.textContent = 'Xuất bản bài viết';
       const cBtn = document.getElementById('art-cancel-edit-btn');
       if (cBtn) cBtn.classList.add('hidden');
     };
@@ -6965,6 +7353,7 @@
       if (!art) return;
       editingArticleIdx = idx;
       articleSlugManuallyEdited = true;
+      editingArticleCover = art.cover || '';
       document.getElementById('art-title').value = art.title || '';
       document.getElementById('art-cat').value = art.cat || '';
       const slugVal = getArticleSlug(art, idx);
@@ -6979,19 +7368,45 @@
       const cz = document.getElementById('art-cat-zh'); if (cz) cz.value = (art.catZh && art.catZh !== art.cat) ? art.catZh : '';
       const sz = document.getElementById('editor-art-summary-zh-area'); if (sz) sz.innerHTML = (art.summaryZh && art.summaryZh !== art.summary) ? art.summaryZh : '';
       const bz = document.getElementById('editor-art-body-zh-area'); if (bz) bz.innerHTML = (art.bodyZh && art.bodyZh !== art.body) ? art.bodyZh : '';
+      const sch = document.getElementById('art-schedule-at');
+      if (sch) sch.value = art.scheduledAt ? toDatetimeLocalStr(art.scheduledAt) : '';
+      const st = getArticleEffectiveStatus(art);
+      const badge = document.getElementById('art-current-status-badge');
+      if (badge) {
+        if (st === 'draft') { badge.textContent = 'Bản nháp'; badge.style.background = '#DCFCE7'; badge.style.color = '#15803D'; }
+        else if (st === 'scheduled') { badge.textContent = 'Đặt lịch'; badge.style.background = '#FEF3C7'; badge.style.color = '#B45309'; }
+        else { badge.textContent = 'Đã xuất bản'; badge.style.background = '#DBEAFE'; badge.style.color = '#1D4ED8'; }
+      }
+      renderArticleCoverPreview();
+      renderArticleCategoriesChecklist(Array.isArray(art.cats) ? art.cats : null);
       const h = document.getElementById('art-form-heading');
       if (h) h.textContent = `Chỉnh sửa bài viết: ${art.title}`;
       const btn = document.getElementById('art-save-btn');
-      if (btn) btn.textContent = 'Cập nhật bài viết';
+      if (btn) btn.textContent = 'Cập nhật & Xuất bản';
       const cBtn = document.getElementById('art-cancel-edit-btn');
       if (cBtn) cBtn.classList.remove('hidden');
-      document.getElementById('admin-sub-articles')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      document.getElementById('admin-art-editor-anchor')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     };
 
-    window.saveNewArticle = async () => {
-      const btn = document.getElementById('art-save-btn');
-      const prevBtnText = btn ? btn.textContent : 'Đăng bài viết lên Trang chính';
+    window.previewDraftArticle = () => {
+      const title = (document.getElementById('art-title')?.value || '').trim() || 'Bản xem trước bài viết';
       const cat = (document.getElementById('art-cat')?.value || '').trim() || 'Tâm lý học';
+      const summary = document.getElementById('editor-art-summary-area')?.innerHTML || '';
+      const body = document.getElementById('editor-art-body-area')?.innerHTML || '';
+      openBlogPostPage(Math.max(0, editingArticleIdx), true, {
+        title,
+        cat,
+        cover: editingArticleCover || '',
+        summary,
+        body
+      });
+    };
+
+    window.saveNewArticle = async (targetStatus = 'published') => {
+      const btn = document.getElementById('art-save-btn');
+      const prevBtnText = btn ? btn.textContent : 'Xuất bản bài viết';
+      const cat = (document.getElementById('art-cat')?.value || '').trim() || 'Tâm lý học';
+      const cats = cat.split(',').map(s => s.trim()).filter(Boolean);
       const titleEl = document.getElementById('art-title');
       const title = (titleEl?.value || '').trim();
       const rawSlug = (document.getElementById('art-slug')?.value || '').trim();
@@ -7014,6 +7429,17 @@
         return showAdminNotice('Vui lòng nhập tiêu đề bài viết!');
       }
 
+      let scheduledAt = null;
+      if (targetStatus === 'scheduled') {
+        const schVal = (document.getElementById('art-schedule-at')?.value || '').trim();
+        const ts = schVal ? new Date(schVal).getTime() : NaN;
+        if (!schVal || Number.isNaN(ts)) {
+          document.getElementById('art-schedule-at')?.focus();
+          return showAdminNotice('Vui lòng chọn ngày giờ trong mục Lịch xuất bản!');
+        }
+        scheduledAt = ts;
+      }
+
       if (btn) {
         btn.disabled = true;
         btn.textContent = 'Đang lưu & đồng bộ lên Cloud...';
@@ -7027,6 +7453,7 @@
 
         const newObj = {
           cat,
+          cats,
           catZh,
           title,
           titleZh,
@@ -7034,6 +7461,10 @@
           keywords,
           metaTitle,
           metaDesc,
+          cover: editingArticleCover || '',
+          status: targetStatus || 'published',
+          scheduledAt: scheduledAt || null,
+          publishedAt: targetStatus === 'published' ? Date.now() : null,
           summary,
           summaryZh,
           body,
@@ -7046,10 +7477,13 @@
           articlesList[editingArticleIdx] = {
             ...old,
             ...newObj,
+            views: old.views || 0,
+            publishedAt: newObj.publishedAt || old.publishedAt || null,
             catZh: catZh || ((old.catZh && old.catZh !== old.cat) ? old.catZh : ''),
             titleZh: titleZh || ((old.titleZh && old.titleZh !== old.title) ? old.titleZh : '')
           };
         } else {
+          newObj.views = 0;
           articlesList.unshift(newObj);
         }
 
@@ -7059,17 +7493,22 @@
         renderArticles();
         renderAdminLists();
         const synced = await syncPublicDataToFirestore();
+        const actionMsg = targetStatus === 'draft'
+          ? 'Đã lưu bản nháp'
+          : targetStatus === 'scheduled'
+            ? 'Đã đặt lịch xuất bản'
+            : (wasEditing ? 'Đã cập nhật & xuất bản' : 'Đã xuất bản bài viết mới');
         if (synced) {
-          showAdminNotice(wasEditing ? `Đã cập nhật & đồng bộ bài viết (/bai-viet/${slug})!` : `Đã đăng & đồng bộ bài viết mới (/bai-viet/${slug})!`);
+          showAdminNotice(`${actionMsg} (/bai-viet/${slug})!`);
           cancelEditArticle();
         } else {
-          showAdminNotice('Đã lưu tạm trên trình duyệt nhưng CHƯA đồng bộ được lên Cloud (có thể do mạng yếu hoặc ảnh dán trong bài quá nặng > 1MB).');
+          showAdminNotice(`${actionMsg} trên trình duyệt (chưa đồng bộ được lên Cloud).`);
         }
       } finally {
         if (btn) {
           btn.disabled = false;
-          if (editingArticleIdx >= 0) btn.textContent = 'Cập nhật bài viết';
-          else btn.textContent = prevBtnText.includes('Đang lưu') ? 'Đăng bài viết lên Trang chính' : prevBtnText;
+          if (editingArticleIdx >= 0) btn.textContent = 'Cập nhật & Xuất bản';
+          else btn.textContent = prevBtnText.includes('Đang lưu') ? 'Xuất bản bài viết' : prevBtnText;
         }
       }
     };
@@ -7191,7 +7630,38 @@
       showAdminNotice('Đã lưu mã xác minh Google Search Console!');
     };
 
+    window.resetAdminArticleFilters = () => {
+      const s = document.getElementById('admin-art-search');
+      const f = document.getElementById('admin-art-status-filter');
+      if (s) s.value = '';
+      if (f) f.value = 'all';
+      renderAdminLists();
+    };
+
     function renderAdminLists() {
+      // Update 4 Stat Cards
+      let pubCount = 0, draftCount = 0, schCount = 0, totalViews = 0;
+      articlesList.forEach(a => {
+        const st = getArticleEffectiveStatus(a);
+        if (st === 'draft') draftCount++;
+        else if (st === 'scheduled') schCount++;
+        else pubCount++;
+        totalViews += (Number(a?.views) || 0);
+      });
+      const elPub = document.getElementById('stat-art-published');
+      const elDraft = document.getElementById('stat-art-draft');
+      const elSch = document.getElementById('stat-art-scheduled');
+      const elViews = document.getElementById('stat-art-views');
+      if (elPub) elPub.textContent = pubCount;
+      if (elDraft) elDraft.textContent = draftCount;
+      if (elSch) elSch.textContent = schCount;
+      if (elViews) elViews.textContent = totalViews.toLocaleString('vi-VN');
+
+      const checklistEl = document.getElementById('art-cats-checklist');
+      if (checklistEl && !checklistEl.children.length) {
+        renderArticleCategoriesChecklist();
+      }
+
       const aBox = document.getElementById('admin-articles-list');
       if (aBox) {
         const lastDel = deletedArticlesHistory.length ? deletedArticlesHistory[deletedArticlesHistory.length - 1] : null;
@@ -7207,13 +7677,42 @@
             </div>
           </div>
         ` : '';
-        aBox.innerHTML = undoBannerHtml + articlesList.map((a, i) => {
+
+        const q = (document.getElementById('admin-art-search')?.value || '').trim().toLowerCase();
+        const statusFilter = document.getElementById('admin-art-status-filter')?.value || 'all';
+        const filtered = articlesList
+          .map((a, i) => ({ a, i, st: getArticleEffectiveStatus(a) }))
+          .filter(({ a, st }) => {
+            if (statusFilter !== 'all' && st !== statusFilter) return false;
+            if (q) {
+              const hay = `${a.title || ''} ${a.cat || ''} ${a.keywords || ''}`.toLowerCase();
+              if (!hay.includes(q)) return false;
+            }
+            return true;
+          });
+
+        const rowsHtml = filtered.length ? filtered.map(({ a, i, st }) => {
           const slug = getArticleSlug(a, i);
+          const badgeHtml = st === 'draft'
+            ? `<span style="background:#DCFCE7;color:#15803D;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;">Bản nháp</span>`
+            : st === 'scheduled'
+              ? `<span style="background:#FEF3C7;color:#B45309;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;">Hẹn giờ: ${toDatetimeLocalStr(a.scheduledAt).replace('T', ' ')}</span>`
+              : `<span style="background:#DBEAFE;color:#1D4ED8;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;">Đã xuất bản</span>`;
+          const thumbHtml = a.cover
+            ? `<img src="${a.cover}" alt="" style="width:46px;height:46px;object-fit:cover;border-radius:8px;flex-shrink:0;" />`
+            : '';
           return `
             <div class="flex flex-wrap items-center justify-between gap-2 p-3" style="background:var(--bg-soft);border-radius:12px;">
-              <div style="min-width:0;flex:1;">
-                <div class="text-sm font-semibold">${a.title}</div>
-                <div class="text-xs text-subtle" style="font-family:monospace;">/bai-viet/${slug}</div>
+              <div class="flex items-center gap-3" style="min-width:0;flex:1;">
+                ${thumbHtml}
+                <div style="min-width:0;flex:1;">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-sm font-semibold">${a.title}</span>
+                    ${badgeHtml}
+                    <span class="text-xs text-muted">👁️ ${(Number(a.views) || 0).toLocaleString('vi-VN')}</span>
+                  </div>
+                  <div class="text-xs text-subtle mt-1" style="font-family:monospace;">/bai-viet/${slug} · ${a.cat || 'Tâm lý học'}</div>
+                </div>
               </div>
               <div class="flex items-center gap-2">
                 <button type="button" class="btn-soft" style="padding:4px 10px;" onclick="openBlogPostPage(${i})">Xem</button>
@@ -7222,7 +7721,9 @@
               </div>
             </div>
           `;
-        }).join('');
+        }).join('') : `<div class="p-4 text-center text-sm text-muted" style="background:var(--bg-soft);border-radius:12px;">Không tìm thấy bài viết nào phù hợp bộ lọc.</div>`;
+
+        aBox.innerHTML = undoBannerHtml + rowsHtml;
       }
       const pBox = document.getElementById('admin-products-list');
       if (pBox) {

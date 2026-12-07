@@ -256,7 +256,7 @@ let cachedArticles = [];
 let lastArticlesFetchTs = 0;
 let inflightArticlesPromise = null;
 
-function fetchJsonGet(url, timeoutMs = 2500) {
+function fetchJsonGet(url, timeoutMs = 4000) {
   return new Promise((resolve) => {
     const req = https.get(url, { timeout: timeoutMs }, (resp) => {
       if (resp.statusCode !== 200) {
@@ -284,7 +284,7 @@ function fetchFirestoreArticles() {
   if (inflightArticlesPromise) return inflightArticlesPromise;
   inflightArticlesPromise = (async () => {
     try {
-      const parsed = await fetchJsonGet(FIRESTORE_DOC_URL, 2500);
+      const parsed = await fetchJsonGet(FIRESTORE_DOC_URL, 4000);
       if (!parsed || !parsed.fields) return cachedArticles;
       const listVal = parsed.fields.articlesList;
       const decoded = decodeFirestoreVal(listVal);
@@ -587,10 +587,15 @@ const server = http.createServer(async (req, res) => {
     }
     let matchedArticle = null;
     if (filePath === INDEX_PATH && pathname.startsWith('/bai-viet/')) {
-      const rawSlug = pathname.slice('/bai-viet/'.length).replace(/\/+$/, '');
+      let rawSlug = pathname.slice('/bai-viet/'.length).replace(/\/+$/, '');
+      try { rawSlug = decodeURIComponent(rawSlug); } catch (e) {}
       if (rawSlug) {
-        const articles = await getArticlesCached();
+        let articles = await getArticlesCached();
         matchedArticle = findArticleBySlug(articles, rawSlug);
+        if (!matchedArticle) {
+          articles = await fetchFirestoreArticles();
+          matchedArticle = findArticleBySlug(articles, rawSlug);
+        }
       }
     }
     fs.readFile(filePath, (readErr, data) => {
