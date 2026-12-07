@@ -7562,8 +7562,10 @@
       }
     }
 
+    let isSyncingPublicData = false;
     async function syncPublicDataToFirestore() {
       lastCloudSyncError = '';
+      isSyncingPublicData = true;
       const cleanedArticles = cleanArticlesForStorage(articlesList);
       try {
         localStorage.setItem('wmm_site_config', JSON.stringify(siteConfig));
@@ -7571,6 +7573,7 @@
         localStorage.setItem('wmm_products', JSON.stringify(productsList));
       } catch (e) {}
       if (!db || !fbFirestoreMod) {
+        isSyncingPublicData = false;
         lastCloudSyncError = 'Chưa kết nối được Cloud Firestore';
         window.lastCloudSyncError = lastCloudSyncError;
         return false;
@@ -7676,16 +7679,19 @@
               ...extraChunkWrites,
               ...shards.map((items, sIdx) =>
                 setDoc(doc(db, 'public_site', `articles_shard_${sIdx}`), { items, updatedAt: Date.now() })
-              ),
-              setDoc(doc(db, 'public_site', 'main_config'), {
-                siteConfig: syncSiteConfig,
-                hasExtraSiteConfig,
-                articlesList: [],
-                articlesShardCount: shards.length,
-                productsList,
-                updatedAt: Date.now()
-              }, { merge: true })
+              )
             ]),
+            new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 25000))
+          ]);
+          await Promise.race([
+            setDoc(doc(db, 'public_site', 'main_config'), {
+              siteConfig: syncSiteConfig,
+              hasExtraSiteConfig,
+              articlesList: [],
+              articlesShardCount: shards.length,
+              productsList,
+              updatedAt: Date.now()
+            }, { merge: true }),
             new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 25000))
           ]);
         }
@@ -7703,6 +7709,8 @@
           statusEl.textContent = `Lưu cục bộ thành công (Lưu ý Cloud: ${lastCloudSyncError}).`;
         }
         return false;
+      } finally {
+        isSyncingPublicData = false;
       }
     }
 
@@ -12607,6 +12615,7 @@
       if (db && fbFirestoreMod) {
         const { doc, getDoc, onSnapshot } = fbFirestoreMod;
         onSnapshot(doc(db, 'public_site', 'main_config'), async (snap) => {
+          if (isSyncingPublicData || snap.metadata?.hasPendingWrites) return;
           const statusEl = document.getElementById('cloud-sync-status');
           if (snap.exists()) {
             const d = snap.data();
