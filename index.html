@@ -994,6 +994,44 @@
       transition: width 0.25s;
     }
 
+    /* Interactive Blinking Brain Map */
+    @keyframes brainBlinkGlow {
+      0%, 100% { fill-opacity: 0.42; filter: drop-shadow(0 0 4px rgba(245, 158, 11, 0.35)); }
+      50% { fill-opacity: 0.92; filter: drop-shadow(0 0 12px rgba(245, 158, 11, 0.85)); }
+    }
+    @keyframes brainBeaconPulse {
+      0% { transform: scale(0.9); opacity: 0.95; }
+      50% { transform: scale(1.65); opacity: 0.25; }
+      100% { transform: scale(0.9); opacity: 0.95; }
+    }
+    @keyframes brainDotFlash {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.25; }
+    }
+    .brain-lobe-idle {
+      fill-opacity: 0.38;
+      stroke-width: 2;
+      transition: all 0.25s;
+    }
+    .brain-lobe-active {
+      fill-opacity: 0.65;
+      stroke-width: 2.4;
+      animation: brainBlinkGlow 1.05s ease-in-out infinite;
+    }
+    .brain-beacon-ring {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: brainBeaconPulse 1.05s ease-in-out infinite;
+    }
+    .brain-live-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: #EF4444;
+      animation: brainDotFlash 0.9s ease-in-out infinite;
+    }
+
     /* Floating AI Button & Drawer */
     .ai-fab {
       position: fixed;
@@ -1561,6 +1599,9 @@
 
       <!-- Game Arena -->
       <div id="pfc-game-arena" class="card" style="min-height:340px;display:flex;align-items:center;justify-content:center;"></div>
+
+      <!-- Interactive Brain Region Map & Analysis -->
+      <div id="pfc-brain-map-card" class="card space-y-3"></div>
 
       <!-- Level Competency Analysis -->
       <div id="pfc-level-analysis-card" class="card space-y-4"></div>
@@ -8112,6 +8153,8 @@
     let activeGameTimers = [];
     let hudTimerInterval = null;
 
+    let pfcBrainPlaying = false;
+
     function clearAllGameTimers() {
       activeGameTimers.forEach(t => clearTimeout(t));
       activeGameTimers = [];
@@ -8119,6 +8162,226 @@
         clearInterval(hudTimerInterval);
         hudTimerInterval = null;
       }
+    }
+
+    const PFC_BRAIN_REGIONS = {
+      dlpfc: {
+        nameVi: 'Vỏ não Trước trán Lưng-bên (DLPFC)',
+        nameZh: '背外侧前额叶皮层 (DLPFC)',
+        roleVi: 'Ghi nhớ tạm thời, lập kế hoạch & giữ tập trung',
+        roleZh: '工作记忆、计划与专注保持',
+        color: '#8B5CF6',
+        cx: 112, cy: 86
+      },
+      acc: {
+        nameVi: 'Vỏ não Đai trước (ACC)',
+        nameZh: '前扣带回皮层 (ACC)',
+        roleVi: 'Phát hiện xung đột, sửa sai & cảnh báo nhầm lẫn',
+        roleZh: '冲突监测与错误察觉',
+        color: '#F59E0B',
+        cx: 158, cy: 96
+      },
+      vlpfc: {
+        nameVi: 'Vỏ não Trước trán Dưới (VLPFC / rIFG)',
+        nameZh: '腹外侧前额叶 (VLPFC / rIFG)',
+        roleVi: 'Kiềm chế xung động, thắng phanh phản xạ bốc đồng',
+        roleZh: '冲动抑制与刹车控制',
+        color: '#EF4444',
+        cx: 88, cy: 130
+      },
+      parietal: {
+        nameVi: 'Thùy Đỉnh Sau (PPC)',
+        nameZh: '后顶叶皮层 (PPC)',
+        roleVi: 'Định vị không gian, quét mắt & chú ý thị giác',
+        roleZh: '空间定位与视觉注意扫描',
+        color: '#0EA5E9',
+        cx: 222, cy: 76
+      },
+      occipital: {
+        nameVi: 'Thùy Chẩm (Vỏ Thị giác)',
+        nameZh: '枕叶视觉皮层',
+        roleVi: 'Nhận diện nhanh hình ảnh, con số & màu sắc',
+        roleZh: '快速视觉识别与数字/颜色感知',
+        color: '#10B981',
+        cx: 274, cy: 132
+      },
+      bg: {
+        nameVi: 'Hạch nền & Vùng Vận động Bổ sung (SMA)',
+        nameZh: '基底节与辅助运动区 (SMA)',
+        roleVi: 'Chuyển đổi quy tắc nhanh & phối hợp hành động',
+        roleZh: '规则切换与动作协调',
+        color: '#EC4899',
+        cx: 162, cy: 140
+      }
+    };
+
+    const PFC_SUBGAME_BRAIN_MAP = {
+      wm_nback: {
+        regions: ['dlpfc', 'parietal'],
+        summaryVi: 'Vòng N-Back kích hoạt mạnh <b>Vỏ não Trước trán Lưng-bên (DLPFC)</b> để giữ và cập nhật thông tin vừa thấy, phối hợp cùng <b>Thùy Đỉnh</b> để ghi nhớ vị trí không gian.',
+        benefitVi: 'Giúp nhớ vị trí đồ vật, giữ mạch câu chuyện khi trò chuyện và hạn chế quên việc vừa định làm.',
+        summaryZh: 'N-Back 激活<b>背外侧前额叶 (DLPFC)</b> 持续更新工作记忆，并协同<b>后顶叶皮层</b>记录空间位置。',
+        benefitZh: '有助于记住日常物品位置，减少转身忘事。',
+        ref: 'Owen et al. (2005), Human Brain Mapping'
+      },
+      wm_corsi: {
+        regions: ['parietal', 'dlpfc'],
+        summaryVi: 'Chuỗi khối Corsi rèn luyện mạng lưới <b>Thùy Đỉnh – Trước trán phải</b>, chuyên xử lý trí nhớ thị giác–không gian theo đúng trình tự thời gian.',
+        benefitVi: 'Hỗ trợ nhớ đường đi, sắp xếp trình tự các bước nấu ăn, uống thuốc hay thao tác hằng ngày.',
+        summaryZh: 'Corsi 积木训练<b>右侧顶叶–前额叶</b>空间工作记忆网络，强化按顺序回忆空间路径的能力。',
+        benefitZh: '提升空间方向感与按步骤做事的条理性。',
+        ref: 'Toepper et al. (2010), NeuroImage'
+      },
+      inh_flanker: {
+        regions: ['acc', 'dlpfc'],
+        summaryVi: 'Bài tập Flanker kích hoạt <b>Vỏ não Đai trước (ACC)</b> để phát hiện mũi tên gây nhiễu hai bên và nhờ <b>DLPFC</b> khóa chặt sự chú ý vào mục tiêu chính giữa.',
+        benefitVi: 'Giúp tập trung giữa môi trường ồn ào, không bị xao nhãng bởi lời nói hay hình ảnh xung quanh.',
+        summaryZh: 'Flanker 激活<b>前扣带回 (ACC)</b> 监测两侧干扰箭头冲突，并由 <b>DLPFC</b> 锁定中心目标。',
+        benefitZh: '增强抗干扰能力，在嘈杂环境中保持专注。',
+        ref: 'Botvinick et al. (2001), Psychological Review'
+      },
+      inh_stroop: {
+        regions: ['acc', 'vlpfc'],
+        summaryVi: 'Stroop tạo xung đột giữa nghĩa chữ và màu sắc, kích thích <b>Vỏ não Đai trước (ACC)</b> phát hiện mâu thuẫn và <b>VLPFC</b> kìm nén thói quen đọc chữ tự động.',
+        benefitVi: 'Tăng khả năng bình tĩnh suy xét trước khi phản ứng, tránh làm theo thói quen máy móc.',
+        summaryZh: 'Stroop 通过词义与颜色的冲突激活 <b>ACC</b> 与 <b>VLPFC</b>，抑制自动化阅读冲动。',
+        benefitZh: '帮助在决策前保持冷静思考，减少惯性失误。',
+        ref: 'MacDonald et al. (2000), Science'
+      },
+      inh_gonogo: {
+        regions: ['vlpfc', 'bg'],
+        summaryVi: 'Go / No-Go rèn trực tiếp "bộ thắng phanh" của não tại <b>Vỏ não Trước trán Dưới (rIFG/VLPFC)</b> kết nối với <b>Hạch nền</b> để dừng tay kịp lúc khi thấy tín hiệu đỏ.',
+        benefitVi: 'Kiểm soát phản xạ bốc đồng, tăng sự điềm tĩnh trong giao tiếp và xử lý tình huống bất ngờ.',
+        summaryZh: 'Go/No-Go 直接训练大脑“刹车中枢”<b>右侧腹外侧前额叶 (rIFG)</b> 与<b>基底节</b>抑制通路。',
+        benefitZh: '强化冲动控制，遇到突发情况能及时收手。',
+        ref: 'Aron et al. (2004), Trends in Cognitive Sciences'
+      },
+      spd_schulte: {
+        regions: ['occipital', 'parietal', 'dlpfc'],
+        summaryVi: 'Bảng Schulte kết nối <b>Vỏ Thị giác (Thùy Chẩm)</b>, <b>Thùy Đỉnh</b> và <b>DLPFC</b> để mở rộng tầm nhìn ngoại vi và quét tìm con số liên tục không sót.',
+        benefitVi: 'Cải thiện tốc độ đọc sách báo, quan sát toàn cảnh và phản ứng mắt–tay nhanh nhạy hơn.',
+        summaryZh: '舒尔特方格联动<b>枕叶视觉区</b>、<b>顶叶</b>与 <b>DLPFC</b>，拓展周边视野与快速视觉搜索。',
+        benefitZh: '提高阅读速度、视野广度与手眼协调。',
+        ref: 'Corbetta & Shulman (2002), Nature Reviews Neuroscience'
+      },
+      flx_tmt: {
+        regions: ['dlpfc', 'parietal'],
+        summaryVi: 'Nối điểm luân phiên Số – Chữ (1→A→2→B) đòi hỏi <b>DLPFC</b> liên tục chuyển kênh giữa 2 hệ thống ký hiệu và <b>Thùy Đỉnh</b> định vị điểm tiếp theo.',
+        benefitVi: 'Giúp đầu óc linh hoạt khi phải xử lý song song nhiều việc hoặc chuyển đổi chủ đề nhanh.',
+        summaryZh: 'TMT-B 数字字母交替连线需要 <b>DLPFC</b> 不断切换规则通道，并由<b>顶叶</b>定位下一个目标。',
+        benefitZh: '增强多任务切换时的思维敏捷度。',
+        ref: 'Zakzanis et al. (2005), Neuropsychologia'
+      },
+      flx_switch: {
+        regions: ['dlpfc', 'bg', 'acc'],
+        summaryVi: 'Chuyển đổi quy tắc Chẵn/Lẻ & In/Thường huy động bộ ba <b>DLPFC – Hạch nền – ACC</b> để xóa quy tắc cũ và nạp quy tắc mới chỉ trong tích tắc.',
+        benefitVi: 'Giảm tính cứng nhắc trong tư duy, thích nghi nhẹ nhàng khi kế hoạch hoặc thói quen thay đổi.',
+        summaryZh: '规则切换任务动员 <b>DLPFC – 基底节 – ACC</b> 回路，快速清除旧规则并切换新指令。',
+        benefitZh: '减少思维定势，面对变化时更从容灵活。',
+        ref: 'Monsell (2003); Braver et al. (2003), Neuron'
+      }
+    };
+
+    function renderPFCBrainMap(isPlaying = pfcBrainPlaying) {
+      pfcBrainPlaying = Boolean(isPlaying);
+      const card = document.getElementById('pfc-brain-map-card');
+      if (!card) return;
+      const isZh = currentLang === 'zh';
+      const info = PFC_SUBGAME_BRAIN_MAP[activeSubGame] || PFC_SUBGAME_BRAIN_MAP.wm_nback;
+      const activeSet = new Set(info.regions || []);
+      const subObj = (pfcPillars[activePillar]?.subs || []).find(x => x.id === activeSubGame);
+      const roundTitle = subObj ? (isZh ? subObj.nameZh : subObj.nameVi) : '';
+
+      const lobeClass = (key) => activeSet.has(key)
+        ? (pfcBrainPlaying ? 'brain-lobe-active' : 'brain-lobe-idle')
+        : '';
+
+      const lobeStyle = (key, baseFill) => {
+        const reg = PFC_BRAIN_REGIONS[key];
+        if (!activeSet.has(key)) return `fill:${baseFill};fill-opacity:0.25;stroke:#C7BDD0;stroke-width:1.4;`;
+        return `fill:${reg.color};stroke:${reg.color};`;
+      };
+
+      const beaconsHtml = (info.regions || []).map(key => {
+        const reg = PFC_BRAIN_REGIONS[key];
+        if (!reg) return '';
+        if (pfcBrainPlaying) {
+          return `
+            <g>
+              <circle cx="${reg.cx}" cy="${reg.cy}" r="14" fill="${reg.color}" fill-opacity="0.28" class="brain-beacon-ring" />
+              <circle cx="${reg.cx}" cy="${reg.cy}" r="6.5" fill="${reg.color}" stroke="#FFFFFF" stroke-width="2" />
+            </g>
+          `;
+        }
+        return `<circle cx="${reg.cx}" cy="${reg.cy}" r="5.5" fill="${reg.color}" stroke="#FFFFFF" stroke-width="2" />`;
+      }).join('');
+
+      const badgesHtml = (info.regions || []).map(key => {
+        const reg = PFC_BRAIN_REGIONS[key];
+        if (!reg) return '';
+        return `
+          <div style="display:flex;align-items:flex-start;gap:8px;background:#FAF8FB;border:1px solid #EAE2EE;border-left:4px solid ${reg.color};border-radius:10px;padding:8px 10px;">
+            <span style="display:inline-block;width:10px;height:10px;border-radius:999px;background:${reg.color};margin-top:4px;flex-shrink:0;${pfcBrainPlaying ? 'animation:brainDotFlash 0.9s infinite;' : ''}"></span>
+            <div>
+              <div style="font-size:12.5px;font-weight:700;color:#3B2B42;">${isZh ? reg.nameZh : reg.nameVi}</div>
+              <div style="font-size:12px;color:#5A4B66;">${isZh ? reg.roleZh : reg.roleVi}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      card.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="text-xs font-bold text-subtle" style="letter-spacing:0.08em;">
+              ${isZh ? '🧠 大脑激活实时图谱' : '🧠 BẢN ĐỒ NÃO BỘ — VÙNG NÃO ĐANG TẬP LUYỆN'}
+            </div>
+            <h3 class="font-serif text-lg font-bold mt-0.5" style="color:#3B2B42;">${roundTitle}</h3>
+          </div>
+          <div style="display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:999px;font-size:12px;font-weight:700;${pfcBrainPlaying ? 'background:#FEF2F2;color:#B91C1C;border:1px solid #FECACA;' : 'background:#F3EEF7;color:#5D4A68;border:1px solid #DFCFE4;'}">
+            ${pfcBrainPlaying
+              ? `<span class="brain-live-dot"></span> ${isZh ? '正在激活对应脑区' : 'Đang sáng đèn vùng não hoạt động'}`
+              : `<span>💡</span> ${isZh ? '开始训练后将闪烁提示' : 'Sẽ chớp đèn khi bạn bắt đầu tập'}`}
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;align-items:center;">
+          <div style="background:linear-gradient(145deg,#FBF9FC 0%,#F3EEF7 100%);border:1px solid #E6DCEB;border-radius:16px;padding:12px;text-align:center;">
+            <svg viewBox="0 0 340 230" style="width:100%;max-width:320px;display:block;margin:0 auto;" aria-label="Sơ đồ các vùng não bộ đang hoạt động">
+              <!-- Brain stem & Cerebellum -->
+              <path d="M192,168 C205,168 232,170 245,184 C252,192 246,208 228,210 C210,212 192,202 186,188 Z" fill="#E5DFEA" stroke="#BFB4C9" stroke-width="1.5" />
+              <path d="M168,168 C176,186 178,204 176,218 L194,218 C194,202 192,185 188,168 Z" fill="#DFD8E6" stroke="#BFB4C9" stroke-width="1.5" />
+              <!-- Outer Brain Silhouette -->
+              <path d="M58,136 C46,112 54,74 82,54 C110,32 152,24 196,30 C244,36 286,66 296,108 C302,134 290,164 264,172 C240,178 214,168 188,168 C166,168 152,158 136,158 C108,162 72,160 58,136 Z" fill="#FFFFFF" stroke="#9F8FB0" stroke-width="2" />
+              <!-- DLPFC (Upper/Mid Frontal) -->
+              <path id="brain-lobe-dlpfc" class="${lobeClass('dlpfc')}" style="${lobeStyle('dlpfc', '#E9D5FF')}" d="M68,94 C78,66 106,46 146,40 L152,102 C122,106 94,106 68,94 Z" />
+              <!-- VLPFC (Lower Frontal) -->
+              <path id="brain-lobe-vlpfc" class="${lobeClass('vlpfc')}" style="${lobeStyle('vlpfc', '#FECACA')}" d="M60,132 C56,116 60,104 68,94 C94,106 122,106 138,118 C134,142 114,156 84,152 C70,150 64,142 60,132 Z" />
+              <!-- ACC (Anterior Cingulate) -->
+              <path id="brain-lobe-acc" class="${lobeClass('acc')}" style="${lobeStyle('acc', '#FDE68A')}" d="M146,40 C166,38 184,42 194,54 C186,86 178,108 152,118 C144,106 142,74 146,40 Z" />
+              <!-- Parietal (Upper Back) -->
+              <path id="brain-lobe-parietal" class="${lobeClass('parietal')}" style="${lobeStyle('parietal', '#BAE6FD')}" d="M194,54 C230,44 268,62 286,96 C258,106 226,110 192,104 C188,86 190,68 194,54 Z" />
+              <!-- Occipital (Back) -->
+              <path id="brain-lobe-occipital" class="${lobeClass('occipital')}" style="${lobeStyle('occipital', '#A7F3D0')}" d="M244,104 C264,100 282,98 292,110 C296,134 286,160 262,166 C244,168 232,152 234,126 Z" />
+              <!-- Basal Ganglia / SMA (Central Subcortical) -->
+              <ellipse id="brain-lobe-bg" class="${lobeClass('bg')}" style="${lobeStyle('bg', '#FBCFE8')}" cx="164" cy="140" rx="28" ry="18" />
+              <!-- Subtle anatomical sulci lines -->
+              <path d="M98,66 Q116,80 110,96 M160,64 Q176,78 170,96 M218,66 Q236,80 228,96 M256,120 Q270,132 262,146" fill="none" stroke="#8C7A9B" stroke-width="1.2" stroke-opacity="0.4" stroke-linecap="round" />
+              <!-- Front / Back Orientation labels -->
+              <text x="48" y="218" font-size="10.5" font-weight="700" fill="#6E5A7A">${isZh ? '← 前额 (面朝左)' : '← Trán (Mặt hướng trái)'}</text>
+              <text x="234" y="218" font-size="10.5" font-weight="700" fill="#6E5A7A">${isZh ? '后脑 →' : 'Sau gáy →'}</text>
+              ${beaconsHtml}
+            </svg>
+          </div>
+          <div class="space-y-2.5">
+            <div class="space-y-1.5">${badgesHtml}</div>
+            <div style="font-size:13px;color:#3B2B42;line-height:1.55;background:#FFFFFF;border:1px solid #EAE2EE;border-radius:12px;padding:10px 12px;" class="space-y-1">
+              <div>${isZh ? info.summaryZh : info.summaryVi}</div>
+              <div style="color:#065F46;"><b>✨ ${isZh ? '现实益处：' : 'Lợi ích đời thực:'}</b> ${isZh ? info.benefitZh : info.benefitVi}</div>
+              <div style="font-size:11.5px;color:#7A6B85;">📚 ${info.ref}</div>
+            </div>
+          </div>
+        </div>
+      `;
     }
 
     function getLevelScores(lvl) {
@@ -8584,6 +8847,7 @@
           </div>
         </div>
       `;
+      renderPFCBrainMap(false);
     }
 
     function buildHudHtml(curStep, totalSteps, correctCount, elapsedSec) {
@@ -8764,6 +9028,7 @@
 
     window.startActiveSubGame = () => {
       clearAllGameTimers();
+      renderPFCBrainMap(true);
       const arena = document.getElementById('pfc-game-arena');
       const isZh = currentLang === 'zh';
       const lvl = pfcProgress.currentLevel || 1;
