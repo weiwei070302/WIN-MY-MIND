@@ -6536,7 +6536,18 @@
       });
     }
 
+    let lastCloudSyncError = '';
+
+    function utf8ByteLen(val) {
+      try {
+        return new TextEncoder().encode(typeof val === 'string' ? val : JSON.stringify(val)).length;
+      } catch (e) {
+        return String(typeof val === 'string' ? val : JSON.stringify(val)).length * 2;
+      }
+    }
+
     async function syncPublicDataToFirestore() {
+      lastCloudSyncError = '';
       const cleanedArticles = cleanArticlesForStorage(articlesList);
       try {
         localStorage.setItem('wmm_site_config', JSON.stringify(siteConfig));
@@ -6547,9 +6558,9 @@
       const statusEl = document.getElementById('cloud-sync-status');
       try {
         const { doc, setDoc } = fbFirestoreMod;
-        const baseSize = JSON.stringify({ siteConfig, productsList }).length;
-        const fullSize = baseSize + JSON.stringify(cleanedArticles).length;
-        if (fullSize <= 850000) {
+        const baseBytes = utf8ByteLen({ siteConfig, productsList });
+        const fullBytes = baseBytes + utf8ByteLen(cleanedArticles);
+        if (fullBytes <= 550000) {
           await Promise.race([
             setDoc(doc(db, 'public_site', 'main_config'), {
               siteConfig,
@@ -6561,14 +6572,14 @@
             new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 25000))
           ]);
         } else {
-          // Split large article bodies (> 600KB) into separate chunks, then shard articles into <= 420KB docs
+          // Split large article bodies (> 350KB UTF-8) into separate chunks, then shard articles into <= 350KB docs
           const extraChunkWrites = [];
           const preparedArticles = cleanedArticles.map((art, aIdx) => {
-            const artLen = JSON.stringify(art).length;
-            if (artLen <= 600000) return art;
+            const artBytes = utf8ByteLen(art);
+            if (artBytes <= 350000) return art;
             const clone = { ...art };
             const bodyStr = String(clone.body || '');
-            const chunkSize = 480000;
+            const chunkSize = 260000;
             const chunks = [];
             for (let pos = 0; pos < bodyStr.length; pos += chunkSize) {
               chunks.push(bodyStr.slice(pos, pos + chunkSize));
@@ -6587,16 +6598,16 @@
 
           const shards = [];
           let curShard = [];
-          let curLen = 0;
+          let curBytes = 0;
           for (const art of preparedArticles) {
-            const artLen = JSON.stringify(art).length;
-            if (curShard.length && curLen + artLen > 420000) {
+            const artBytes = utf8ByteLen(art);
+            if (curShard.length && curBytes + artBytes > 350000) {
               shards.push(curShard);
               curShard = [];
-              curLen = 0;
+              curBytes = 0;
             }
             curShard.push(art);
-            curLen += artLen;
+            curBytes += artBytes;
           }
           if (curShard.length) shards.push(curShard);
 
@@ -6624,9 +6635,10 @@
         return true;
       } catch (e) {
         console.warn("Firestore sync warning:", e);
+        lastCloudSyncError = e?.code || e?.message || 'Lỗi kết nối Firestore';
         if (statusEl) {
           statusEl.style.color = '#FCD34D';
-          statusEl.textContent = `Lưu cục bộ thành công (Lưu ý Cloud: ${e.code || e.message || 'Kiểm tra Firestore Rules'}).`;
+          statusEl.textContent = `Lưu cục bộ thành công (Lưu ý Cloud: ${lastCloudSyncError}).`;
         }
         return false;
       }
@@ -7684,7 +7696,7 @@
           showAdminNotice(`${actionMsg} (/bai-viet/${slug})!`);
           cancelEditArticle();
         } else {
-          showAdminNotice(`${actionMsg} trên trình duyệt (chưa đồng bộ được lên Cloud).`);
+          showAdminNotice(`${actionMsg} trên trình duyệt (chưa đồng bộ Cloud${lastCloudSyncError ? ': ' + lastCloudSyncError : ''}).`);
         }
       } finally {
         if (btn) {
