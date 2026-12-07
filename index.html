@@ -12714,26 +12714,28 @@
                   }
                 });
                 await Promise.all(merged.map(async (art) => {
-                  if (art && art.__bodyChunks > 0 && art.__bodyChunkKey) {
-                    const partSnaps = await Promise.all(
-                      Array.from({ length: art.__bodyChunks }, (_, cIdx) =>
-                        getDoc(doc(db, 'public_site', `article_body_${art.__bodyChunkKey}_${cIdx}`))
-                      )
-                    );
-                    art.body = partSnaps.map(ps => (ps.exists() ? (ps.data().part || '') : '')).join('');
-                    delete art.__bodyChunks;
-                    delete art.__bodyChunkKey;
-                  }
-                  if (art && art.__bodyZhChunks > 0 && art.__bodyZhChunkKey) {
-                    const zhSnaps = await Promise.all(
-                      Array.from({ length: art.__bodyZhChunks }, (_, cIdx) =>
-                        getDoc(doc(db, 'public_site', `article_bodyzh_${art.__bodyZhChunkKey}_${cIdx}`))
-                      )
-                    );
-                    art.bodyZh = zhSnaps.map(ps => (ps.exists() ? (ps.data().part || '') : '')).join('');
-                    delete art.__bodyZhChunks;
-                    delete art.__bodyZhChunkKey;
-                  }
+                  try {
+                    if (art && art.__bodyChunks > 0 && art.__bodyChunkKey) {
+                      const partSnaps = await Promise.all(
+                        Array.from({ length: art.__bodyChunks }, (_, cIdx) =>
+                          getDoc(doc(db, 'public_site', `article_body_${art.__bodyChunkKey}_${cIdx}`)).catch(() => null)
+                        )
+                      );
+                      art.body = partSnaps.map(ps => (ps && ps.exists() ? (ps.data().part || '') : '')).join('');
+                      delete art.__bodyChunks;
+                      delete art.__bodyChunkKey;
+                    }
+                    if (art && art.__bodyZhChunks > 0 && art.__bodyZhChunkKey) {
+                      const zhSnaps = await Promise.all(
+                        Array.from({ length: art.__bodyZhChunks }, (_, cIdx) =>
+                          getDoc(doc(db, 'public_site', `article_bodyzh_${art.__bodyZhChunkKey}_${cIdx}`)).catch(() => null)
+                        )
+                      );
+                      art.bodyZh = zhSnaps.map(ps => (ps && ps.exists() ? (ps.data().part || '') : '')).join('');
+                      delete art.__bodyZhChunks;
+                      delete art.__bodyZhChunkKey;
+                    }
+                  } catch (chunkErr) {}
                 }));
                 if (merged.length) articlesList = merged;
               } catch (shardErr) {
@@ -12741,16 +12743,22 @@
               }
             }
             if (Array.isArray(d.productsList) && d.productsList.length) productsList = d.productsList;
+            try { localStorage.setItem('wmm_site_config', JSON.stringify(siteConfig)); } catch (e) {}
+            try { localStorage.setItem('wmm_products', JSON.stringify(productsList)); } catch (e) {}
             try {
-              localStorage.setItem('wmm_site_config', JSON.stringify(siteConfig));
               localStorage.setItem('wmm_articles', JSON.stringify(articlesList));
-              localStorage.setItem('wmm_products', JSON.stringify(productsList));
-            } catch (cacheErr) {}
+            } catch (cacheErr) {
+              try { localStorage.removeItem('wmm_articles'); } catch (e2) {}
+            }
             applySiteConfigToUI();
             renderArticles();
             renderStore();
-            if (currentTab === 'blog-post' && typeof renderActiveBlogPost === 'function') {
-              renderActiveBlogPost();
+            if (currentTab === 'blog-post' && !previewArticleObj) {
+              if (window.location.pathname.startsWith('/bai-viet/')) {
+                applyRouteFromUrl();
+              } else if (typeof renderActiveBlogPost === 'function') {
+                renderActiveBlogPost();
+              }
             }
             initRichEditors();
             renderAdminLists();
