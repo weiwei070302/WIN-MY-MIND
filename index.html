@@ -1037,28 +1037,57 @@
       gap: 18px;
       align-items: start;
     }
+    .pfc-brain-details-summary {
+      display: none;
+    }
     @media (max-width: 920px) {
       .pfc-arena-split {
-        grid-template-columns: minmax(124px, 36%) 1fr;
-        gap: 10px;
-        align-items: stretch;
+        grid-template-columns: 1fr;
+        gap: 12px;
       }
       #pfc-brain-map-card {
-        padding: 10px 8px !important;
+        position: sticky;
+        top: 62px;
+        z-index: 25;
+        padding: 10px 12px !important;
+        box-shadow: 0 6px 18px rgba(59, 43, 66, 0.08);
       }
-      #pfc-game-arena {
-        padding: 12px 10px !important;
-        min-height: 290px !important;
+      .pfc-brain-mobile-row {
+        display: grid !important;
+        grid-template-columns: 148px 1fr;
+        gap: 10px;
+        align-items: center;
       }
-      .pfc-brain-summary {
-        font-size: 11px !important;
-        padding: 7px 8px !important;
+      .pfc-brain-caption {
+        display: none !important;
       }
       .pfc-brain-badge-role {
         display: none;
       }
-      .pfc-brain-caption {
-        display: none !important;
+      .pfc-brain-details-wrap {
+        display: none;
+      }
+      .pfc-brain-details-wrap.is-open {
+        display: block;
+        margin-top: 8px;
+      }
+      .pfc-brain-details-summary {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 11.5px;
+        font-weight: 700;
+        color: var(--accent);
+        background: #F3EEF7;
+        border: 1px solid #DFCFE4;
+        border-radius: 999px;
+        padding: 3px 10px;
+        margin-top: 4px;
+        cursor: pointer;
+      }
+      #pfc-game-arena {
+        padding: 14px 12px !important;
+        min-height: 300px !important;
       }
     }
 
@@ -8389,35 +8418,46 @@
         `;
       }).join('');
 
+      const regionShortNames = (info.regions || []).map(k => {
+        const reg = PFC_BRAIN_REGIONS[k];
+        if (!reg) return '';
+        return `<span style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#3B2B42;background:#FAF8FB;border:1px solid #EAE2EE;border-left:3px solid ${reg.color};border-radius:6px;padding:2px 6px;"><span style="width:7px;height:7px;border-radius:999px;background:${reg.color};${pfcBrainPlaying ? 'animation:brainDotFlash 0.75s infinite;' : ''}"></span>${(isZh ? reg.nameZh : reg.nameVi).split('(')[0].trim()}</span>`;
+      }).join(' ');
+
       card.innerHTML = `
-        <div class="space-y-1.5">
-          <div class="flex flex-wrap items-center justify-between gap-1.5">
-            <div class="text-xs font-bold text-subtle" style="letter-spacing:0.06em;">
-              ${isZh ? '🧠 大脑激活实时图谱' : '🧠 BẢN ĐỒ NÃO BỘ TRỰC QUAN'}
-            </div>
-            <div style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:700;${pfcBrainPlaying ? 'background:#FEF2F2;color:#B91C1C;border:1px solid #FECACA;' : 'background:#F3EEF7;color:#5D4A68;border:1px solid #DFCFE4;'}">
-              ${pfcBrainPlaying
-                ? `<span class="brain-live-dot"></span> ${isZh ? '正在闪烁激活' : 'Đang chớp đèn vùng não'}`
-                : `<span>💡</span> ${isZh ? '开始后闪烁' : 'Sẽ chớp đèn khi tập'}`}
+        <div class="pfc-brain-mobile-row space-y-2.5">
+          <div style="position:relative;border:1px solid #E6DCEB;border-radius:12px;overflow:hidden;background:#FFFFFF;">
+            <img src="/assets/brain-anatomy.jpg" alt="Giải phẫu não bộ mặt ngoài và mặt cắt dọc" style="width:100%;height:auto;display:block;" />
+            <svg viewBox="0 0 1600 900" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;" aria-hidden="true">
+              ${hotspotsHtml}
+            </svg>
+            <div class="pfc-brain-caption" style="display:flex;justify-content:space-between;padding:4px 10px 6px;font-size:11px;font-weight:700;color:#6E5A7A;background:#FAF8FB;border-top:1px solid #EFEAF4;">
+              <span>${isZh ? '外侧面 (Outer)' : 'Mặt ngoài (Bán cầu)'}</span>
+              <span>${isZh ? '内侧切面 (Inner)' : 'Mặt cắt dọc (Bên trong)'}</span>
             </div>
           </div>
-          <h3 class="font-serif text-base font-bold" style="color:#3B2B42;">${roundTitle}</h3>
-        </div>
-        <div style="position:relative;border:1px solid #E6DCEB;border-radius:14px;overflow:hidden;background:#FFFFFF;">
-          <img src="/assets/brain-anatomy.jpg" alt="Giải phẫu não bộ mặt ngoài và mặt cắt dọc" style="width:100%;height:auto;display:block;" />
-          <svg viewBox="0 0 1600 900" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;" aria-hidden="true">
-            ${hotspotsHtml}
-          </svg>
-          <div class="pfc-brain-caption" style="display:flex;justify-content:space-between;padding:4px 10px 6px;font-size:11px;font-weight:700;color:#6E5A7A;background:#FAF8FB;border-top:1px solid #EFEAF4;">
-            <span>${isZh ? '外侧面 (Outer)' : 'Mặt ngoài (Bán cầu)'}</span>
-            <span>${isZh ? '内侧切面 (Inner)' : 'Mặt cắt dọc (Bên trong)'}</span>
+          <div class="space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-1.5">
+              <div style="display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;${pfcBrainPlaying ? 'background:#FEF2F2;color:#B91C1C;border:1px solid #FECACA;' : 'background:#F3EEF7;color:#5D4A68;border:1px solid #DFCFE4;'}">
+                ${pfcBrainPlaying
+                  ? `<span class="brain-live-dot"></span> ${isZh ? '正在闪烁激活' : 'Đang chớp đèn'}`
+                  : `<span>🧠</span> ${isZh ? '大脑激活图谱' : 'Bản đồ Não bộ'}`}
+              </div>
+            </div>
+            <h3 class="font-serif font-bold" style="font-size:14.5px;line-height:1.3;color:#3B2B42;">${roundTitle}</h3>
+            <div class="flex flex-wrap gap-1">${regionShortNames}</div>
+            <button type="button" class="pfc-brain-details-summary" onclick="document.getElementById('pfc-brain-details-wrap')?.classList.toggle('is-open')">
+              ${isZh ? '📖 查看脑区解析 ▾' : '📖 Phân tích vùng não ▾'}
+            </button>
           </div>
         </div>
-        <div class="space-y-1.5">${badgesHtml}</div>
-        <div class="pfc-brain-summary space-y-1" style="font-size:12.5px;color:#3B2B42;line-height:1.5;background:#FAF8FB;border:1px solid #EAE2EE;border-radius:12px;padding:10px 12px;">
-          <div>${isZh ? info.summaryZh : info.summaryVi}</div>
-          <div style="color:#065F46;"><b>✨ ${isZh ? '现实益处：' : 'Lợi ích đời thực:'}</b> ${isZh ? info.benefitZh : info.benefitVi}</div>
-          <div style="font-size:11px;color:#7A6B85;">📚 ${info.ref}</div>
+        <div id="pfc-brain-details-wrap" class="pfc-brain-details-wrap space-y-2">
+          <div class="space-y-1.5">${badgesHtml}</div>
+          <div class="pfc-brain-summary space-y-1" style="font-size:12.5px;color:#3B2B42;line-height:1.5;background:#FAF8FB;border:1px solid #EAE2EE;border-radius:12px;padding:10px 12px;">
+            <div>${isZh ? info.summaryZh : info.summaryVi}</div>
+            <div style="color:#065F46;"><b>✨ ${isZh ? '现实益处：' : 'Lợi ích đời thực:'}</b> ${isZh ? info.benefitZh : info.benefitVi}</div>
+            <div style="font-size:11px;color:#7A6B85;">📚 ${info.ref}</div>
+          </div>
         </div>
       `;
     }
