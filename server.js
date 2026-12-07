@@ -412,12 +412,13 @@ function injectServerSEO(html, pathname, hostHeader, matchedArticle = null) {
   if (cleanPath === '/founder') {
     ogType = 'profile';
     const sc = cachedSiteConfig || {};
-    const fName = String(sc.founderName || '').trim() || 'Nhà sáng lập Win My Mind';
-    const fRole = String(sc.founderRole || '').trim() || 'Người kiến tạo không gian Tâm lý học & Rèn luyện Não bộ dựa trên Khoa học';
+    const fName = stripHtmlText(sc.founderName || '') || 'Nhà sáng lập Win My Mind';
+    const fRole = stripHtmlText(sc.founderRole || '') || 'Người kiến tạo không gian Tâm lý học & Rèn luyện Não bộ dựa trên Khoa học';
     const fStoryText = stripHtmlText(sc.founderStory || '');
     const fExtraKw = String(sc.founderSeoKeywords || '').trim();
+    const fNameAscii = fName.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D');
     const fDesc = `${fName} — ${fRole}.${fStoryText ? ' ' + fStoryText : ''}`.slice(0, 165);
-    const fKw = [fName, fExtraKw, 'nhà sáng lập Win My Mind', 'founder Win My Mind', 'Win My Mind'].filter(Boolean).join(', ');
+    const fKw = [fName, (fNameAscii !== fName ? fNameAscii : ''), fExtraKw, 'nhà sáng lập Win My Mind', 'founder Win My Mind', 'Win My Mind'].filter(Boolean).join(', ');
     const rawPhoto = String(sc.founderPhotoUrl || '').trim();
     if (/^https?:\/\//i.test(rawPhoto)) {
       ogImage = rawPhoto;
@@ -504,10 +505,15 @@ function injectServerSEO(html, pathname, hostHeader, matchedArticle = null) {
   }
   if (cleanPath === '/founder') {
     const sc = cachedSiteConfig || {};
-    const fName = String(sc.founderName || '').trim() || 'Nhà sáng lập Win My Mind';
-    const fRole = String(sc.founderRole || '').trim() || 'Người kiến tạo không gian Tâm lý học & Rèn luyện Não bộ dựa trên Khoa học';
-    const fStoryText = stripHtmlText(sc.founderStory || '').slice(0, 280);
-    const altNames = String(sc.founderSeoKeywords || '').split(',').map(x => x.trim()).filter(Boolean);
+    const fName = stripHtmlText(sc.founderName || '') || 'Nhà sáng lập Win My Mind';
+    const fRole = stripHtmlText(sc.founderRole || '') || 'Người kiến tạo không gian Tâm lý học & Rèn luyện Não bộ dựa trên Khoa học';
+    const fQuoteText = stripHtmlText(sc.founderQuote || '');
+    const fStoryFull = stripHtmlText(sc.founderStory || '');
+    const fStoryText = fStoryFull.slice(0, 280);
+    const fLetterText = stripHtmlText(sc.founderLetter || '');
+    const fNameAscii = fName.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D');
+    const altNamesRaw = String(sc.founderSeoKeywords || '').split(',').map(x => x.trim()).filter(Boolean);
+    const altNames = [...new Set([...(fNameAscii !== fName ? [fNameAscii] : []), ...altNamesRaw])];
     const personSchema = {
       '@context': 'https://schema.org',
       '@type': 'ProfilePage',
@@ -524,6 +530,8 @@ function injectServerSEO(html, pathname, hostHeader, matchedArticle = null) {
     };
     const safeSchema = JSON.stringify(personSchema).replace(/<\/script/gi, '<\\/script');
     out = out.replace('</head>', `  <script type="application/ld+json">${safeSchema}</script>\n</head>`);
+    const ssrFounderHtml = `<div id="founder-page-root"><article style="max-width:860px;margin:0 auto;padding:24px;"><h1>${escapeHtmlAttr(fName)}</h1><p>${escapeHtmlAttr(fRole)}</p>${fQuoteText ? `<blockquote>${escapeHtmlAttr(fQuoteText)}</blockquote>` : ''}${fStoryFull ? `<p>${escapeHtmlAttr(fStoryFull)}</p>` : ''}${fLetterText ? `<p>${escapeHtmlAttr(fLetterText)}</p>` : ''}${altNames.length ? `<p>${escapeHtmlAttr(altNames.join(' · '))}</p>` : ''}</article></div>`;
+    out = out.replace('<div id="founder-page-root"></div>', ssrFounderHtml);
   }
   if (matchedArticle) {
     const safeJson = JSON.stringify(matchedArticle).replace(/<\/script/gi, '<\\/script');
@@ -694,7 +702,8 @@ const server = http.createServer(async (req, res) => {
     } else if (['.png', '.ico', '.svg', '.webp', '.json'].includes(ext)) {
       headers['Cache-Control'] = 'public, max-age=86400';
     }
-    if (filePath === INDEX_PATH && pathname === '/founder') {
+    const normPath = pathname === '/' ? '/' : pathname.replace(/\/+$/, '');
+    if (filePath === INDEX_PATH && (normPath === '/founder' || normPath === '/')) {
       await getArticlesCached();
     }
     let matchedArticle = null;
