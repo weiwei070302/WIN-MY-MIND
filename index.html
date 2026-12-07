@@ -6534,7 +6534,7 @@
     };
 
     let adminToastTimer = null;
-    function showAdminNotice(msg) {
+    function showAdminNotice(msg, opts = {}) {
       const statusEl = document.getElementById('cloud-sync-status');
       if (statusEl) {
         statusEl.style.color = '#6EE7B7';
@@ -6544,17 +6544,32 @@
       if (!toast) {
         toast = document.createElement('div');
         toast.id = 'admin-toast-banner';
-        toast.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:9999;background:#065F46;color:#FFFFFF;padding:12px 22px;border-radius:999px;font-size:13.5px;font-weight:700;box-shadow:0 10px 28px rgba(0,0,0,0.22);display:flex;align-items:center;gap:8px;max-width:92vw;text-align:center;transition:opacity 0.25s;';
+        toast.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:9999;background:#065F46;color:#FFFFFF;padding:12px 22px;border-radius:999px;font-size:13.5px;font-weight:700;box-shadow:0 10px 28px rgba(0,0,0,0.22);display:flex;align-items:center;gap:10px;max-width:92vw;text-align:center;transition:opacity 0.25s;';
         document.body.appendChild(toast);
       }
-      toast.textContent = `✓ ${msg}`;
+      toast.innerHTML = '';
+      const txt = document.createElement('span');
+      txt.textContent = `✓ ${msg}`;
+      toast.appendChild(txt);
+      if (opts && opts.actionLabel && typeof opts.onAction === 'function') {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = opts.actionLabel;
+        btn.style.cssText = 'background:#FEF3C7;color:#78350F;border:none;border-radius:999px;padding:4px 12px;font-size:12.5px;font-weight:800;cursor:pointer;flex-shrink:0;';
+        btn.onclick = () => {
+          toast.style.opacity = '0';
+          setTimeout(() => { toast.style.display = 'none'; }, 200);
+          opts.onAction();
+        };
+        toast.appendChild(btn);
+      }
       toast.style.opacity = '1';
       toast.style.display = 'flex';
       if (adminToastTimer) clearTimeout(adminToastTimer);
       adminToastTimer = setTimeout(() => {
         toast.style.opacity = '0';
         setTimeout(() => { toast.style.display = 'none'; }, 250);
-      }, 3600);
+      }, opts?.duration || 3600);
     }
 
     // ==================== INTERACTIVE IMAGE CROPPER ====================
@@ -7059,21 +7074,61 @@
       }
     };
 
+    let deletedArticlesHistory = safeParseStorage('wmm_deleted_articles', []) || [];
+    function saveDeletedArticlesHistory() {
+      try {
+        localStorage.setItem('wmm_deleted_articles', JSON.stringify(deletedArticlesHistory.slice(-5)));
+      } catch (e) {}
+    }
+
     window.deleteArticle = async (idx) => {
+      if (idx < 0 || idx >= articlesList.length) return;
       if (editingArticleIdx === idx) cancelEditArticle();
+      const removed = JSON.parse(JSON.stringify(articlesList[idx]));
+      deletedArticlesHistory.push({ article: removed, index: idx, deletedAt: Date.now() });
+      if (deletedArticlesHistory.length > 5) deletedArticlesHistory = deletedArticlesHistory.slice(-5);
+      saveDeletedArticlesHistory();
+
       articlesList.splice(idx, 1);
       try {
         localStorage.setItem('wmm_articles', JSON.stringify(articlesList));
       } catch (e) {}
       renderArticles();
       renderAdminLists();
-      showAdminNotice('Đang xóa bài viết & đồng bộ Cloud...');
+      const undoOpts = { actionLabel: '↩ Thu hồi', onAction: () => window.undoDeleteArticle(), duration: 10000 };
+      showAdminNotice(`Đang xóa "${removed.title || 'bài viết'}" & đồng bộ Cloud...`, undoOpts);
       const synced = await syncPublicDataToFirestore();
       if (synced) {
-        showAdminNotice('Đã xóa bài viết & đồng bộ lên Cloud!');
+        showAdminNotice(`Đã xóa "${removed.title || 'bài viết'}" & đồng bộ lên Cloud!`, undoOpts);
       } else {
-        showAdminNotice('Đã xóa tạm trên trình duyệt nhưng CHƯA đồng bộ được lên Cloud.');
+        showAdminNotice(`Đã xóa "${removed.title || 'bài viết'}" trên trình duyệt (chưa đồng bộ Cloud).`, undoOpts);
       }
+    };
+
+    window.undoDeleteArticle = async () => {
+      if (!deletedArticlesHistory.length) return;
+      const last = deletedArticlesHistory.pop();
+      saveDeletedArticlesHistory();
+      const insertIdx = Math.max(0, Math.min(last.index ?? 0, articlesList.length));
+      articlesList.splice(insertIdx, 0, last.article);
+      try {
+        localStorage.setItem('wmm_articles', JSON.stringify(articlesList));
+      } catch (e) {}
+      renderArticles();
+      renderAdminLists();
+      showAdminNotice(`Đang thu hồi "${last.article?.title || 'bài viết'}" & đồng bộ Cloud...`);
+      const synced = await syncPublicDataToFirestore();
+      if (synced) {
+        showAdminNotice(`Đã thu hồi bài viết "${last.article?.title || ''}" & đồng bộ lên Cloud!`);
+      } else {
+        showAdminNotice(`Đã thu hồi bài viết trên trình duyệt (chưa đồng bộ được lên Cloud).`);
+      }
+    };
+
+    window.dismissUndoArticleHistory = () => {
+      deletedArticlesHistory = [];
+      saveDeletedArticlesHistory();
+      renderAdminLists();
     };
 
     window.saveNewProduct = async () => {
@@ -7139,7 +7194,20 @@
     function renderAdminLists() {
       const aBox = document.getElementById('admin-articles-list');
       if (aBox) {
-        aBox.innerHTML = articlesList.map((a, i) => {
+        const lastDel = deletedArticlesHistory.length ? deletedArticlesHistory[deletedArticlesHistory.length - 1] : null;
+        const safeTitle = lastDel ? String(lastDel.article?.title || 'Bài viết không tiêu đề').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])) : '';
+        const undoBannerHtml = lastDel ? `
+          <div class="flex flex-wrap items-center justify-between gap-2 p-3 mb-2" style="background:#FEF3C7;border:1px solid #F59E0B;border-radius:12px;">
+            <div class="text-xs sm:text-sm" style="color:#78350F;">
+              <b>Đã xóa gần đây:</b> "${safeTitle}" ${deletedArticlesHistory.length > 1 ? `(còn ${deletedArticlesHistory.length} bản lưu)` : ''}
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" class="btn-soft" style="padding:4px 12px;background:#78350F;color:#FFFBEB;border-color:#78350F;font-weight:700;" onclick="undoDeleteArticle()">↩ Thu hồi bài viết</button>
+              <button type="button" class="btn-soft" style="padding:4px 9px;font-size:12px;color:#78350F;" onclick="dismissUndoArticleHistory()">Ẩn</button>
+            </div>
+          </div>
+        ` : '';
+        aBox.innerHTML = undoBannerHtml + articlesList.map((a, i) => {
           const slug = getArticleSlug(a, i);
           return `
             <div class="flex flex-wrap items-center justify-between gap-2 p-3" style="background:var(--bg-soft);border-radius:12px;">
