@@ -431,48 +431,48 @@
     .blog-prose img, .rich-area img { max-width: 100%; height: auto; border-radius: 12px; margin: 16px auto; display: block; object-fit: contain; }
     .blog-prose { overflow-x: auto; }
     .blog-prose table, .rich-area table {
-      width: 100%;
-      max-width: 100%;
-      border-collapse: collapse;
-      border-spacing: 0;
-      margin: 18px 0;
+      width: 100% !important;
+      max-width: 100% !important;
+      border-collapse: collapse !important;
+      border-spacing: 0 !important;
+      margin: 18px 0 !important;
       font-family: inherit;
       font-size: 14.5px;
       line-height: 1.65;
-      background: #FFFFFF;
-      border: 1px solid #E2E8F0;
-      border-style: solid;
+      background: #FFFFFF !important;
+      border: 1px solid var(--tbl-border-color, #E2E8F0) !important;
+      border-style: solid !important;
     }
     .blog-prose th, .blog-prose td, .rich-area th, .rich-area td {
-      border: 1px solid #E2E8F0;
-      padding: 12px 16px;
+      border: 1px solid var(--tbl-border-color, #E2E8F0) !important;
+      padding: 12px 16px !important;
       text-align: left;
       vertical-align: top;
       background: #FFFFFF;
       color: var(--text-main);
     }
     .blog-prose table[data-border-mode="horizontal"], .rich-area table[data-border-mode="horizontal"] {
-      border-left: none;
-      border-right: none;
+      border-left: none !important;
+      border-right: none !important;
     }
     .blog-prose table[data-border-mode="horizontal"] th,
     .blog-prose table[data-border-mode="horizontal"] td,
     .rich-area table[data-border-mode="horizontal"] th,
     .rich-area table[data-border-mode="horizontal"] td {
-      border-left: none;
-      border-right: none;
-      border-top: 1px solid #E2E8F0;
-      border-bottom: 1px solid #E2E8F0;
+      border-left: none !important;
+      border-right: none !important;
+      border-top: 1px solid var(--tbl-border-color, #E2E8F0) !important;
+      border-bottom: 1px solid var(--tbl-border-color, #E2E8F0) !important;
     }
     .blog-prose table[data-border-mode="none"], .rich-area table[data-border-mode="none"],
     .blog-prose table[data-border-mode="none"] th, .blog-prose table[data-border-mode="none"] td {
-      border: none;
+      border: none !important;
     }
     .rich-area table[data-border-mode="none"] th, .rich-area table[data-border-mode="none"] td {
-      border: 1px dashed #E2E8F0;
+      border: 1px dashed #E2E8F0 !important;
     }
     .blog-prose th, .rich-area th, .blog-prose thead td, .rich-area thead td {
-      background: #EFF6FF;
+      background: #EFF6FF !important;
       font-weight: 600;
       color: #1E293B;
     }
@@ -4097,19 +4097,7 @@
       if (mode === 'none') {
         table.setAttribute('data-border-mode', 'grid');
       }
-      if ((table.getAttribute('data-border-mode') || 'grid') === 'horizontal') {
-        table.style.borderTop = `1px solid ${color}`;
-        table.style.borderBottom = `1px solid ${color}`;
-        table.querySelectorAll('td, th').forEach(c => {
-          c.style.borderTop = `1px solid ${color}`;
-          c.style.borderBottom = `1px solid ${color}`;
-        });
-      } else {
-        table.style.border = `1px solid ${color}`;
-        table.querySelectorAll('td, th').forEach(c => {
-          c.style.border = `1px solid ${color}`;
-        });
-      }
+      table.style.setProperty('--tbl-border-color', color);
     };
     window.editRichTableRowCol = (action) => {
       if (!activeRichCell) return;
