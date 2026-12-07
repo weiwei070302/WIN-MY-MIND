@@ -9449,6 +9449,20 @@
 
     async function loadGamesConfig(forceFetchDefault = false) {
       if (!forceFetchDefault && siteConfig.customGamesConfig && Array.isArray(siteConfig.customGamesConfig.games)) {
+        const fg = siteConfig.customGamesConfig.games.find(x => x.id === 'first_glance');
+        if (fg && Array.isArray(fg.rounds) && fg.rounds[0] && !fg.rounds[0].img) {
+          try {
+            const res = await fetch('/gamesConfig.json', { cache: 'no-cache' });
+            if (res.ok) {
+              const defCfg = await res.json();
+              const defFg = defCfg?.games?.find(x => x.id === 'first_glance');
+              if (defFg) {
+                const idx = siteConfig.customGamesConfig.games.findIndex(x => x.id === 'first_glance');
+                if (idx >= 0) siteConfig.customGamesConfig.games[idx] = defFg;
+              }
+            }
+          } catch (e) {}
+        }
         mgConfigData = siteConfig.customGamesConfig;
         return mgConfigData;
       }
@@ -10066,11 +10080,14 @@
         mgSession.currentChoicesOrder = (r.shuffleChoices || lv >= 2)
           ? [...r.choices].sort(() => Math.random() - 0.5)
           : [...r.choices];
+        const visualHtml = r.img
+          ? `<img src="${r.img}" alt="Tranh ảo giác thị giác" style="width:100%;max-height:300px;object-fit:contain;border-radius:12px;display:block;margin:0 auto;" />`
+          : (r.svg || '');
         area.innerHTML = `
           <div style="border:1.5px solid var(--border-soft);border-radius:16px;padding:12px;background:#fff;">
-            ${wrapMgSvgWithLevelDifficulty(r.svg, lv)}
+            ${wrapMgSvgWithLevelDifficulty(visualHtml, lv)}
           </div>
-          <div class="text-center text-xs font-bold text-subtle">${isZh ? '请仔细观察…' : 'Hãy quan sát hình ảnh...'}</div>
+          <div class="text-center text-xs font-bold text-subtle">${isZh ? '请仔细观察…' : 'Hãy quan sát bức tranh...'}</div>
         `;
         startMgCountdown((r.viewMs / 1000) * timeScale, () => {
           mgSession.canInteract = true;
@@ -10098,9 +10115,12 @@
           words = words.sort(() => Math.random() - 0.5);
         }
         mgSession.currentWordsOrder = words;
+        const visualHtml2 = r.img
+          ? `<img src="${r.img}" alt="Khung hình" style="width:100%;max-height:280px;object-fit:contain;border-radius:12px;display:block;margin:0 auto;" />`
+          : (r.svg || '');
         area.innerHTML = `
           <div style="border:1.5px solid var(--border-soft);border-radius:16px;padding:12px;background:#fff;">
-            ${wrapMgSvgWithLevelDifficulty(r.svg, lv >= 3 ? lv : 1)}
+            ${wrapMgSvgWithLevelDifficulty(visualHtml2, lv >= 3 ? lv : 1)}
           </div>
           <div class="text-center text-xs font-bold text-subtle">${isZh ? '正在捕捉瞬间…' : 'Ghi nhận khoảnh khắc...'}</div>
         `;
