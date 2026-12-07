@@ -10097,8 +10097,91 @@
           }, Math.round(everyMs * timeScale));
         }
       } else if (g.id === 'first_glance') {
+        const EXTRA_ROUNDS = {
+          6: {
+            img: '/assets/illusions/illusion_6.jpg',
+            choices: [
+              { id: 'hourglass', label: 'Đồng hồ cát khổng lồ giữa vách đá', lens: 'macro', focus: 'structure' },
+              { id: 'two_cliff_faces', label: 'Hai khuôn mặt đá nhìn đối diện nhau', lens: 'macro', focus: 'emotion' },
+              { id: 'sunrise_hiker', label: 'Người leo núi giơ tay đón bình minh', lens: 'detail', focus: 'emotion' },
+              { id: 'night_thinker', label: 'Người ngồi trầm tư dưới bầu trời sao', lens: 'detail', focus: 'structure' }
+            ]
+          },
+          7: {
+            img: '/assets/illusions/illusion_7.jpg',
+            choices: [
+              { id: 'mist_face', label: 'Khuôn mặt nhắm mắt ẩn trong làn mây', lens: 'macro', focus: 'emotion' },
+              { id: 'arching_trees', label: 'Hai tán cây cổ thụ uốn cong đối xứng', lens: 'macro', focus: 'structure' },
+              { id: 'pier_person', label: 'Người ngồi một mình trên cầu gỗ giữa hồ', lens: 'detail', focus: 'emotion' },
+              { id: 'lake_reflection', label: 'Mặt hồ phẳng lặng phản chiếu núi mờ', lens: 'detail', focus: 'structure' }
+            ]
+          },
+          8: {
+            img: '/assets/illusions/illusion_8.jpg',
+            choices: [
+              { id: 'waterfall_face', label: 'Khuôn mặt tỏa sáng bên dòng thác vàng', lens: 'macro', focus: 'emotion' },
+              { id: 'golden_cascade', label: 'Thác nước ánh nắng đổ xuống vách rêu', lens: 'macro', focus: 'structure' },
+              { id: 'drinking_deer', label: 'Chú hươu đang cúi xuống uống nước suối', lens: 'detail', focus: 'emotion' },
+              { id: 'sunlit_forest', label: 'Những thân cây và tia nắng xuyên rừng', lens: 'detail', focus: 'structure' }
+            ]
+          },
+          9: {
+            img: '/assets/illusions/illusion_9.jpg',
+            choices: [
+              { id: 'black_profiles', label: 'Hai bóng khuôn mặt đen đối diện nhau', lens: 'macro', focus: 'emotion' },
+              { id: 'mountain_peak', label: 'Đỉnh núi trắng sắc nét ở chính giữa', lens: 'macro', focus: 'structure' },
+              { id: 'victory_climber', label: 'Người leo núi đứng giơ hai tay chiến thắng', lens: 'detail', focus: 'emotion' },
+              { id: 'white_contrast', label: 'Mảng tương phản Đen – Trắng tối giản', lens: 'detail', focus: 'structure' }
+            ]
+          },
+          10: {
+            img: '/assets/illusions/illusion_10.jpg',
+            choices: [
+              { id: 'coastal_face', label: 'Khuôn mặt bình yên tạo từ thân cây ven biển', lens: 'macro', focus: 'emotion' },
+              { id: 'windy_tree', label: 'Cây cổ thụ nghiêng mình trước gió biển', lens: 'macro', focus: 'structure' },
+              { id: 'cliff_traveler', label: 'Người lữ hành bước đi trên triền núi', lens: 'detail', focus: 'structure' },
+              { id: 'soaring_gull', label: 'Cánh chim hải âu bay trên nền trời hồng', lens: 'detail', focus: 'emotion' }
+            ]
+          },
+          11: {
+            img: '/assets/illusions/illusion_11.jpg',
+            choices: [
+              { id: 'tree_face', label: 'Khuôn mặt ẩn trong tán lá cây rực sáng', lens: 'macro', focus: 'emotion' },
+              { id: 'golden_door', label: 'Cánh cửa ánh sáng vàng dưới gốc cây', lens: 'detail', focus: 'emotion' },
+              { id: 'distant_city', label: 'Thành phố hiện đại bên vịnh biển xa', lens: 'macro', focus: 'structure' },
+              { id: 'waterfall_cliff', label: 'Dòng thác nhỏ chảy bên vách đá trái', lens: 'detail', focus: 'structure' }
+            ]
+          },
+          12: {
+            img: '/assets/illusions/illusion_12.jpg',
+            choices: [
+              { id: 'shore_face', label: 'Gương mặt mờ ảo bên rặng thông sương', lens: 'macro', focus: 'emotion' },
+              { id: 'snow_peaks', label: 'Dãy núi tuyết hùng vĩ phía xa', lens: 'macro', focus: 'structure' },
+              { id: 'rowboat', label: 'Con thuyền nhỏ chèo giữa mặt hồ tĩnh', lens: 'detail', focus: 'emotion' },
+              { id: 'pine_reflection', label: 'Bóng hàng thông in xuống mặt nước', lens: 'detail', focus: 'structure' }
+            ]
+          },
+          13: {
+            img: '/assets/illusions/illusion_13.jpg',
+            choices: [
+              { id: 'mind_canyon', label: 'Hình đầu người mở ra con đường bên trong', lens: 'macro', focus: 'structure' },
+              { id: 'crossroads_person', label: 'Người lữ hành đứng trước ngã ba đường', lens: 'detail', focus: 'emotion' },
+              { id: 'storm_vs_sun', label: 'Bầu trời chia đôi: Bão tố vs. Bình minh', lens: 'macro', focus: 'emotion' },
+              { id: 'lightning', label: 'Tia sét lóe sáng trong đám mây xanh', lens: 'detail', focus: 'structure' }
+            ]
+          }
+        };
+        const LEVEL_IMG_MAP = {
+          2: [6, 7, 8, 9, 10],
+          3: [11, 12, 13, 6, 8],
+          4: [9, 13, 7, 11, 10],
+          5: [12, 8, 10, 13, 6]
+        };
+        const overrideId = LEVEL_IMG_MAP[lv]?.[idx];
+        const activeData = (overrideId && EXTRA_ROUNDS[overrideId]) ? EXTRA_ROUNDS[overrideId] : r;
+
         mgSession.canInteract = false;
-        let choicesPool = [...r.choices];
+        let choicesPool = [...activeData.choices];
         if (lv >= 3) {
           const decoyCount = lv === 3 ? 1 : 2;
           const decoys = [...MG_FIRST_GLANCE_DECOYS].sort(() => Math.random() - 0.5).slice(0, decoyCount);
@@ -10111,8 +10194,8 @@
         if (!isZh && lvHintTag) {
           document.getElementById('mg-stage-hint').textContent = (r.hint || '') + lvHintTag;
         }
-        const visualHtml = r.img
-          ? `<img src="${r.img}" alt="Tranh ảo giác thị giác" style="width:100%;max-height:300px;object-fit:contain;border-radius:12px;display:block;margin:0 auto;" />`
+        const visualHtml = activeData.img
+          ? `<img src="${activeData.img}" alt="Tranh ảo giác thị giác" style="width:100%;max-height:300px;object-fit:contain;border-radius:12px;display:block;margin:0 auto;" />`
           : (r.svg || '');
         area.innerHTML = `
           <div style="border:1.5px solid var(--border-soft);border-radius:16px;padding:12px;background:#fff;">
