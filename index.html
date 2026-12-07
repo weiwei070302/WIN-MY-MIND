@@ -996,32 +996,32 @@
 
     /* Interactive Blinking Brain Map */
     @keyframes brainBlinkGlow {
-      0%, 100% { fill-opacity: 0.42; filter: drop-shadow(0 0 4px rgba(245, 158, 11, 0.35)); }
-      50% { fill-opacity: 0.92; filter: drop-shadow(0 0 12px rgba(245, 158, 11, 0.85)); }
+      0%, 100% { opacity: 0.08; }
+      50% { opacity: 0.85; }
+    }
+    @keyframes brainIdleBreath {
+      0%, 100% { opacity: 0.24; }
+      50% { opacity: 0.55; }
     }
     @keyframes brainBeaconPulse {
-      0% { transform: scale(0.9); opacity: 0.95; }
-      50% { transform: scale(1.65); opacity: 0.25; }
-      100% { transform: scale(0.9); opacity: 0.95; }
+      0% { transform: scale(0.85); opacity: 0.95; }
+      50% { transform: scale(1.75); opacity: 0.15; }
+      100% { transform: scale(0.85); opacity: 0.95; }
     }
     @keyframes brainDotFlash {
       0%, 100% { opacity: 1; }
-      50% { opacity: 0.25; }
+      50% { opacity: 0.15; }
     }
     .brain-lobe-idle {
-      fill-opacity: 0.38;
-      stroke-width: 2;
-      transition: all 0.25s;
+      animation: brainIdleBreath 2.1s ease-in-out infinite;
     }
     .brain-lobe-active {
-      fill-opacity: 0.65;
-      stroke-width: 2.4;
-      animation: brainBlinkGlow 1.05s ease-in-out infinite;
+      animation: brainBlinkGlow 0.75s ease-in-out infinite;
     }
     .brain-beacon-ring {
       transform-box: fill-box;
       transform-origin: center;
-      animation: brainBeaconPulse 1.05s ease-in-out infinite;
+      animation: brainBeaconPulse 0.85s ease-in-out infinite;
     }
     .brain-live-dot {
       display: inline-block;
@@ -8309,14 +8309,26 @@
         const glowCls = pfcBrainPlaying ? 'brain-lobe-active' : 'brain-lobe-idle';
         const beacon = pfcBrainPlaying
           ? `<g>
-               <circle cx="${reg.cx}" cy="${reg.cy}" r="48" fill="${reg.color}" fill-opacity="0.32" class="brain-beacon-ring" />
-               <circle cx="${reg.cx}" cy="${reg.cy}" r="18" fill="${reg.color}" stroke="#FFFFFF" stroke-width="5" />
+               <circle cx="${reg.cx}" cy="${reg.cy}" r="22" fill="${reg.color}" fill-opacity="0.45">
+                 <animate attributeName="r" values="20;84;20" dur="0.85s" repeatCount="indefinite" />
+                 <animate attributeName="opacity" values="0.88;0.05;0.88" dur="0.85s" repeatCount="indefinite" />
+               </circle>
+               <circle cx="${reg.cx}" cy="${reg.cy}" r="18" fill="${reg.color}" stroke="#FFFFFF" stroke-width="5">
+                 <animate attributeName="r" values="21;13;21" dur="0.65s" repeatCount="indefinite" />
+                 <animate attributeName="opacity" values="1;0.18;1" dur="0.65s" repeatCount="indefinite" />
+               </circle>
              </g>`
-          : `<circle cx="${reg.cx}" cy="${reg.cy}" r="15" fill="${reg.color}" stroke="#FFFFFF" stroke-width="4" />`;
+          : `<g>
+               <circle cx="${reg.cx}" cy="${reg.cy}" r="24" fill="${reg.color}" fill-opacity="0.28">
+                 <animate attributeName="r" values="18;42;18" dur="2.1s" repeatCount="indefinite" />
+                 <animate attributeName="opacity" values="0.5;0.08;0.5" dur="2.1s" repeatCount="indefinite" />
+               </circle>
+               <circle cx="${reg.cx}" cy="${reg.cy}" r="14" fill="${reg.color}" stroke="#FFFFFF" stroke-width="4" />
+             </g>`;
         return `
           <g>
             <ellipse cx="${reg.cx}" cy="${reg.cy}" rx="${reg.rx}" ry="${reg.ry}"${rotAttr}
-              class="${glowCls}" style="fill:${reg.color};stroke:${reg.color};stroke-width:4;mix-blend-mode:multiply;" />
+              class="${glowCls}" style="fill:${reg.color};fill-opacity:0.52;stroke:${reg.color};stroke-width:5;" />
             ${beacon}
           </g>
         `;
