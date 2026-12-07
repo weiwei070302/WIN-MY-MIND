@@ -406,8 +406,14 @@ function injectServerSEO(html, pathname, hostHeader, matchedArticle = null) {
       || stripHtmlText(matchedArticle.body);
     const artDesc = rawDesc ? rawDesc.slice(0, 165) : 'Đọc bài viết chuyên sâu về tâm lý học và khoa học thần kinh tại Win My Mind.';
     const artKw = (matchedArticle.keywords || '').trim() || `${matchedArticle.cat || 'Tâm lý học'}, ${artTitle}, Win My Mind`;
-    if (matchedArticle.cover && /^https?:\/\//i.test(String(matchedArticle.cover).trim())) {
-      ogImage = String(matchedArticle.cover).trim();
+    const artSlug = (matchedArticle.slug && String(matchedArticle.slug).trim()) ? slugifyVi(matchedArticle.slug) : slugifyVi(matchedArticle.title);
+    const rawCover = String(matchedArticle.cover || '').trim();
+    if (/^https?:\/\//i.test(rawCover)) {
+      ogImage = rawCover;
+    } else if (/^data:image\//i.test(rawCover)) {
+      ogImage = `${origin}/og-image/${artSlug}.jpg`;
+    } else {
+      ogImage = `${origin}/og-default-cover.png`;
     }
     meta = {
       title: `${artTitle} | Win My Mind`,
@@ -561,6 +567,47 @@ const server = http.createServer(async (req, res) => {
         res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
         res.end(JSON.stringify({ error: 'Invalid JSON' }));
       }
+    });
+    return;
+  }
+
+  if (pathname.startsWith('/og-image/')) {
+    let rawSlug = pathname.slice('/og-image/'.length).replace(/\.(jpe?g|png|webp)$/i, '');
+    try { rawSlug = decodeURIComponent(rawSlug); } catch (e) {}
+    let articles = await getArticlesCached();
+    let art = findArticleBySlug(articles, rawSlug);
+    if (!art) {
+      articles = await fetchFirestoreArticles();
+      art = findArticleBySlug(articles, rawSlug);
+    }
+    const rawCover = String((art && art.cover) || '').trim();
+    if (/^https?:\/\//i.test(rawCover)) {
+      res.writeHead(302, { Location: rawCover, 'Cache-Control': 'public, max-age=3600' });
+      res.end();
+      return;
+    }
+    const m = rawCover.match(/^data:(image\/(?:png|jpe?g|webp));base64,(.+)$/i);
+    if (m) {
+      try {
+        const buf = Buffer.from(m[2], 'base64');
+        res.writeHead(200, {
+          'Content-Type': m[1].toLowerCase(),
+          'Content-Length': buf.length,
+          'Cache-Control': 'public, max-age=86400'
+        });
+        res.end(buf);
+        return;
+      } catch (e) {}
+    }
+    const fallbackImg = path.join(ROOT_DIR, 'og-default-cover.png');
+    fs.readFile(fallbackImg, (imgErr, imgBuf) => {
+      if (imgErr) {
+        res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+        res.end('Not found');
+        return;
+      }
+      res.writeHead(200, { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=86400' });
+      res.end(imgBuf);
     });
     return;
   }
