@@ -7679,7 +7679,22 @@
         } else {
           newObj.views = 0;
           articlesList.unshift(newObj);
+          editingArticleIdx = 0;
         }
+        articleSlugManuallyEdited = true;
+        const slugEl = document.getElementById('art-slug');
+        if (slugEl) slugEl.value = slug;
+        updateArticleSlugPreview(slug);
+        const badge = document.getElementById('art-current-status-badge');
+        if (badge) {
+          if (targetStatus === 'draft') { badge.textContent = 'Bản nháp'; badge.style.background = '#DCFCE7'; badge.style.color = '#15803D'; }
+          else if (targetStatus === 'scheduled') { badge.textContent = 'Đặt lịch'; badge.style.background = '#FEF3C7'; badge.style.color = '#B45309'; }
+          else { badge.textContent = 'Đã xuất bản'; badge.style.background = '#EDE9F2'; badge.style.color = '#4A3759'; }
+        }
+        const hEl = document.getElementById('art-form-heading');
+        if (hEl) hEl.textContent = `Chỉnh sửa bài viết: ${title}`;
+        const cBtn = document.getElementById('art-cancel-edit-btn');
+        if (cBtn) cBtn.classList.remove('hidden');
 
         try {
           localStorage.setItem('wmm_articles', JSON.stringify(articlesList));
@@ -7694,7 +7709,7 @@
             : (wasEditing ? 'Đã cập nhật & xuất bản' : 'Đã xuất bản bài viết mới');
         if (synced) {
           showAdminNotice(`${actionMsg} (/bai-viet/${slug})!`);
-          cancelEditArticle();
+          if (targetStatus === 'published') cancelEditArticle();
         } else {
           showAdminNotice(`${actionMsg} trên trình duyệt (chưa đồng bộ Cloud${lastCloudSyncError ? ': ' + lastCloudSyncError : ''}).`);
         }
