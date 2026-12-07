@@ -7570,7 +7570,11 @@
         localStorage.setItem('wmm_articles', JSON.stringify(cleanedArticles));
         localStorage.setItem('wmm_products', JSON.stringify(productsList));
       } catch (e) {}
-      if (!db || !fbFirestoreMod) return true;
+      if (!db || !fbFirestoreMod) {
+        lastCloudSyncError = 'Chưa kết nối được Cloud Firestore';
+        window.lastCloudSyncError = lastCloudSyncError;
+        return false;
+      }
       const statusEl = document.getElementById('cloud-sync-status');
       try {
         const { doc, setDoc } = fbFirestoreMod;
@@ -7617,21 +7621,38 @@
             const artBytes = utf8ByteLen(art);
             if (artBytes <= 350000) return art;
             const clone = { ...art };
-            const bodyStr = String(clone.body || '');
             const chunkSize = 260000;
-            const chunks = [];
-            for (let pos = 0; pos < bodyStr.length; pos += chunkSize) {
-              chunks.push(bodyStr.slice(pos, pos + chunkSize));
-            }
             const chunkKey = `${slugifyVi(clone.slug || clone.title || 'art').slice(0, 40)}_${aIdx}`;
-            chunks.forEach((part, cIdx) => {
-              extraChunkWrites.push(
-                setDoc(doc(db, 'public_site', `article_body_${chunkKey}_${cIdx}`), { part, updatedAt: Date.now() })
-              );
-            });
-            clone.body = '';
-            clone.__bodyChunkKey = chunkKey;
-            clone.__bodyChunks = chunks.length;
+            const bodyStr = String(clone.body || '');
+            if (bodyStr) {
+              const chunks = [];
+              for (let pos = 0; pos < bodyStr.length; pos += chunkSize) {
+                chunks.push(bodyStr.slice(pos, pos + chunkSize));
+              }
+              chunks.forEach((part, cIdx) => {
+                extraChunkWrites.push(
+                  setDoc(doc(db, 'public_site', `article_body_${chunkKey}_${cIdx}`), { part, updatedAt: Date.now() })
+                );
+              });
+              clone.body = '';
+              clone.__bodyChunkKey = chunkKey;
+              clone.__bodyChunks = chunks.length;
+            }
+            const bodyZhStr = String(clone.bodyZh || '');
+            if (utf8ByteLen(bodyZhStr) > 150000) {
+              const zhChunks = [];
+              for (let pos = 0; pos < bodyZhStr.length; pos += chunkSize) {
+                zhChunks.push(bodyZhStr.slice(pos, pos + chunkSize));
+              }
+              zhChunks.forEach((part, cIdx) => {
+                extraChunkWrites.push(
+                  setDoc(doc(db, 'public_site', `article_bodyzh_${chunkKey}_${cIdx}`), { part, updatedAt: Date.now() })
+                );
+              });
+              clone.bodyZh = '';
+              clone.__bodyZhChunkKey = chunkKey;
+              clone.__bodyZhChunks = zhChunks.length;
+            }
             return clone;
           });
 
@@ -7910,11 +7931,8 @@
 
     let adminToastTimer = null;
     function showAdminNotice(msg, opts = {}) {
-      const statusEl = document.getElementById('cloud-sync-status');
-      if (statusEl) {
-        statusEl.style.color = '#6EE7B7';
-        statusEl.textContent = msg;
-      }
+      const isErr = opts === true || Boolean(opts && opts.isError);
+      const optObj = (typeof opts === 'object' && opts !== null) ? opts : {};
       let toast = document.getElementById('admin-toast-banner');
       if (!toast) {
         toast = document.createElement('div');
@@ -7922,19 +7940,20 @@
         toast.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:9999;background:#065F46;color:#FFFFFF;padding:12px 22px;border-radius:999px;font-size:13.5px;font-weight:700;box-shadow:0 10px 28px rgba(0,0,0,0.22);display:flex;align-items:center;gap:10px;max-width:92vw;text-align:center;transition:opacity 0.25s;';
         document.body.appendChild(toast);
       }
+      toast.style.background = isErr ? '#991B1B' : '#065F46';
       toast.innerHTML = '';
       const txt = document.createElement('span');
-      txt.textContent = `✓ ${msg}`;
+      txt.textContent = `${isErr ? '⚠️' : '✓'} ${msg}`;
       toast.appendChild(txt);
-      if (opts && opts.actionLabel && typeof opts.onAction === 'function') {
+      if (optObj.actionLabel && typeof optObj.onAction === 'function') {
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.textContent = opts.actionLabel;
+        btn.textContent = optObj.actionLabel;
         btn.style.cssText = 'background:#FEF3C7;color:#78350F;border:none;border-radius:999px;padding:4px 12px;font-size:12.5px;font-weight:800;cursor:pointer;flex-shrink:0;';
         btn.onclick = () => {
           toast.style.opacity = '0';
           setTimeout(() => { toast.style.display = 'none'; }, 200);
-          opts.onAction();
+          optObj.onAction();
         };
         toast.appendChild(btn);
       }
@@ -7944,7 +7963,7 @@
       adminToastTimer = setTimeout(() => {
         toast.style.opacity = '0';
         setTimeout(() => { toast.style.display = 'none'; }, 250);
-      }, opts?.duration || 3600);
+      }, optObj.duration || (isErr ? 6500 : 3600));
     }
 
     // ==================== INTERACTIVE IMAGE CROPPER ====================
@@ -8805,10 +8824,10 @@
             ? 'Đã đặt lịch xuất bản'
             : (wasEditing ? 'Đã cập nhật & xuất bản' : 'Đã xuất bản bài viết mới');
         if (synced) {
-          showAdminNotice(`${actionMsg} (/bai-viet/${slug})!`);
+          showAdminNotice(`${actionMsg} & đã lưu lên Cloud (/bai-viet/${slug})!`);
           if (targetStatus === 'published') cancelEditArticle();
         } else {
-          showAdminNotice(`${actionMsg} trên trình duyệt (chưa đồng bộ Cloud${lastCloudSyncError ? ': ' + lastCloudSyncError : ''}).`);
+          showAdminNotice(`${actionMsg} trên máy, nhưng CHƯA lưu được lên Cloud${lastCloudSyncError ? ': ' + lastCloudSyncError : ''}`, { isError: true });
         }
       } finally {
         if (btn) {
@@ -12619,6 +12638,16 @@
                     art.body = partSnaps.map(ps => (ps.exists() ? (ps.data().part || '') : '')).join('');
                     delete art.__bodyChunks;
                     delete art.__bodyChunkKey;
+                  }
+                  if (art && art.__bodyZhChunks > 0 && art.__bodyZhChunkKey) {
+                    const zhSnaps = await Promise.all(
+                      Array.from({ length: art.__bodyZhChunks }, (_, cIdx) =>
+                        getDoc(doc(db, 'public_site', `article_bodyzh_${art.__bodyZhChunkKey}_${cIdx}`))
+                      )
+                    );
+                    art.bodyZh = zhSnaps.map(ps => (ps.exists() ? (ps.data().part || '') : '')).join('');
+                    delete art.__bodyZhChunks;
+                    delete art.__bodyZhChunkKey;
                   }
                 }));
                 if (merged.length) articlesList = merged;
