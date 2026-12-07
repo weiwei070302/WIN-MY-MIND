@@ -10670,58 +10670,117 @@
         `;
       } else if (g.id === 'first_glance') {
         const picked = tList.flatMap(t => t.selected_values);
+        const pickedLabelsHtml = tList.map((t, ri) => {
+          const lbl = t.selected_values[0]?.label || 'Hết giờ chưa chọn';
+          return `<div>• <b>Vòng ${ri + 1}:</b> <i>"${lbl}"</i> (${(t.round_duration_ms / 1000).toFixed(1)}s)</div>`;
+        }).join('');
+
         const macroCnt = picked.filter(c => c.lens === 'macro').length;
         const detailCnt = picked.filter(c => c.lens === 'detail').length;
+        const emoCnt = picked.filter(c => c.focus === 'emotion').length;
+        const strCnt = picked.filter(c => c.focus === 'structure').length;
+
         const cbtCounts = { balanced: 0, adaptive_reframe: 0, threat_vigilant: 0, tension_focus: 0 };
         let decoyHits = 0;
+        let pareidoliaCnt = 0;
+        let autonomousCnt = 0;
         picked.forEach(c => {
           if (c.isDecoy) decoyHits++;
           else if (c.cbtStyle && cbtCounts[c.cbtStyle] !== undefined) cbtCounts[c.cbtStyle]++;
+          const id = String(c.id || '');
+          const lbl = String(c.label || '').toLowerCase();
+          if (/face|woman|person|people|dancer|climber|hiker|thinker|traveler|butterfly|bat|giant|skeleton|bird|deer|wolf|rabbit|eagle/.test(id) || /(khuôn mặt|gương mặt|người|bướm|dơi|chim|hươu|phụ nữ|nhân vật|bóng)/.test(lbl)) {
+            pareidoliaCnt++;
+          }
+          if (/lighthouse|lone|thinker|climber|sunrise_hiker|golden_door|sunrise_path|rowboat|victory|soaring/.test(id) || /(một mình|đơn độc|chiến thắng|lữ hành|tự do|cánh cửa|bình minh)/.test(lbl)) {
+            autonomousCnt++;
+          }
         });
+
+        const wholeTxt = macroCnt > detailCnt
+          ? `<b>Ưu thế Xử lý Toàn cục (${macroCnt}/${picked.length || 3} vòng):</b> Não bộ bạn có xu hướng nắm bắt cấu trúc tổng thể (<i>Whole-response W</i>) trước khi tách nhỏ chi tiết — phù hợp với <i>Hiệu ứng Ưu tiên Toàn cục</i> (Navon, 1977) và chỉ số tổng hợp nhận thức trong hệ thống Rorschach (Mihura et al., 2013).`
+          : detailCnt > macroCnt
+            ? `<b>Ưu thế Quét Chi tiết Cục bộ (${detailCnt}/${picked.length || 3} vòng):</b> Bạn nhạy bén với các điểm nhấn nhỏ hoặc vùng biên thay vì khung cảnh lớn — phản ánh phong cách xử lý phân tích chi tiết (<i>Detail-focused D/Dd</i>; Mihura et al., 2013).`
+            : `<b>Cân bằng Toàn cục &amp; Chi tiết:</b> Bạn linh hoạt chuyển đổi giữa bao quát toàn cảnh và nhận diện điểm nhấn nhỏ.`;
+
+        const pareidoliaTxt = pareidoliaCnt >= 2
+          ? `<b>Độ nhạy cao (${pareidoliaCnt}/${picked.length || 3} vòng nhận ra khuôn mặt/sinh vật):</b> Vùng nhận diện khuôn mặt ở hồi thoi (<i>Fusiform Face Area</i>) của bạn phản ứng rất nhanh với tín hiệu xã hội &amp; ánh nhìn trong kích thích mơ hồ (Liu et al., 2014, <i>Cortex</i>).`
+          : `<b>Độ nhạy trung bình – thiên về hình khối (${pareidoliaCnt}/${picked.length || 3} vòng):</b> Bạn có xu hướng đọc hình ảnh dưới dạng cấu trúc vật thể/phong cảnh khách quan trước khi gán thuộc tính sinh vật.`;
+
+        const focusTargetTxt = emoCnt > strCnt
+          ? `Bạn chú ý nhiều hơn đến <b>sắc thái cảm xúc, ánh sáng và biểu cảm nhân vật</b> (${emoCnt} lượt) thay vì đường nét hình học.`
+          : strCnt > emoCnt
+            ? `Bạn chú ý nhiều hơn đến <b>đường nét, sự đối xứng và bố cục không gian</b> (${strCnt} lượt) — dấu hiệu của tư duy tìm trật tự và cấu trúc.`
+            : `Bạn phân bổ chú ý cân bằng giữa <b>cảm xúc/ánh sáng</b> và <b>cấu trúc hình học</b>.`;
+
+        const alertSum = cbtCounts.threat_vigilant + cbtCounts.tension_focus;
+        const vigilanceTxt = alertSum >= 2
+          ? `<b>Mức độ cảnh giác cao (${alertSum}/${picked.length || 3} lượt):</b> Hệ thống nhận thức tự động đang ưu tiên quét các yếu tố tối, đối đầu hoặc tách rời — cơ chế <i>Thiên lệch Chú ý Mối đe dọa</i> (Mathews &amp; MacLeod, 2005; Clark &amp; Beck, 2010). Đây là phản xạ phòng vệ tự nhiên khi tâm trí đang đề phòng rủi ro.`
+          : `<b>Cảnh giác ở ngưỡng cân bằng (${alertSum}/${picked.length || 3} lượt):</b> Bạn quan sát được bối cảnh mà không bị cuốn vào tín hiệu đe dọa quá mức, giữ được sự điềm tĩnh khi tiếp nhận hình ảnh mơ hồ.`;
+
+        const autonomyTxt = autonomousCnt >= 2
+          ? `<b>Xu hướng tự chủ rõ nét (${autonomousCnt}/${picked.length || 3} biểu tượng độc lập):</b> Bạn dễ đồng cảm với hình ảnh cá nhân tự định hướng (người lữ hành, cánh cửa mới, ngọn hải đăng) và tốc độ chốt lựa chọn TB ${(avgRtMs / 1000).toFixed(2)}s (${totalUndos} lần đổi ý) phản ánh niềm tin vào phán đoán cá nhân (Bandura, 1997).`
+          : `<b>Cân bằng giữa tự chủ và kết nối:</b> Lựa chọn của bạn cho thấy sự hài hòa giữa nhu cầu không gian riêng và các biểu tượng gắn kết, nâng đỡ lẫn nhau (với ${totalUndos} lần cân nhắc lại).`;
+
         const topStyle = Object.entries(cbtCounts).sort((a, b) => b[1] - a[1])[0]?.[0] || 'balanced';
-        const cbtProfiles = {
+        const stateMap = {
           adaptive_reframe: {
-            name: 'Tái cấu trúc Nhận thức Linh hoạt (Adaptive Cognitive Reframing)',
-            desc: 'Khi đối diện hình ảnh mơ hồ trong thời gian ngắn, bạn có xu hướng tự động tìm kiếm tín hiệu kết nối, hy vọng hoặc ý nghĩa nâng đỡ — một dấu hiệu của khả năng điều hòa cảm xúc tích cực trong mô hình CBT.',
-            tip: 'Duy trì thói quen kiểm chứng thực tế song song với góc nhìn tích cực để cân bằng giữa lạc quan và chuẩn bị ứng phó.'
+            label: 'Tâm trí cởi mở, hướng về phục hồi &amp; tái cấu trúc tích cực',
+            action: 'Tiếp tục duy trì thói quen nhìn nhận đa chiều; kết hợp kiểm chứng thực tế để các kế hoạch cá nhân thêm vững chắc.'
           },
           balanced: {
-            name: 'Đánh giá Khách quan & Cân bằng (Balanced Cognitive Appraisal)',
-            desc: 'Bạn ưu tiên quan sát cấu trúc, sự đối xứng và các yếu tố trung tính của kích thích thị giác thay vì gán nhãn cảm xúc cực đoan ngay lập tức (Clark & Beck, 2010).',
-            tip: 'Khi gặp tình huống căng thẳng ngoài đời thực, hãy tiếp tục sử dụng kỹ thuật "Mô tả sự kiện thuần túy" (Fact vs. Interpretation) trước khi kết luận.'
+            label: 'Trạng thái ổn định, khách quan &amp; cân bằng nhận thức',
+            action: 'Đây là nền tảng tốt để ra quyết định. Khi gặp việc căng thẳng, hãy giữ nguyên thói quen tách "Sự kiện khách quan" khỏi "Suy diễn cảm xúc" (Beck, 1979).'
           },
           threat_vigilant: {
-            name: 'Thiên lệch Chú ý Cảnh giác (Threat-Focused Attentional Bias)',
-            desc: 'Trong điều kiện áp lực thời gian, hệ thống nhận thức của bạn nhanh chóng quét và ưu tiên các tín hiệu tối, đối đầu hoặc tiềm ẩn rủi ro (Mathews & MacLeod, 2005). Đây là cơ chế phòng vệ tự nhiên nhưng có thể làm tăng mức độ lo âu nếu diễn ra thường xuyên.',
-            tip: 'Áp dụng kỹ thuật CBT "Kiểm chứng bằng chứng" (Evidence Testing): tự hỏi "Có bằng chứng khách quan nào cho thấy điều mình vừa nghĩ là nguy hiểm, và có cách diễn giải trung tính nào khác không?"'
+            label: 'Đang có xu hướng đề phòng / cảnh giác cao trước áp lực',
+            action: 'Thực hành bài tập CBT <b>Kiểm chứng bằng chứng (Evidence Testing)</b>: tự hỏi <i>"Có bằng chứng thực tế nào cho thấy điều mình lo đang xảy ra, và kịch bản trung tính hơn là gì?"</i>'
           },
           tension_focus: {
-            name: 'Nhạy cảm Chi tiết & Áp lực (Detail-Scanning & Tension Appraisal)',
-            desc: 'Bạn dễ chú ý đến các chi tiết tách rời, đơn độc hoặc điểm khuyết nhỏ trong bức tranh. Theo CBT (Beck, 1979), việc phóng đại chi tiết căng thẳng (selective abstraction) có thể khiến bạn bỏ qua bức tranh tổng thể an toàn hơn.',
-            tip: 'Thực hành bài tập "Mở rộng khung hình" (Zoom Out): khi thấy bứt rứt vì một chi tiết nhỏ, hãy lùi lại liệt kê 3 yếu tố ổn định khác đang hiện diện cùng lúc.'
+            label: 'Đang nhạy cảm với tiểu tiết hoặc mang chút mệt mỏi nội tâm',
+            action: 'Thực hành bài tập CBT <b>Mở rộng khung hình (Zoom Out)</b> + hít thở chậm 4–6 nhịp để giảm hiện tượng chú ý thu hẹp (<i>Selective Abstraction</i>).'
           }
         };
-        const prof = cbtProfiles[topStyle] || cbtProfiles.balanced;
-        const lensTxt = macroCnt >= detailCnt ? 'Xử lý Toàn cục (Global/Holistic Processing)' : 'Quét Chi tiết Cục bộ (Local/Detail Scanning)';
+        const curState = stateMap[topStyle] || stateMap.balanced;
         const decoyNote = mgLevel >= 3
-          ? `<p><b>• Độ chính xác nhận diện (Level ${mgLevel}):</b> ${decoyHits === 0 ? 'Xuất sắc — không bị đánh lừa bởi đáp án nhiễu.' : `Chọn nhầm ${decoyHits} đáp án bẫy (cho thấy áp lực thời gian dễ kích hoạt suy đoán nhanh — Cognitive Heuristic).`}</p>`
+          ? `<div class="text-xs" style="color:${decoyHits === 0 ? '#065F46' : '#B45309'};margin-top:4px;"><b>• Kiểm tra nhiễu (Level ${mgLevel}):</b> ${decoyHits === 0 ? 'Chính xác 100% — không chọn nhầm đáp án bẫy.' : `Chọn nhầm ${decoyHits} đáp án bẫy dưới áp lực quan sát nhanh.`}</div>`
           : '';
+
         insightsHtml = `
           <div class="space-y-3 text-sm text-muted">
-            <div style="background:#F4F1F6;border-left:4px solid #6E5A7A;padding:12px 14px;border-radius:10px;">
-              <div class="text-xs font-bold" style="color:#6E5A7A;">HỒ SƠ NHẬN THỨC TỰ ĐỘNG (CBT)</div>
-              <div class="font-bold text-base mt-1" style="color:#241C29;">${prof.name}</div>
-              <p class="mt-1" style="line-height:1.6;">${prof.desc}</p>
+            <div style="background:#FAF8FC;border:1px solid #EAE2EF;border-radius:12px;padding:12px 14px;font-size:12.5px;line-height:1.55;">
+              <div class="font-bold" style="color:#4A3759;margin-bottom:4px;">📌 Lựa chọn thực tế của bạn (Level ${mgLevel}/5):</div>
+              ${pickedLabelsHtml}
+              ${decoyNote}
             </div>
-            <p><b>• Xu hướng chú ý thị giác:</b> <b>${lensTxt}</b> (${macroCnt} tổng thể · ${detailCnt} chi tiết) · Tốc độ phản ứng TB: <b>${(avgRtMs / 1000).toFixed(2)}s</b>.</p>
-            ${decoyNote}
-            <p><b>• Thực hành CBT gợi ý:</b> ${prof.tip}</p>
+
+            <div style="background:#FFFFFF;border:1px solid var(--border-soft);border-radius:12px;padding:14px 16px;" class="space-y-2">
+              <div class="font-bold text-base" style="color:#4A3759;">1. Góc độ tri giác &amp; nhận thức (Cách não bạn "đọc" hình)</div>
+              <p><b>• Nhận diện tổng thể (Whole-response / Global processing):</b> ${wholeTxt}</p>
+              <p><b>• Độ nhạy với khuôn mẫu sinh vật &amp; ánh nhìn (Pareidolia):</b> ${pareidoliaTxt}</p>
+              <p><b>• Tập trung vào:</b> ${focusTargetTxt}</p>
+            </div>
+
+            <div style="background:#FFFFFF;border:1px solid var(--border-soft);border-radius:12px;padding:14px 16px;" class="space-y-2">
+              <div class="font-bold text-base" style="color:#4A3759;">2. Góc độ liên tưởng &amp; biểu tượng</div>
+              <p><b>• Sự cảnh giác và bản năng quan sát:</b> ${vigilanceTxt}</p>
+              <p><b>• Tính độc lập và tự chủ:</b> ${autonomyTxt}</p>
+            </div>
+
+            <div style="background:#F4F1F6;border-left:4px solid #6E5A7A;padding:12px 14px;border-radius:10px;" class="space-y-1">
+              <div class="text-xs font-bold" style="color:#6E5A7A;">TRẠNG THÁI HIỆN GIỜ &amp; GỢI Ý CBT</div>
+              <div class="font-bold text-base" style="color:#241C29;">${curState.label}</div>
+              <p style="line-height:1.6;"><b>Thực hành đề xuất:</b> ${curState.action}</p>
+            </div>
+
             <div style="background:#FAF8FC;border:1px solid var(--border-soft);border-radius:10px;padding:10px 12px;font-size:12px;line-height:1.55;">
               <div class="font-bold" style="color:#4A3759;margin-bottom:4px;">📚 Tài liệu tham khảo khoa học chính thống:</div>
               <div>1. Beck, A. T., Rush, A. J., Shaw, B. F., &amp; Emery, G. (1979). <i>Cognitive Therapy of Depression</i>. Guilford Press.</div>
               <div>2. Clark, D. A., &amp; Beck, A. T. (2010). <i>Cognitive Therapy of Anxiety Disorders: Science and Practice</i>. Guilford Press.</div>
               <div>3. Mathews, A., &amp; MacLeod, C. (2005). Cognitive vulnerability to emotional disorders. <i>Annual Review of Clinical Psychology</i>, 1, 167–195.</div>
-              <div>4. Mihura, J. L., Meyer, G. J., Dumitrascu, N., &amp; Bombel, G. (2013). The validity of individual Rorschach variables. <i>Psychological Bulletin</i>, 139(3), 548–605.</div>
+              <div>4. Navon, D. (1977). Forest before trees: The precedence of global features in visual perception. <i>Cognitive Psychology</i>, 9(3), 353–383.</div>
+              <div>5. Liu, J., et al. (2014). Seeing Jesus in toast: Neural and behavioral correlates of face pareidolia. <i>Cortex</i>, 53, 60–77.</div>
+              <div>6. Mihura, J. L., et al. (2013). The validity of individual Rorschach variables. <i>Psychological Bulletin</i>, 139(3), 548–605.</div>
             </div>
           </div>
         `;
