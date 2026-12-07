@@ -430,36 +430,36 @@
     .blog-prose ul, .blog-prose ol { margin: 12px 0 18px 22px; line-height: 1.85; }
     .blog-prose img, .rich-area img { max-width: 100%; height: auto; border-radius: 12px; margin: 16px auto; display: block; object-fit: contain; }
     .blog-prose table, .rich-area table {
-      width: 100% !important;
-      border-collapse: collapse !important;
-      border-spacing: 0 !important;
-      margin: 18px 0 !important;
-      font-family: inherit !important;
-      font-size: 14.5px !important;
-      line-height: 1.6 !important;
-      background: #FFFFFF !important;
-      border: 1px solid #CBD5E1 !important;
+      width: 100%;
+      border-collapse: collapse;
+      border-spacing: 0;
+      margin: 18px 0;
+      font-family: inherit;
+      font-size: 14.5px;
+      line-height: 1.6;
+      background: #FFFFFF;
+      border: 1px solid #CBD5E1;
     }
     .blog-prose th, .blog-prose td, .rich-area th, .rich-area td {
-      border: 1px solid #CBD5E1 !important;
-      padding: 10px 14px !important;
-      text-align: left !important;
-      vertical-align: top !important;
-      background: transparent !important;
-      color: var(--text-main) !important;
+      border: 1px solid #CBD5E1;
+      padding: 10px 14px;
+      text-align: left;
+      vertical-align: top;
+      background: transparent;
+      color: var(--text-main);
     }
     .blog-prose th, .rich-area th, .blog-prose thead td, .rich-area thead td {
-      background: #F4F1F6 !important;
-      font-weight: 700 !important;
-      color: #2D2033 !important;
+      background: #F4F1F6;
+      font-weight: 700;
+      color: #2D2033;
     }
     .blog-prose tbody tr:nth-child(even) td, .rich-area tbody tr:nth-child(even) td {
-      background: #FAF9FB !important;
+      background: #FAF9FB;
     }
     .blog-prose table p, .rich-area table p {
-      margin: 0 !important;
-      font-size: inherit !important;
-      line-height: 1.55 !important;
+      margin: 0;
+      font-size: inherit;
+      line-height: inherit;
     }
     .blog-prose::after, .rich-area::after { content: ""; display: table; clear: both; }
     .rich-area img { cursor: pointer; }
@@ -694,6 +694,60 @@
     }
     .rich-toolbar select { border-color: #E5E7EB; background: #F9FAFB; }
     .rich-toolbar button:hover { background: #F3F4F6; border-color: #D1D5DB; }
+    .rich-toolbar button.rich-btn-active {
+      background: #EDE9F2;
+      border-color: #C7BBD6;
+      color: #4A3759;
+      font-weight: 700;
+    }
+    .rich-dd-wrap { position: relative; display: inline-block; }
+    .rich-dd-menu {
+      display: none;
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      min-width: 175px;
+      background: #FFFFFF;
+      border: 1px solid #D8DCE3;
+      border-radius: 10px;
+      box-shadow: 0 12px 28px rgba(36, 28, 41, 0.14);
+      padding: 5px;
+      z-index: 65;
+    }
+    .rich-dd-menu.open { display: block; }
+    .rich-dd-item {
+      width: 100%;
+      display: flex !important;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+      padding: 6px 10px !important;
+      border-radius: 7px !important;
+      font-size: 12.5px !important;
+      color: #374151;
+    }
+    .rich-dd-item:hover { background: #F3F4F6; }
+    .rich-dd-item.selected { background: #EDE9F2; color: #4A3759; font-weight: 700; }
+    .rich-dd-check { width: 14px; display: inline-block; font-weight: 700; color: #6E5A7A; }
+    .rich-dd-sep { height: 1px; background: #E5E7EB; margin: 4px 2px; }
+    .rich-table-popover {
+      position: fixed;
+      z-index: 62;
+      width: 316px;
+      max-width: 94vw;
+      background: #FFFFFF;
+      border: 1px solid #D8DCE3;
+      border-radius: 14px;
+      box-shadow: 0 14px 36px rgba(36, 28, 41, 0.18);
+      padding: 12px 14px;
+      font-size: 12px;
+      color: #374151;
+    }
+    .rich-area td.rich-cell-active, .rich-area th.rich-cell-active {
+      outline: 2px solid #6E5A7A;
+      outline-offset: -2px;
+    }
     .rich-sep { width: 1px; height: 20px; background: #E5E7EB; margin: 0 3px; display: inline-block; }
     .rich-color-wrap { display: inline-flex; align-items: center; gap: 2px; border: 1px solid #E5E7EB; border-radius: 6px; padding: 2px 5px; background: #F9FAFB; font-size: 12px; color: #374151; }
     .rich-color-wrap input[type="color"] { width: 18px; height: 18px; border: none; background: none; padding: 0; cursor: pointer; }
@@ -2454,8 +2508,58 @@
       const range = sel.getRangeAt(0);
       if (area.contains(range.commonAncestorContainer)) {
         richSavedRanges[editorId] = range.cloneRange();
+        updateRichToolbarState(editorId);
       }
     };
+
+    function updateRichToolbarState(editorId) {
+      const wrap = document.getElementById(editorId)?.querySelector('.rich-editor-wrap');
+      if (!wrap) return;
+      ['bold', 'italic', 'underline', 'strikeThrough', 'subscript', 'superscript', 'insertUnorderedList', 'insertOrderedList', 'justifyLeft', 'justifyCenter', 'justifyRight', 'justifyFull'].forEach(cmd => {
+        const btn = wrap.querySelector(`button[data-cmd="${cmd}"]`);
+        if (!btn) return;
+        let active = false;
+        try { active = document.queryCommandState(cmd); } catch (e) {}
+        btn.classList.toggle('rich-btn-active', Boolean(active));
+      });
+      const blk = getRichBlockTarget(editorId);
+      if (blk) {
+        const cs = window.getComputedStyle(blk);
+        const fsPx = parseFloat(cs.fontSize) || 14;
+        const lhPx = parseFloat(cs.lineHeight);
+        const lhRatio = (lhPx && fsPx) ? (lhPx / fsPx) : 1.65;
+        const inlineLh = blk.style.lineHeight || '';
+        const activeLh = inlineLh || (Math.abs(lhRatio - 1.15) < 0.08 ? '1.15' : Math.abs(lhRatio - 1.5) < 0.1 ? '1.5' : Math.abs(lhRatio - 1.8) < 0.1 ? '1.8' : Math.abs(lhRatio - 2.0) < 0.12 ? '2.0' : Math.abs(lhRatio - 2.5) < 0.15 ? '2.5' : '1.65');
+        const lhBtnLbl = document.getElementById(`${editorId}-lh-label`);
+        if (lhBtnLbl) lhBtnLbl.textContent = `↕ ${activeLh} ▾`;
+        const lhMenu = document.getElementById(`${editorId}-dd-lh`);
+        if (lhMenu) {
+          lhMenu.querySelectorAll('[data-lh]').forEach(it => {
+            const match = it.dataset.lh === String(activeLh);
+            it.classList.toggle('selected', match);
+            const chk = it.querySelector('.rich-dd-check');
+            if (chk) chk.textContent = match ? '✓' : '';
+          });
+          const mb = blk.style.marginBottom || '18px';
+          lhMenu.querySelectorAll('[data-mb]').forEach(it => {
+            const match = it.dataset.mb === mb;
+            it.classList.toggle('selected', match);
+            const chk = it.querySelector('.rich-dd-check');
+            if (chk) chk.textContent = match ? '✓' : '';
+          });
+        }
+        const lsVal = blk.style.letterSpacing || 'normal';
+        const lsMenu = document.getElementById(`${editorId}-dd-ls`);
+        if (lsMenu) {
+          lsMenu.querySelectorAll('[data-ls]').forEach(it => {
+            const match = it.dataset.ls === lsVal;
+            it.classList.toggle('selected', match);
+            const chk = it.querySelector('.rich-dd-check');
+            if (chk) chk.textContent = match ? '✓' : '';
+          });
+        }
+      }
+    }
 
     function restoreRichSelection(editorId) {
       const area = document.getElementById(`${editorId}-area`);
@@ -2470,14 +2574,26 @@
     }
 
     function closeAllRichMenus() {
-      document.querySelectorAll('.rich-menu-dropdown.open').forEach(d => d.classList.remove('open'));
+      document.querySelectorAll('.rich-menu-dropdown.open, .rich-dd-menu.open').forEach(d => d.classList.remove('open'));
     }
 
     document.addEventListener('click', (e) => {
-      if (!e.target.closest('.rich-menu-item')) {
+      if (!e.target.closest('.rich-menu-item') && !e.target.closest('.rich-dd-wrap')) {
         closeAllRichMenus();
       }
     });
+
+    window.toggleRichDropdown = (e, editorId, key) => {
+      e.stopPropagation();
+      saveRichSelection(editorId);
+      const target = document.getElementById(`${editorId}-dd-${key}`);
+      const wasOpen = target && target.classList.contains('open');
+      closeAllRichMenus();
+      if (target && !wasOpen) {
+        updateRichToolbarState(editorId);
+        target.classList.add('open');
+      }
+    };
 
     window.toggleRichMenu = (e, editorId, menuKey) => {
       e.stopPropagation();
@@ -2666,12 +2782,12 @@
                 </select>
                 <button type="button" title="Xóa định dạng" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'removeFormat')">⌫</button>
                 <span class="rich-sep"></span>
-                <button type="button" title="In đậm" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'bold')"><b>B</b></button>
-                <button type="button" title="In nghiêng" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'italic')"><i>I</i></button>
-                <button type="button" title="Gạch chân" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'underline')"><u>U</u></button>
-                <button type="button" title="Gạch ngang chữ" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'strikeThrough')"><s>S</s></button>
-                <button type="button" title="Chỉ số dưới (X₂)" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'subscript')">X<sub>2</sub></button>
-                <button type="button" title="Chỉ số trên (X²)" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'superscript')">X<sup>2</sup></button>
+                <button type="button" data-cmd="bold" title="In đậm (Ctrl+B)" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'bold')"><b>B</b></button>
+                <button type="button" data-cmd="italic" title="In nghiêng (Ctrl+I)" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'italic')"><i>I</i></button>
+                <button type="button" data-cmd="underline" title="Gạch chân (Ctrl+U)" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'underline')"><u>U</u></button>
+                <button type="button" data-cmd="strikeThrough" title="Gạch ngang chữ" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'strikeThrough')"><s>S</s></button>
+                <button type="button" data-cmd="subscript" title="Chỉ số dưới (X₂)" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'subscript')">X<sub>2</sub></button>
+                <button type="button" data-cmd="superscript" title="Chỉ số trên (X²)" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'superscript')">X<sup>2</sup></button>
                 <label class="rich-color-wrap" title="Màu chữ">
                   <span><b>A</b></span>
                   <input type="color" value="#1E293B" onmousedown="saveRichSelection('${cfg.id}')" onchange="applyRichTextColor('${cfg.id}', this.value)" />
@@ -2682,30 +2798,42 @@
                   <input type="color" value="#FEF08A" onmousedown="saveRichSelection('${cfg.id}')" onchange="execRichCmd('${cfg.id}', 'hiliteColor', this.value)" />
                 </label>
                 <span class="rich-sep"></span>
-                <button type="button" title="Danh sách chấm" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'insertUnorderedList')">• List</button>
-                <button type="button" title="Danh sách số" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'insertOrderedList')">1. List</button>
+                <button type="button" data-cmd="insertUnorderedList" title="Danh sách chấm" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'insertUnorderedList')">• List</button>
+                <button type="button" data-cmd="insertOrderedList" title="Danh sách số" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'insertOrderedList')">1. List</button>
                 <button type="button" title="Giảm thụt lề" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'outdent')">⇤</button>
                 <button type="button" title="Tăng thụt lề" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'indent')">⇥</button>
-                <button type="button" title="Căn trái" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'justifyLeft')">⬅</button>
-                <button type="button" title="Căn giữa" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'justifyCenter')">↔</button>
-                <button type="button" title="Căn phải" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'justifyRight')">➡</button>
-                <button type="button" title="Căn đều 2 bên" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'justifyFull')">☰</button>
-                <select title="Giãn cách dòng" onmousedown="saveRichSelection('${cfg.id}')" onchange="setRichBlockStyle('${cfg.id}', 'lineHeight', this.value); this.value='';">
-                  <option value="">↕ Dòng</option>
-                  <option value="1.15">1.15</option>
-                  <option value="1.5">1.5</option>
-                  <option value="1.8">1.8</option>
-                  <option value="2.0">2.0</option>
-                  <option value="2.5">2.5</option>
-                </select>
-                <select title="Giãn cách chữ" onmousedown="saveRichSelection('${cfg.id}')" onchange="setRichInlineOrBlockSpacing('${cfg.id}', this.value); this.value='';">
-                  <option value="">↔ Chữ</option>
-                  <option value="normal">Mặc định</option>
-                  <option value="0.5px">+0.5px</option>
-                  <option value="1px">+1px</option>
-                  <option value="2px">+2px</option>
-                  <option value="4px">+4px</option>
-                </select>
+                <span class="rich-sep"></span>
+                <button type="button" data-cmd="justifyLeft" title="Căn trái" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'justifyLeft')" style="display:inline-flex;align-items:center;"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M2 3h12v1.5H2V3zm0 3.5h8V8H2V6.5zm0 3.5h12v1.5H2V10zm0 3.5h9V15H2v-1.5z"/></svg></button>
+                <button type="button" data-cmd="justifyCenter" title="Căn giữa" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'justifyCenter')" style="display:inline-flex;align-items:center;"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M2 3h12v1.5H2V3zm2 3.5h8V8H4V6.5zM2 10h12v1.5H2V10zm1.5 3.5h9V15h-9v-1.5z"/></svg></button>
+                <button type="button" data-cmd="justifyRight" title="Căn phải" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'justifyRight')" style="display:inline-flex;align-items:center;"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M2 3h12v1.5H2V3zm4 3.5h8V8H6V6.5zM2 10h12v1.5H2V10zm3 3.5h9V15H5v-1.5z"/></svg></button>
+                <button type="button" data-cmd="justifyFull" title="Căn đều 2 bên" onmousedown="event.preventDefault()" onclick="execRichCmd('${cfg.id}', 'justifyFull')" style="display:inline-flex;align-items:center;"><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M2 3h12v1.5H2V3zm0 3.5h12V8H2V6.5zM2 10h12v1.5H2V10zm0 3.5h12V15H2v-1.5z"/></svg></button>
+                <div class="rich-dd-wrap">
+                  <button type="button" id="${cfg.id}-lh-label" title="Giãn cách dòng &amp; đoạn" onmousedown="event.preventDefault()" onclick="toggleRichDropdown(event, '${cfg.id}', 'lh')" style="border-color:#E5E7EB;background:#F9FAFB;">↕ 1.65 ▾</button>
+                  <div id="${cfg.id}-dd-lh" class="rich-dd-menu">
+                    <div style="font-size:10.5px;font-weight:700;color:#6B7280;padding:3px 8px;">GIÃN CÁCH DÒNG</div>
+                    <button type="button" class="rich-dd-item" data-lh="1.15" onmousedown="event.preventDefault()" onclick="setRichBlockStyle('${cfg.id}', 'lineHeight', '1.15'); closeAllRichMenus();"><span>1.15 (Khít)</span><span class="rich-dd-check"></span></button>
+                    <button type="button" class="rich-dd-item" data-lh="1.5" onmousedown="event.preventDefault()" onclick="setRichBlockStyle('${cfg.id}', 'lineHeight', '1.5'); closeAllRichMenus();"><span>1.5 (Vừa)</span><span class="rich-dd-check"></span></button>
+                    <button type="button" class="rich-dd-item" data-lh="1.65" onmousedown="event.preventDefault()" onclick="setRichBlockStyle('${cfg.id}', 'lineHeight', '1.65'); closeAllRichMenus();"><span>1.65 (Mặc định)</span><span class="rich-dd-check"></span></button>
+                    <button type="button" class="rich-dd-item" data-lh="1.8" onmousedown="event.preventDefault()" onclick="setRichBlockStyle('${cfg.id}', 'lineHeight', '1.8'); closeAllRichMenus();"><span>1.8 (Thoáng)</span><span class="rich-dd-check"></span></button>
+                    <button type="button" class="rich-dd-item" data-lh="2.0" onmousedown="event.preventDefault()" onclick="setRichBlockStyle('${cfg.id}', 'lineHeight', '2.0'); closeAllRichMenus();"><span>2.0 (Rộng)</span><span class="rich-dd-check"></span></button>
+                    <button type="button" class="rich-dd-item" data-lh="2.5" onmousedown="event.preventDefault()" onclick="setRichBlockStyle('${cfg.id}', 'lineHeight', '2.5'); closeAllRichMenus();"><span>2.5 (Rất rộng)</span><span class="rich-dd-check"></span></button>
+                    <div class="rich-dd-sep"></div>
+                    <div style="font-size:10.5px;font-weight:700;color:#6B7280;padding:3px 8px;">KHOẢNG CÁCH ĐOẠN</div>
+                    <button type="button" class="rich-dd-item" data-mb="0px" onmousedown="event.preventDefault()" onclick="setRichBlockStyle('${cfg.id}', 'marginBottom', '0px'); closeAllRichMenus();"><span>Sát đoạn (0px)</span><span class="rich-dd-check"></span></button>
+                    <button type="button" class="rich-dd-item" data-mb="10px" onmousedown="event.preventDefault()" onclick="setRichBlockStyle('${cfg.id}', 'marginBottom', '10px'); closeAllRichMenus();"><span>Vừa (10px)</span><span class="rich-dd-check"></span></button>
+                    <button type="button" class="rich-dd-item" data-mb="18px" onmousedown="event.preventDefault()" onclick="setRichBlockStyle('${cfg.id}', 'marginBottom', '18px'); closeAllRichMenus();"><span>Thoáng (18px)</span><span class="rich-dd-check"></span></button>
+                  </div>
+                </div>
+                <div class="rich-dd-wrap">
+                  <button type="button" title="Giãn cách chữ" onmousedown="event.preventDefault()" onclick="toggleRichDropdown(event, '${cfg.id}', 'ls')" style="border-color:#E5E7EB;background:#F9FAFB;">↔ Chữ ▾</button>
+                  <div id="${cfg.id}-dd-ls" class="rich-dd-menu" style="min-width:148px;">
+                    <button type="button" class="rich-dd-item" data-ls="normal" onmousedown="event.preventDefault()" onclick="setRichInlineOrBlockSpacing('${cfg.id}', 'normal'); closeAllRichMenus();"><span>Mặc định</span><span class="rich-dd-check"></span></button>
+                    <button type="button" class="rich-dd-item" data-ls="0.5px" onmousedown="event.preventDefault()" onclick="setRichInlineOrBlockSpacing('${cfg.id}', '0.5px'); closeAllRichMenus();"><span>+0.5px</span><span class="rich-dd-check"></span></button>
+                    <button type="button" class="rich-dd-item" data-ls="1px" onmousedown="event.preventDefault()" onclick="setRichInlineOrBlockSpacing('${cfg.id}', '1px'); closeAllRichMenus();"><span>+1px</span><span class="rich-dd-check"></span></button>
+                    <button type="button" class="rich-dd-item" data-ls="2px" onmousedown="event.preventDefault()" onclick="setRichInlineOrBlockSpacing('${cfg.id}', '2px'); closeAllRichMenus();"><span>+2px</span><span class="rich-dd-check"></span></button>
+                    <button type="button" class="rich-dd-item" data-ls="4px" onmousedown="event.preventDefault()" onclick="setRichInlineOrBlockSpacing('${cfg.id}', '4px'); closeAllRichMenus();"><span>+4px</span><span class="rich-dd-check"></span></button>
+                  </div>
+                </div>
                 <label class="rich-color-wrap" title="Màu nền đoạn văn">
                   <span>🪣</span>
                   <input type="color" value="#F3F0F7" onmousedown="saveRichSelection('${cfg.id}')" onchange="setRichBlockStyle('${cfg.id}', 'backgroundColor', this.value, true)" />
@@ -2847,7 +2975,7 @@
       if (!area || !sel || sel.rangeCount === 0) return null;
       let node = sel.anchorNode;
       while (node && node !== area) {
-        if (node.nodeType === 1 && /^(P|DIV|H1|H2|H3|H4|BLOCKQUOTE|LI)$/i.test(node.tagName)) {
+        if (node.nodeType === 1 && /^(P|DIV|H1|H2|H3|H4|BLOCKQUOTE|LI|TD|TH)$/i.test(node.tagName)) {
           return node;
         }
         node = node.parentNode;
@@ -2858,12 +2986,26 @@
     window.setRichBlockStyle = (editorId, prop, val, withPadding = false) => {
       if (!val) return;
       restoreRichSelection(editorId);
-      const target = getRichBlockTarget(editorId);
-      if (target) {
-        target.style[prop] = val;
-        if (withPadding && target.id !== `${editorId}-area`) {
-          target.style.padding = '10px 14px';
-          target.style.borderRadius = '8px';
+      const area = document.getElementById(`${editorId}-area`);
+      const sel = window.getSelection();
+      let applied = false;
+      if (area && sel && sel.rangeCount > 0 && !sel.getRangeAt(0).collapsed) {
+        const range = sel.getRangeAt(0);
+        area.querySelectorAll('p, div, h1, h2, h3, h4, blockquote, li, td, th').forEach(el => {
+          if (range.intersectsNode(el)) {
+            el.style[prop] = val;
+            applied = true;
+          }
+        });
+      }
+      if (!applied) {
+        const target = getRichBlockTarget(editorId);
+        if (target) {
+          target.style[prop] = val;
+          if (withPadding && target.id !== `${editorId}-area`) {
+            target.style.padding = '10px 14px';
+            target.style.borderRadius = '8px';
+          }
         }
       }
       saveRichSelection(editorId);
@@ -2890,6 +3032,177 @@
       }
       saveRichSelection(editorId);
     };
+
+    // ==================== TABLE CELL FLOATING POPOVER ====================
+    let activeRichCell = null;
+    let activeRichTableEditorId = null;
+
+    function closeRichTablePopover() {
+      const pop = document.getElementById('rich-table-popover');
+      if (pop) pop.remove();
+      if (activeRichCell) {
+        activeRichCell.classList.remove('rich-cell-active');
+        activeRichCell = null;
+      }
+      activeRichTableEditorId = null;
+    }
+
+    function openRichTablePopover(cell, editorId) {
+      if (!cell) return;
+      const existing = document.getElementById('rich-table-popover');
+      if (existing && activeRichCell === cell) return;
+      closeRichTablePopover();
+      activeRichCell = cell;
+      activeRichTableEditorId = editorId;
+      cell.classList.add('rich-cell-active');
+
+      const table = cell.closest('table');
+      const curAlign = cell.style.textAlign || 'left';
+      const curW = (cell.style.width || '').replace('%', '').trim();
+
+      const pop = document.createElement('div');
+      pop.id = 'rich-table-popover';
+      pop.className = 'rich-table-popover space-y-2';
+      pop.innerHTML = `
+        <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #E5E7EB;padding-bottom:6px;">
+          <span style="font-weight:700;color:#4A3759;">Chỉnh sửa Ô &amp; Bảng</span>
+          <button type="button" onclick="closeRichTablePopover()" style="border:none;background:none;cursor:pointer;font-size:14px;color:#6B7280;">✕</button>
+        </div>
+        <div>
+          <div style="font-size:11px;font-weight:700;color:#6B7280;margin-bottom:4px;">Căn chữ trong ô</div>
+          <div style="display:flex;gap:4px;">
+            <button type="button" onclick="setRichCellAlign('left')" class="btn-soft" style="flex:1;padding:4px 6px;font-size:11.5px;${curAlign==='left'?'background:#EDE9F2;border-color:#6E5A7A;':''}">Trái</button>
+            <button type="button" onclick="setRichCellAlign('center')" class="btn-soft" style="flex:1;padding:4px 6px;font-size:11.5px;${curAlign==='center'?'background:#EDE9F2;border-color:#6E5A7A;':''}">Giữa</button>
+            <button type="button" onclick="setRichCellAlign('right')" class="btn-soft" style="flex:1;padding:4px 6px;font-size:11.5px;${curAlign==='right'?'background:#EDE9F2;border-color:#6E5A7A;':''}">Phải</button>
+            <button type="button" onclick="setRichCellAlign('justify')" class="btn-soft" style="flex:1;padding:4px 6px;font-size:11.5px;${curAlign==='justify'?'background:#EDE9F2;border-color:#6E5A7A;':''}">Đều</button>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:11px;font-weight:700;color:#6B7280;margin-bottom:4px;">Kích thước (độ rộng cột %)</div>
+          <div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;">
+            <button type="button" onclick="setRichColWidth('')" class="btn-soft" style="padding:4px 7px;font-size:11px;">Tự động</button>
+            <button type="button" onclick="setRichColWidth('20%')" class="btn-soft" style="padding:4px 7px;font-size:11px;">20%</button>
+            <button type="button" onclick="setRichColWidth('30%')" class="btn-soft" style="padding:4px 7px;font-size:11px;">30%</button>
+            <button type="button" onclick="setRichColWidth('40%')" class="btn-soft" style="padding:4px 7px;font-size:11px;">40%</button>
+            <button type="button" onclick="setRichColWidth('50%')" class="btn-soft" style="padding:4px 7px;font-size:11px;">50%</button>
+            <input type="number" min="5" max="90" value="${/^\d+$/.test(curW)?curW:''}" placeholder="%" onchange="if(this.value) setRichColWidth(this.value + '%')" style="width:52px;padding:3px 6px;border:1px solid #D1D5DB;border-radius:6px;font-size:11.5px;" />
+          </div>
+        </div>
+        <div>
+          <div style="font-size:11px;font-weight:700;color:#6B7280;margin-bottom:4px;">Đệm ô &amp; Màu nền ô</div>
+          <div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;">
+            <button type="button" onclick="setRichCellPad('6px 10px')" class="btn-soft" style="padding:3px 7px;font-size:11px;">Gọn</button>
+            <button type="button" onclick="setRichCellPad('10px 14px')" class="btn-soft" style="padding:3px 7px;font-size:11px;">Vừa</button>
+            <button type="button" onclick="setRichCellPad('14px 18px')" class="btn-soft" style="padding:3px 7px;font-size:11px;">Rộng</button>
+            <span style="width:1px;height:14px;background:#E5E7EB;margin:0 2px;"></span>
+            <button type="button" title="Mặc định" onclick="setRichCellBg('')" style="width:18px;height:18px;border-radius:999px;border:1px solid #CBD5E1;background:#FFFFFF;cursor:pointer;"></button>
+            <button type="button" title="Tím nhạt" onclick="setRichCellBg('#F4F1F6')" style="width:18px;height:18px;border-radius:999px;border:1px solid #D8CFE2;background:#F4F1F6;cursor:pointer;"></button>
+            <button type="button" title="Vàng nhạt" onclick="setRichCellBg('#FEF9C3')" style="width:18px;height:18px;border-radius:999px;border:1px solid #FDE047;background:#FEF9C3;cursor:pointer;"></button>
+            <button type="button" title="Xanh nhạt" onclick="setRichCellBg('#E0F2FE')" style="width:18px;height:18px;border-radius:999px;border:1px solid #7DD3FC;background:#E0F2FE;cursor:pointer;"></button>
+          </div>
+        </div>
+        <div style="display:flex;gap:4px;flex-wrap:wrap;padding-top:4px;border-top:1px solid #E5E7EB;">
+          <button type="button" onclick="editRichTableRowCol('addRow')" class="btn-soft" style="padding:4px 7px;font-size:11px;">+ Hàng</button>
+          <button type="button" onclick="editRichTableRowCol('addCol')" class="btn-soft" style="padding:4px 7px;font-size:11px;">+ Cột</button>
+          <button type="button" onclick="editRichTableRowCol('delRow')" class="btn-soft" style="padding:4px 7px;font-size:11px;color:#B91C1C;">- Hàng</button>
+          <button type="button" onclick="editRichTableRowCol('delCol')" class="btn-soft" style="padding:4px 7px;font-size:11px;color:#B91C1C;">- Cột</button>
+          <button type="button" onclick="editRichTableRowCol('delTable')" class="btn-soft" style="padding:4px 7px;font-size:11px;color:#B91C1C;">Xóa bảng</button>
+        </div>
+      `;
+      document.body.appendChild(pop);
+
+      const rect = (table || cell).getBoundingClientRect();
+      const popRect = pop.getBoundingClientRect();
+      let top = rect.top - popRect.height - 8;
+      if (top < 12) top = Math.min(window.innerHeight - popRect.height - 12, rect.bottom + 8);
+      let left = Math.max(12, Math.min(window.innerWidth - popRect.width - 12, cell.getBoundingClientRect().left));
+      pop.style.top = `${Math.max(12, top)}px`;
+      pop.style.left = `${left}px`;
+    }
+
+    window.closeRichTablePopover = closeRichTablePopover;
+    window.setRichCellAlign = (align) => {
+      if (!activeRichCell) return;
+      activeRichCell.style.textAlign = align;
+      activeRichCell.querySelectorAll('p, div').forEach(p => { p.style.textAlign = align; });
+      const cell = activeRichCell;
+      const edId = activeRichTableEditorId;
+      closeRichTablePopover();
+      openRichTablePopover(cell, edId);
+    };
+    window.setRichColWidth = (w) => {
+      if (!activeRichCell) return;
+      const table = activeRichCell.closest('table');
+      const colIdx = activeRichCell.cellIndex;
+      if (table) {
+        if (w) table.style.tableLayout = 'fixed';
+        Array.from(table.rows).forEach(r => {
+          if (r.cells[colIdx]) r.cells[colIdx].style.width = w;
+        });
+      }
+      const cell = activeRichCell;
+      const edId = activeRichTableEditorId;
+      closeRichTablePopover();
+      openRichTablePopover(cell, edId);
+    };
+    window.setRichCellPad = (pad) => {
+      if (!activeRichCell) return;
+      const table = activeRichCell.closest('table');
+      if (table) {
+        table.querySelectorAll('td, th').forEach(c => { c.style.padding = pad; });
+      }
+    };
+    window.setRichCellBg = (bg) => {
+      if (!activeRichCell) return;
+      activeRichCell.style.backgroundColor = bg;
+    };
+    window.editRichTableRowCol = (action) => {
+      if (!activeRichCell) return;
+      const table = activeRichCell.closest('table');
+      const row = activeRichCell.closest('tr');
+      const colIdx = activeRichCell.cellIndex;
+      if (!table || !row) return;
+      if (action === 'delTable') {
+        table.remove();
+        closeRichTablePopover();
+        return;
+      }
+      if (action === 'addRow') {
+        const newRow = row.cloneNode(true);
+        Array.from(newRow.cells).forEach(c => { c.innerHTML = 'Nội dung'; c.classList.remove('rich-cell-active'); });
+        row.parentNode.insertBefore(newRow, row.nextSibling);
+      } else if (action === 'delRow') {
+        if (table.rows.length <= 1) { table.remove(); closeRichTablePopover(); return; }
+        row.remove();
+        closeRichTablePopover();
+      } else if (action === 'addCol') {
+        Array.from(table.rows).forEach((r, ri) => {
+          const cell = document.createElement(ri === 0 && r.cells[0]?.tagName === 'TH' ? 'th' : 'td');
+          cell.style.cssText = 'border:1px solid #CBD5E1;padding:10px 14px;';
+          cell.textContent = ri === 0 ? 'Tiêu đề' : 'Nội dung';
+          const ref = r.cells[colIdx];
+          r.insertBefore(cell, ref ? ref.nextSibling : null);
+        });
+      } else if (action === 'delCol') {
+        if (row.cells.length <= 1) { table.remove(); closeRichTablePopover(); return; }
+        Array.from(table.rows).forEach(r => {
+          if (r.cells[colIdx]) r.cells[colIdx].remove();
+        });
+        closeRichTablePopover();
+      }
+    };
+
+    document.addEventListener('click', (e) => {
+      if (e.target.closest('#rich-table-popover')) return;
+      const cell = e.target.closest('.rich-area td, .rich-area th');
+      if (cell) {
+        const area = cell.closest('.rich-area');
+        const edId = area ? area.id.replace(/-area$/, '') : '';
+        openRichTablePopover(cell, edId);
+      } else {
+        closeRichTablePopover();
+      }
+    });
 
     window.insertRichLink = (editorId) => {
       closeAllRichMenus();
