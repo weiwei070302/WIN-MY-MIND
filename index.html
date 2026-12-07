@@ -2023,9 +2023,12 @@
             <div class="admin-panel-card space-y-3">
               <h4 class="font-bold text-base" style="margin:0;">Ảnh đại diện</h4>
               <div id="art-cover-preview" class="admin-cover-box">
-                <div class="p-4 space-y-1">
-                  <div class="text-xs font-bold" style="color:#6E5A7A;">Win My Mind</div>
-                  <div id="art-cover-auto-title" class="text-sm font-bold text-main">Kiến thức tâm lý học</div>
+                <div style="display:flex;align-items:center;gap:10px;padding:10px;width:100%;background:#FAF9FB;text-align:left;">
+                  <img src="/og-default-cover.png" alt="Win My Mind" style="width:110px;height:86px;object-fit:contain;border-radius:8px;flex-shrink:0;background:#FAF9FB;" />
+                  <div style="min-width:0;flex:1;">
+                    <div style="font-size:10px;font-weight:700;color:#6E5A7A;margin-bottom:3px;">Mặc định kèm tiêu đề</div>
+                    <div id="art-cover-auto-title" style="font-size:12.5px;font-weight:700;color:#241C29;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;">Kiến thức tâm lý học</div>
+                  </div>
                 </div>
               </div>
               <p class="text-xs text-muted" style="line-height:1.45;">Nếu không chọn ảnh, bài viết dùng ảnh Win My Mind mặc định với tiêu đề bài viết.</p>
@@ -4006,22 +4009,59 @@
       }
     }
 
+    function compressImageDataUrl(dataUrl, maxDim = 860, maxChars = 150000) {
+      return new Promise((resolve) => {
+        if (!dataUrl || !String(dataUrl).startsWith('data:image/')) {
+          resolve(dataUrl);
+          return;
+        }
+        const img = new Image();
+        img.onload = () => {
+          let dim = maxDim;
+          let quality = 0.78;
+          let out = dataUrl;
+          for (let attempt = 0; attempt < 4; attempt++) {
+            const scale = Math.min(1, dim / Math.max(img.width || 1, img.height || 1));
+            const c = document.createElement('canvas');
+            c.width = Math.max(1, Math.round((img.width || 1) * scale));
+            c.height = Math.max(1, Math.round((img.height || 1) * scale));
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, c.width, c.height);
+            ctx.drawImage(img, 0, 0, c.width, c.height);
+            out = c.toDataURL('image/jpeg', quality);
+            if (out.length <= maxChars) break;
+            quality = Math.max(0.45, quality - 0.12);
+            dim = Math.max(520, Math.round(dim * 0.8));
+          }
+          resolve(out);
+        };
+        img.onerror = () => resolve(dataUrl);
+        img.src = dataUrl;
+      });
+    }
+
+    async function autoCompressHtmlImages(htmlStr) {
+      if (!htmlStr || !htmlStr.includes('data:image/')) return htmlStr;
+      const tmp = document.createElement('div');
+      tmp.innerHTML = htmlStr;
+      const imgs = Array.from(tmp.querySelectorAll('img[src^="data:image/"]'));
+      for (const imgEl of imgs) {
+        const src = imgEl.getAttribute('src') || '';
+        if (src.length > 150000) {
+          const compressed = await compressImageDataUrl(src, 860, 150000);
+          imgEl.setAttribute('src', compressed);
+        }
+      }
+      return tmp.innerHTML;
+    }
+
     function compressAndInsertRichImage(editorId, file) {
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = (ev) => {
-        const img = new Image();
-        img.onload = () => {
-          const maxDim = 900;
-          const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
-          const c = document.createElement('canvas');
-          c.width = Math.max(1, Math.round(img.width * scale));
-          c.height = Math.max(1, Math.round(img.height * scale));
-          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-          const compressed = c.toDataURL('image/jpeg', 0.82);
-          insertImageHtmlIntoEditor(editorId, compressed);
-        };
-        img.src = ev.target.result;
+      reader.onload = async (ev) => {
+        const compressed = await compressImageDataUrl(ev.target.result, 860, 150000);
+        insertImageHtmlIntoEditor(editorId, compressed);
       };
       reader.readAsDataURL(file);
     }
@@ -4103,6 +4143,19 @@
         document.execCommand('insertHTML', false, cleaned);
         saveRichSelection(editorId);
         return;
+      }
+      if (htmlData && /data:image\//i.test(htmlData)) {
+        setTimeout(async () => {
+          const area = document.getElementById(`${editorId}-area`);
+          if (!area) return;
+          const imgs = Array.from(area.querySelectorAll('img[src^="data:image/"]'));
+          for (const imgEl of imgs) {
+            const src = imgEl.getAttribute('src') || '';
+            if (src.length > 150000) {
+              imgEl.setAttribute('src', await compressImageDataUrl(src, 860, 150000));
+            }
+          }
+        }, 60);
       }
 
       const plainData = e.clipboardData?.getData('text/plain') || '';
@@ -6505,14 +6558,37 @@
               productsList,
               updatedAt: Date.now()
             }, { merge: true }),
-            new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 9000))
+            new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 25000))
           ]);
         } else {
-          // Split articles into <= 420KB shards so Firestore 1MB limit is never exceeded
+          // Split large article bodies (> 600KB) into separate chunks, then shard articles into <= 420KB docs
+          const extraChunkWrites = [];
+          const preparedArticles = cleanedArticles.map((art, aIdx) => {
+            const artLen = JSON.stringify(art).length;
+            if (artLen <= 600000) return art;
+            const clone = { ...art };
+            const bodyStr = String(clone.body || '');
+            const chunkSize = 480000;
+            const chunks = [];
+            for (let pos = 0; pos < bodyStr.length; pos += chunkSize) {
+              chunks.push(bodyStr.slice(pos, pos + chunkSize));
+            }
+            const chunkKey = `${slugifyVi(clone.slug || clone.title || 'art').slice(0, 40)}_${aIdx}`;
+            chunks.forEach((part, cIdx) => {
+              extraChunkWrites.push(
+                setDoc(doc(db, 'public_site', `article_body_${chunkKey}_${cIdx}`), { part, updatedAt: Date.now() })
+              );
+            });
+            clone.body = '';
+            clone.__bodyChunkKey = chunkKey;
+            clone.__bodyChunks = chunks.length;
+            return clone;
+          });
+
           const shards = [];
           let curShard = [];
           let curLen = 0;
-          for (const art of cleanedArticles) {
+          for (const art of preparedArticles) {
             const artLen = JSON.stringify(art).length;
             if (curShard.length && curLen + artLen > 420000) {
               shards.push(curShard);
@@ -6526,6 +6602,7 @@
 
           await Promise.race([
             Promise.all([
+              ...extraChunkWrites,
               ...shards.map((items, sIdx) =>
                 setDoc(doc(db, 'public_site', `articles_shard_${sIdx}`), { items, updatedAt: Date.now() })
               ),
@@ -6537,7 +6614,7 @@
                 updatedAt: Date.now()
               }, { merge: true })
             ]),
-            new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 12000))
+            new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 25000))
           ]);
         }
         if (statusEl) {
@@ -7547,7 +7624,11 @@
       try {
         const slug = getUniqueArticleSlug(rawSlug || title, editingArticleIdx);
         const metaTitle = rawMetaTitle || title;
-        const metaDesc = rawMetaDesc || stripHtmlText(summary).slice(0, 160) || stripHtmlText(body).slice(0, 160);
+        const compSummary = await autoCompressHtmlImages(summary);
+        const compBody = await autoCompressHtmlImages(body);
+        const compSummaryZh = summaryZh ? await autoCompressHtmlImages(summaryZh) : '';
+        const compBodyZh = bodyZh ? await autoCompressHtmlImages(bodyZh) : '';
+        const metaDesc = rawMetaDesc || stripHtmlText(compSummary).slice(0, 160) || stripHtmlText(compBody).slice(0, 160);
         const isAutoCover = !editingArticleCover || editingArticleCoverIsAuto;
         const finalCover = isAutoCover ? await generateDefaultArticleCover(title, cat) : editingArticleCover;
 
@@ -7566,10 +7647,10 @@
           status: targetStatus || 'published',
           scheduledAt: scheduledAt || null,
           publishedAt: targetStatus === 'published' ? Date.now() : null,
-          summary,
-          summaryZh,
-          body,
-          bodyZh
+          summary: compSummary,
+          summaryZh: compSummaryZh,
+          body: compBody,
+          bodyZh: compBodyZh
         };
 
         const wasEditing = editingArticleIdx >= 0 && editingArticleIdx < articlesList.length;
@@ -10331,6 +10412,18 @@
                     merged.push(...s.data().items);
                   }
                 });
+                await Promise.all(merged.map(async (art) => {
+                  if (art && art.__bodyChunks > 0 && art.__bodyChunkKey) {
+                    const partSnaps = await Promise.all(
+                      Array.from({ length: art.__bodyChunks }, (_, cIdx) =>
+                        getDoc(doc(db, 'public_site', `article_body_${art.__bodyChunkKey}_${cIdx}`))
+                      )
+                    );
+                    art.body = partSnaps.map(ps => (ps.exists() ? (ps.data().part || '') : '')).join('');
+                    delete art.__bodyChunks;
+                    delete art.__bodyChunkKey;
+                  }
+                }));
                 if (merged.length) articlesList = merged;
               } catch (shardErr) {
                 console.warn('Article shard load warning:', shardErr);
