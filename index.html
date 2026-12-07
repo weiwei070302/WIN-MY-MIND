@@ -429,8 +429,10 @@
     .blog-prose blockquote { border-left: 3px solid var(--gold-accent); padding: 12px 18px; background: var(--bg-soft); border-radius: 0 6px 6px 0; margin: 18px 0; font-style: italic; color: var(--text-muted); }
     .blog-prose ul, .blog-prose ol { margin: 12px 0 18px 22px; line-height: 1.85; }
     .blog-prose img, .rich-area img { max-width: 100%; height: auto; border-radius: 12px; margin: 16px auto; display: block; object-fit: contain; }
+    .blog-prose { overflow-x: auto; }
     .blog-prose table, .rich-area table {
       width: 100%;
+      max-width: 100%;
       border-collapse: collapse;
       border-spacing: 0;
       margin: 18px 0;
@@ -447,6 +449,26 @@
       vertical-align: top;
       background: transparent;
       color: var(--text-main);
+    }
+    .blog-prose table[data-border-mode="horizontal"], .rich-area table[data-border-mode="horizontal"] {
+      border-left: none;
+      border-right: none;
+    }
+    .blog-prose table[data-border-mode="horizontal"] th,
+    .blog-prose table[data-border-mode="horizontal"] td,
+    .rich-area table[data-border-mode="horizontal"] th,
+    .rich-area table[data-border-mode="horizontal"] td {
+      border-left: none;
+      border-right: none;
+      border-top: 1px solid #CBD5E1;
+      border-bottom: 1px solid #CBD5E1;
+    }
+    .blog-prose table[data-border-mode="none"], .rich-area table[data-border-mode="none"],
+    .blog-prose table[data-border-mode="none"] th, .blog-prose table[data-border-mode="none"] td {
+      border: none;
+    }
+    .rich-area table[data-border-mode="none"] th, .rich-area table[data-border-mode="none"] td {
+      border: 1px dashed #E2E8F0;
     }
     .blog-prose th, .rich-area th, .blog-prose thead td, .rich-area thead td {
       background: #F4F1F6;
@@ -3282,11 +3304,17 @@
       const area = document.getElementById(`${editorId}-area`);
       if (!area) return;
       area.focus();
+      const sel = window.getSelection();
       const range = richSavedRanges[editorId];
-      if (range) {
-        const sel = window.getSelection();
+      if (range && area.contains(range.commonAncestorContainer)) {
         sel.removeAllRanges();
         sel.addRange(range);
+      } else if (!sel || sel.rangeCount === 0 || !area.contains(sel.getRangeAt(0).commonAncestorContainer)) {
+        const r = document.createRange();
+        r.selectNodeContents(area);
+        r.collapse(false);
+        sel.removeAllRanges();
+        sel.addRange(r);
       }
     }
 
@@ -3354,16 +3382,42 @@
 
     window.insertRichTableSize = (editorId, rows, cols) => {
       closeAllRichMenus();
-      let trs = '';
-      for (let r = 0; r < rows; r++) {
-        let tds = '';
-        for (let c = 0; c < cols; c++) {
-          tds += `<td style="padding:6px;border:1px solid #D1D5DB;">${r === 0 ? `Cột ${c + 1}` : 'Nội dung'}</td>`;
-        }
-        trs += `<tr>${tds}</tr>`;
+      const rCount = Math.max(1, Math.min(20, Number(rows) || 2));
+      const cCount = Math.max(1, Math.min(12, Number(cols) || 2));
+      let theadHtml = '<thead><tr>';
+      for (let c = 0; c < cCount; c++) {
+        theadHtml += `<th style="padding:10px 14px;border:1px solid #CBD5E1;background:#F4F1F6;">Cột ${c + 1}</th>`;
       }
-      const html = `<table border="1" style="border-collapse:collapse;width:100%;margin:8px 0;">${trs}</table><p><br></p>`;
+      theadHtml += '</tr></thead>';
+      let tbodyHtml = '<tbody>';
+      for (let r = 1; r < rCount; r++) {
+        tbodyHtml += '<tr>';
+        for (let c = 0; c < cCount; c++) {
+          tbodyHtml += `<td style="padding:10px 14px;border:1px solid #CBD5E1;">Nội dung</td>`;
+        }
+        tbodyHtml += '</tr>';
+      }
+      if (rCount === 1) {
+        tbodyHtml += '<tr>' + Array.from({ length: cCount }, () => '<td style="padding:10px 14px;border:1px solid #CBD5E1;">Nội dung</td>').join('') + '</tr>';
+      }
+      tbodyHtml += '</tbody>';
+      const html = `<table border="1" data-border-mode="grid" style="border-collapse:collapse;width:100%;margin:12px 0;border:1px solid #CBD5E1;">${theadHtml}${tbodyHtml}</table><p><br></p>`;
+      const area = document.getElementById(`${editorId}-area`);
+      const beforeCount = area ? area.querySelectorAll('table').length : 0;
       window.execRichCmd(editorId, 'insertHTML', html);
+      if (area && area.querySelectorAll('table').length === beforeCount) {
+        area.insertAdjacentHTML('beforeend', html);
+        saveRichSelection(editorId);
+      }
+    };
+
+    window.insertRichTableCustom = (editorId) => {
+      closeAllRichMenus();
+      const rawR = prompt('Nhập số hàng (1 - 20):', '4');
+      if (rawR === null) return;
+      const rawC = prompt('Nhập số cột (1 - 12):', '3');
+      if (rawC === null) return;
+      window.insertRichTableSize(editorId, parseInt(rawR, 10) || 4, parseInt(rawC, 10) || 3);
     };
 
     function syncStickyHeaderOffset() {
@@ -3520,6 +3574,8 @@
                   <div id="${cfg.id}-menu-table" class="rich-menu-dropdown">
                     <button type="button" onmousedown="event.preventDefault()" onclick="insertRichTableSize('${cfg.id}', 2, 2)">田 Bảng 2 × 2</button>
                     <button type="button" onmousedown="event.preventDefault()" onclick="insertRichTableSize('${cfg.id}', 3, 3)">田 Bảng 3 × 3</button>
+                    <button type="button" onmousedown="event.preventDefault()" onclick="insertRichTableSize('${cfg.id}', 4, 4)">田 Bảng 4 × 4</button>
+                    <button type="button" onmousedown="event.preventDefault()" onclick="insertRichTableCustom('${cfg.id}')">✏️ Tùy chỉnh hàng × cột...</button>
                   </div>
                 </div>
               </div>
@@ -3930,6 +3986,18 @@
             <button type="button" title="Xanh nhạt" onclick="setRichCellBg('#E0F2FE')" style="width:18px;height:18px;border-radius:999px;border:1px solid #7DD3FC;background:#E0F2FE;cursor:pointer;"></button>
           </div>
         </div>
+        <div>
+          <div style="font-size:11px;font-weight:700;color:#6B7280;margin-bottom:4px;">Kiểu kẻ bảng &amp; Màu viền</div>
+          <div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;">
+            <button type="button" onclick="setRichTableBorderMode('grid')" class="btn-soft" style="padding:3px 7px;font-size:11px;">Đủ khung</button>
+            <button type="button" onclick="setRichTableBorderMode('horizontal')" class="btn-soft" style="padding:3px 7px;font-size:11px;">Kẻ ngang</button>
+            <button type="button" onclick="setRichTableBorderMode('none')" class="btn-soft" style="padding:3px 7px;font-size:11px;">Không viền</button>
+            <span style="width:1px;height:14px;background:#E5E7EB;margin:0 2px;"></span>
+            <button type="button" title="Viền xám chuẩn" onclick="setRichTableBorderColor('#CBD5E1')" style="width:18px;height:18px;border-radius:999px;border:1px solid #94A3B8;background:#CBD5E1;cursor:pointer;"></button>
+            <button type="button" title="Viền tím" onclick="setRichTableBorderColor('#6E5A7A')" style="width:18px;height:18px;border-radius:999px;border:1px solid #4A3759;background:#6E5A7A;cursor:pointer;"></button>
+            <button type="button" title="Viền đậm" onclick="setRichTableBorderColor('#334155')" style="width:18px;height:18px;border-radius:999px;border:1px solid #0F172A;background:#334155;cursor:pointer;"></button>
+          </div>
+        </div>
         <div style="display:flex;gap:4px;flex-wrap:wrap;padding-top:4px;border-top:1px solid #E5E7EB;">
           <button type="button" onclick="editRichTableRowCol('addRow')" class="btn-soft" style="padding:4px 7px;font-size:11px;">+ Hàng</button>
           <button type="button" onclick="editRichTableRowCol('addCol')" class="btn-soft" style="padding:4px 7px;font-size:11px;">+ Cột</button>
@@ -3985,6 +4053,59 @@
       if (!activeRichCell) return;
       activeRichCell.style.backgroundColor = bg;
     };
+    window.setRichTableBorderMode = (mode) => {
+      if (!activeRichCell) return;
+      const table = activeRichCell.closest('table');
+      if (!table) return;
+      table.setAttribute('data-border-mode', mode);
+      if (mode === 'grid') {
+        table.setAttribute('border', '1');
+        table.style.border = '1px solid #CBD5E1';
+        table.querySelectorAll('td, th').forEach(c => {
+          c.style.border = '1px solid #CBD5E1';
+        });
+      } else if (mode === 'horizontal') {
+        table.removeAttribute('border');
+        table.style.border = '';
+        table.style.borderLeft = 'none';
+        table.style.borderRight = 'none';
+        table.querySelectorAll('td, th').forEach(c => {
+          c.style.border = '';
+          c.style.borderLeft = 'none';
+          c.style.borderRight = 'none';
+          c.style.borderTop = '1px solid #CBD5E1';
+          c.style.borderBottom = '1px solid #CBD5E1';
+        });
+      } else {
+        table.removeAttribute('border');
+        table.style.border = 'none';
+        table.querySelectorAll('td, th').forEach(c => {
+          c.style.border = 'none';
+        });
+      }
+    };
+    window.setRichTableBorderColor = (color) => {
+      if (!activeRichCell) return;
+      const table = activeRichCell.closest('table');
+      if (!table) return;
+      const mode = table.getAttribute('data-border-mode') || 'grid';
+      if (mode === 'none') {
+        table.setAttribute('data-border-mode', 'grid');
+      }
+      if ((table.getAttribute('data-border-mode') || 'grid') === 'horizontal') {
+        table.style.borderTop = `1px solid ${color}`;
+        table.style.borderBottom = `1px solid ${color}`;
+        table.querySelectorAll('td, th').forEach(c => {
+          c.style.borderTop = `1px solid ${color}`;
+          c.style.borderBottom = `1px solid ${color}`;
+        });
+      } else {
+        table.style.border = `1px solid ${color}`;
+        table.querySelectorAll('td, th').forEach(c => {
+          c.style.border = `1px solid ${color}`;
+        });
+      }
+    };
     window.editRichTableRowCol = (action) => {
       if (!activeRichCell) return;
       const table = activeRichCell.closest('table');
@@ -3997,9 +4118,24 @@
         return;
       }
       if (action === 'addRow') {
-        const newRow = row.cloneNode(true);
-        Array.from(newRow.cells).forEach(c => { c.innerHTML = 'Nội dung'; c.classList.remove('rich-cell-active'); });
-        row.parentNode.insertBefore(newRow, row.nextSibling);
+        const newRow = document.createElement('tr');
+        Array.from(row.cells).forEach(origCell => {
+          const td = document.createElement('td');
+          td.style.cssText = origCell.style.cssText || 'border:1px solid #CBD5E1;padding:10px 14px;';
+          td.style.backgroundColor = '';
+          td.innerHTML = 'Nội dung';
+          newRow.appendChild(td);
+        });
+        if (row.parentNode && row.parentNode.tagName === 'THEAD') {
+          let tbody = table.querySelector('tbody');
+          if (!tbody) {
+            tbody = document.createElement('tbody');
+            table.appendChild(tbody);
+          }
+          tbody.insertBefore(newRow, tbody.firstChild);
+        } else {
+          row.parentNode.insertBefore(newRow, row.nextSibling);
+        }
       } else if (action === 'delRow') {
         if (table.rows.length <= 1) { table.remove(); closeRichTablePopover(); return; }
         row.remove();
@@ -4641,6 +4777,16 @@
         el.removeAttribute('style');
         el.removeAttribute('class');
       });
+      tmp.querySelectorAll('table').forEach(tbl => {
+        tbl.setAttribute('border', '1');
+        tbl.setAttribute('data-border-mode', 'grid');
+        tbl.style.cssText = 'border-collapse:collapse;width:100%;margin:12px 0;border:1px solid #CBD5E1;';
+      });
+      tmp.querySelectorAll('th, td').forEach(cell => {
+        cell.style.cssText = cell.tagName === 'TH'
+          ? 'border:1px solid #CBD5E1;padding:10px 14px;background:#F4F1F6;'
+          : 'border:1px solid #CBD5E1;padding:10px 14px;';
+      });
       return tmp.innerHTML;
     }
 
@@ -4650,9 +4796,9 @@
       const parseRow = (line) => line.replace(/^\|/, '').replace(/\|$/, '').split('|').map(c => c.trim());
       const headers = parseRow(lines[0]);
       const rows = lines.slice(2).filter(l => l.includes('|')).map(parseRow);
-      const thead = `<thead><tr>${headers.map(h => `<th>${h}</th>`).join('')}</tr></thead>`;
-      const tbody = `<tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody>`;
-      return `<table>${thead}${tbody}</table><p><br></p>`;
+      const thead = `<thead><tr>${headers.map(h => `<th style="border:1px solid #CBD5E1;padding:10px 14px;background:#F4F1F6;">${h}</th>`).join('')}</tr></thead>`;
+      const tbody = `<tbody>${rows.map(r => `<tr>${r.map(c => `<td style="border:1px solid #CBD5E1;padding:10px 14px;">${c}</td>`).join('')}</tr>`).join('')}</tbody>`;
+      return `<table border="1" data-border-mode="grid" style="border-collapse:collapse;width:100%;margin:12px 0;border:1px solid #CBD5E1;">${thead}${tbody}</table><p><br></p>`;
     }
 
     window.handleRichPaste = (e, editorId) => {
