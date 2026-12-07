@@ -1925,15 +1925,15 @@
           </div>
           <div>
             <label class="text-xs font-bold text-main">Câu trích dẫn nổi bật (Quote)</label>
-            <input id="cms-founder-quote" type="text" class="input-field mt-1" value="“Chúng ta không cần phải tự trách mình khi tâm trí mệt mỏi hay hay quên. Khi hiểu cách bộ não vận hành, việc chữa lành và rèn luyện trở nên nhẹ nhàng như từng bước đi của chú ốc sên.”" />
+            <div id="editor-founder-quote" class="mt-1"></div>
           </div>
           <div>
             <label class="text-xs font-bold text-main">Câu chuyện Sáng lập (Vì sao Win My Mind ra đời?)</label>
-            <textarea id="cms-founder-story" rows="3" class="input-field mt-1"></textarea>
+            <div id="editor-founder-story" class="mt-1"></div>
           </div>
           <div>
             <label class="text-xs font-bold text-main">Lời nhắn gửi từ Nhà sáng lập</label>
-            <textarea id="cms-founder-letter" rows="2" class="input-field mt-1"></textarea>
+            <div id="editor-founder-letter" class="mt-1"></div>
           </div>
         </div>
 
@@ -3098,7 +3098,10 @@
         { id: 'editor-art-summary-zh', initial: '' },
         { id: 'editor-art-body-zh', initial: '' },
         { id: 'editor-prod-desc', initial: '' },
-        { id: 'editor-payment-text', initial: siteConfig.paymentInstructions || '' }
+        { id: 'editor-payment-text', initial: siteConfig.paymentInstructions || '' },
+        { id: 'editor-founder-quote', initial: siteConfig.founderQuote || '' },
+        { id: 'editor-founder-story', initial: siteConfig.founderStory || '' },
+        { id: 'editor-founder-letter', initial: siteConfig.founderLetter || '' }
       ];
 
       configs.forEach(cfg => {
@@ -6279,8 +6282,10 @@
         ? '感谢您来到 Win My Mind。无论您是想缓解焦虑、通过量表更了解自己，还是每天花几分钟锻炼大脑活力，都希望这里能成为您内心温暖、科学且值得信赖的栖息地。'
         : (siteConfig.founderLetter || 'Cảm ơn bạn đã dành thời gian ghé thăm Win My Mind. Dù bạn đang tìm kiếm sự bình yên trước những cơn lo âu, muốn hiểu sâu hơn về bản thân qua các thang đo, hay đơn giản là tập vài phút mỗi ngày để giữ đầu óc minh mẫn — mong rằng nơi đây sẽ luôn là một góc nhỏ tử tế và đáng tin cậy cho tâm trí bạn.');
 
-      const storyParagraphs = storyRaw.split(/\n+/).map(p => p.trim()).filter(Boolean)
-        .map(p => `<p class="text-base text-muted" style="line-height:1.8;">${p}</p>`).join('');
+      const storyParagraphs = /<[a-z][\s\S]*>/i.test(storyRaw)
+        ? `<div class="text-base text-muted space-y-3" style="line-height:1.8;">${storyRaw}</div>`
+        : storyRaw.split(/\n+/).map(p => p.trim()).filter(Boolean)
+            .map(p => `<p class="text-base text-muted" style="line-height:1.8;">${p}</p>`).join('');
 
       const pillars = isZh ? [
         { t: '01. 科学严谨却通俗易懂', d: '所有练习与解析均基于权威文献，并以清晰直观的图文呈现在用户面前。' },
@@ -6636,12 +6641,12 @@
       if (cmsFName) cmsFName.value = siteConfig.founderName || 'Nhà sáng lập Win My Mind';
       const cmsFRole = document.getElementById('cms-founder-role');
       if (cmsFRole) cmsFRole.value = siteConfig.founderRole || '';
-      const cmsFQuote = document.getElementById('cms-founder-quote');
-      if (cmsFQuote) cmsFQuote.value = siteConfig.founderQuote || '';
-      const cmsFStory = document.getElementById('cms-founder-story');
-      if (cmsFStory) cmsFStory.value = siteConfig.founderStory || '';
-      const cmsFLetter = document.getElementById('cms-founder-letter');
-      if (cmsFLetter) cmsFLetter.value = siteConfig.founderLetter || '';
+      const fQuoteArea = document.getElementById('editor-founder-quote-area');
+      if (fQuoteArea && document.activeElement !== fQuoteArea) fQuoteArea.innerHTML = siteConfig.founderQuote || '';
+      const fStoryArea = document.getElementById('editor-founder-story-area');
+      if (fStoryArea && document.activeElement !== fStoryArea) fStoryArea.innerHTML = siteConfig.founderStory || '';
+      const fLetterArea = document.getElementById('editor-founder-letter-area');
+      if (fLetterArea && document.activeElement !== fLetterArea) fLetterArea.innerHTML = siteConfig.founderLetter || '';
       if (currentTab === 'founder' && typeof renderFounderPage === 'function') renderFounderPage();
       const cmsHero = document.getElementById('cms-hero-title');
       if (cmsHero) cmsHero.value = siteConfig.heroTitle || '';
@@ -7553,9 +7558,9 @@
       siteConfig.founderCaption = document.getElementById('cms-founder-caption').value.trim();
       siteConfig.founderName = (document.getElementById('cms-founder-name')?.value || '').trim() || 'Nhà sáng lập Win My Mind';
       siteConfig.founderRole = (document.getElementById('cms-founder-role')?.value || '').trim();
-      siteConfig.founderQuote = (document.getElementById('cms-founder-quote')?.value || '').trim();
-      siteConfig.founderStory = (document.getElementById('cms-founder-story')?.value || '').trim();
-      siteConfig.founderLetter = (document.getElementById('cms-founder-letter')?.value || '').trim();
+      siteConfig.founderQuote = document.getElementById('editor-founder-quote-area')?.innerHTML || siteConfig.founderQuote || '';
+      siteConfig.founderStory = document.getElementById('editor-founder-story-area')?.innerHTML || siteConfig.founderStory || '';
+      siteConfig.founderLetter = document.getElementById('editor-founder-letter-area')?.innerHTML || siteConfig.founderLetter || '';
       siteConfig.heroTitle = document.getElementById('cms-hero-title').value.trim();
       siteConfig.heroTitleZh = document.getElementById('cms-hero-title-zh').value.trim();
       siteConfig.heroDesc = document.getElementById('editor-hero-desc-area').innerHTML;
