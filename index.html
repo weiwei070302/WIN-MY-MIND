@@ -1298,9 +1298,9 @@
         </nav>
 
         <div class="flex items-center gap-2">
-          <div style="background:var(--bg-soft);border:1px solid var(--border-soft);border-radius:999px;padding:3px;display:flex;">
-            <button type="button" id="lang-vi" onclick="setLanguage('vi')" style="border:none;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;cursor:pointer;background:var(--accent);color:#fff;">VN</button>
-            <button type="button" id="lang-zh" onclick="setLanguage('zh')" style="border:none;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;cursor:pointer;background:transparent;color:var(--text-main);">中文</button>
+          <div style="background:var(--bg-soft);border:1px solid var(--border-soft);border-radius:999px;padding:3px;display:flex;flex-shrink:0;">
+            <button type="button" id="lang-vi" onclick="setLanguage('vi')" style="border:none;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;cursor:pointer;background:var(--accent);color:#fff;white-space:nowrap;">VN</button>
+            <button type="button" id="lang-zh" onclick="setLanguage('zh')" style="border:none;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;cursor:pointer;background:transparent;color:var(--text-main);white-space:nowrap;">中文</button>
           </div>
           <button type="button" class="btn-soft" style="padding:7px 13px;" onclick="openCartModal()">
             <span data-i18n="cart_btn">Giỏ</span> (<span id="cart-count">0</span>)
@@ -6310,32 +6310,34 @@
       ];
 
       root.innerHTML = `
-        <div class="card" style="background:linear-gradient(135deg,#FFFFFF 0%,#FAF5FA 100%);padding:34px;">
-          <div class="grid-2" style="align-items:center;gap:32px;">
-            <div style="border-radius:18px;overflow:hidden;background:var(--bg-soft);border:1px solid var(--border-soft);text-align:center;">
+        <div class="card" style="background:linear-gradient(145deg,#FFFFFF 0%,#FAF4F8 58%,#F5EEF7 100%);padding:40px 38px;border:1px solid #EAE0EE;">
+          <div class="grid-2" style="align-items:center;gap:40px;">
+            <div style="border-radius:20px;overflow:hidden;background:#FFFFFF;border:1px solid #E8DDEC;box-shadow:0 18px 40px rgba(59,43,66,0.08);text-align:center;">
               ${photoUrl
-                ? `<img src="${photoUrl}" alt="${name}" style="width:100%;max-height:420px;object-fit:contain;background:#fff;display:block;" />`
-                : `<div style="min-height:260px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;gap:10px;">
-                     <div style="width:90px;height:90px;border-radius:999px;background:#fff;border:2px solid #E2D5E8;display:flex;align-items:center;justify-content:center;font-size:40px;">🌿</div>
-                     <div class="text-sm font-bold text-accent">Win My Mind • Founder</div>
+                ? `<img src="${photoUrl}" alt="${name}" style="width:100%;max-height:440px;object-fit:contain;background:#fff;display:block;" />`
+                : `<div style="min-height:280px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;gap:12px;background:radial-gradient(circle at 50% 35%, #FFFFFF 0%, #F5EEF7 100%);">
+                     <div style="width:94px;height:94px;border-radius:999px;background:#fff;border:1.5px solid #DFCFE5;display:flex;align-items:center;justify-content:center;font-size:42px;box-shadow:0 10px 24px rgba(110,90,122,0.12);">🌿</div>
+                     <div class="font-serif text-lg font-bold text-accent">Win My Mind</div>
                    </div>`}
-              <div class="text-xs font-semibold text-muted" style="padding:10px 14px;background:#fff;border-top:1px solid var(--border-soft);">${cap}</div>
+              <div class="text-xs font-semibold text-muted" style="padding:11px 16px;background:#fff;border-top:1px solid #EFE7F2;letter-spacing:0.05em;">${cap}</div>
             </div>
             <div class="space-y-4">
-              <div class="text-xs font-bold" style="letter-spacing:0.14em;color:#C08497;text-transform:uppercase;">${isZh ? '创始人故事 • WIN MY MIND' : 'CÂU CHUYỆN NHÀ SÁNG LẬP • WIN MY MIND'}</div>
-              <h1 class="font-serif text-3xl font-bold" style="line-height:1.15;">${name}</h1>
-              <div class="text-sm font-bold text-accent">${role}</div>
-              <blockquote class="font-serif" style="font-style:italic;font-size:21px;line-height:1.45;color:#4B3B56;padding-left:16px;border-left:3px solid #C08497;">${quote}</blockquote>
-              <div class="grid-3" style="gap:10px;">
-                <div style="background:var(--bg-soft);border:1px solid var(--border-soft);border-radius:12px;padding:10px 12px;">
+              <div style="display:inline-flex;align-items:center;gap:8px;padding:4px 12px;border-radius:999px;background:#FFFFFF;border:1px solid #E8DDEC;font-size:11px;font-weight:800;letter-spacing:0.14em;color:#C08497;text-transform:uppercase;">
+                ${isZh ? '创始人专页 • WIN MY MIND' : 'NHÀ SÁNG LẬP • WIN MY MIND'}
+              </div>
+              <h1 class="font-serif" style="font-size:clamp(30px, 3.6vw, 42px);line-height:1.12;font-weight:700;color:#3B2B42;">${name}</h1>
+              <div style="font-size:14.5px;font-weight:700;color:#6E5A7A;">${role}</div>
+              <blockquote class="font-serif" style="font-style:italic;font-size:21px;line-height:1.48;color:#4A3759;padding:14px 18px;background:rgba(255,255,255,0.72);border-left:3px solid #C08497;border-radius:0 14px 14px 0;">${quote}</blockquote>
+              <div class="grid-3" style="gap:10px;padding-top:4px;">
+                <div style="background:#FFFFFF;border:1px solid #EAE0EE;border-radius:12px;padding:11px 13px;">
                   <div class="text-xs font-bold text-accent">${isZh ? '循证科学' : 'Khoa học chuẩn hóa'}</div>
                   <div class="text-xs text-muted mt-0.5">${isZh ? 'CBT 与认知神经科学' : 'CBT & Thần kinh học'}</div>
                 </div>
-                <div style="background:var(--bg-soft);border:1px solid var(--border-soft);border-radius:12px;padding:10px 12px;">
+                <div style="background:#FFFFFF;border:1px solid #EAE0EE;border-radius:12px;padding:11px 13px;">
                   <div class="text-xs font-bold text-accent">${isZh ? '10 级 PFC 训练' : '10 Cấp độ PFC'}</div>
                   <div class="text-xs text-muted mt-0.5">${isZh ? '前额叶执行功能' : 'Luyện Vỏ não Trước trán'}</div>
                 </div>
-                <div style="background:var(--bg-soft);border:1px solid var(--border-soft);border-radius:12px;padding:10px 12px;">
+                <div style="background:#FFFFFF;border:1px solid #EAE0EE;border-radius:12px;padding:11px 13px;">
                   <div class="text-xs font-bold text-accent">${isZh ? '全龄友好' : 'Mọi lứa tuổi'}</div>
                   <div class="text-xs text-muted mt-0.5">${isZh ? '长辈也能轻松使用' : 'Thân thiện người lớn tuổi'}</div>
                 </div>
@@ -6344,46 +6346,60 @@
           </div>
         </div>
 
-        <div class="card space-y-4">
-          <div>
-            <div class="text-xs font-bold" style="letter-spacing:0.12em;color:#C08497;text-transform:uppercase;">${isZh ? '初心与历程' : 'HÀNH TRÌNH & ĐỘNG LỰC'}</div>
-            <h2 class="font-serif text-2xl font-bold mt-1">${isZh ? '为什么创立 Win My Mind？' : 'Vì sao Win My Mind được tạo nên?'}</h2>
-          </div>
-          <div class="grid-2" style="gap:24px;align-items:start;">
-            <div class="space-y-3">${storyParagraphs}</div>
-            <div class="space-y-2.5">
-              ${pillars.map(p => `
-                <div style="background:#FAF8FB;border:1px solid var(--border-soft);border-left:4px solid var(--accent);border-radius:12px;padding:12px 14px;">
-                  <div class="text-sm font-bold">${p.t}</div>
-                  <div class="text-xs text-muted mt-1" style="line-height:1.5;">${p.d}</div>
-                </div>
-              `).join('')}
-            </div>
-          </div>
-        </div>
-
-        <div class="card space-y-4">
-          <div>
-            <div class="text-xs font-bold" style="letter-spacing:0.12em;color:#C08497;text-transform:uppercase;">${isZh ? '发展里程碑' : 'CỘT MỐC PHÁT TRIỂN'}</div>
-            <h2 class="font-serif text-2xl font-bold mt-1">${isZh ? 'Win My Mind 的成长足迹' : 'Những bước đi kiến tạo Win My Mind'}</h2>
-          </div>
-          <div class="grid-4" style="gap:12px;">
-            ${timeline.map(it => `
-              <div style="background:#FAF8FB;border:1px solid var(--border-soft);border-radius:14px;padding:14px;">
-                <span style="display:inline-block;background:#fff;border:1px solid var(--border-soft);color:var(--accent);font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;margin-bottom:8px;">${it.s}</span>
-                <div class="text-sm font-bold">${it.t}</div>
-                <div class="text-xs text-muted mt-1" style="line-height:1.5;">${it.d}</div>
+        <!-- 3 Core Principles Strip -->
+        <div class="card" style="padding:0;overflow:hidden;border:1px solid #EAE0EE;">
+          <div class="grid-3" style="gap:0;">
+            ${pillars.map((p, idx) => `
+              <div style="padding:24px 26px;background:${idx === 1 ? '#FCF9FD' : '#FFFFFF'};${idx < 2 ? 'border-right:1px solid #EFE7F2;' : ''}border-bottom:1px solid #EFE7F2;">
+                <div style="font-size:11px;font-weight:800;letter-spacing:0.14em;color:#C08497;margin-bottom:6px;">0${idx + 1}</div>
+                <div class="font-serif text-lg font-bold" style="color:#3B2B42;">${p.t.replace(/^0\d\.\s*/, '')}</div>
+                <div class="text-xs text-muted mt-1.5" style="line-height:1.65;">${p.d}</div>
               </div>
             `).join('')}
           </div>
         </div>
 
-        <div class="card" style="background:linear-gradient(135deg,#584663 0%,#6E5A7A 100%);color:#fff;border:none;">
-          <h3 class="font-serif text-2xl font-bold">${isZh ? '来自创始人的寄语' : 'Lời nhắn gửi từ Nhà sáng lập'}</h3>
-          <p class="text-sm mt-2" style="line-height:1.8;opacity:0.94;">${letter}</p>
-          <div class="flex flex-wrap gap-2.5 mt-5">
-            <button type="button" class="btn-soft" style="background:#fff;color:#3B2B42;border:none;font-weight:800;" onclick="switchTab('pfc')">${isZh ? '🧠 体验 PFC 实验室' : '🧠 Khám phá Phòng lab PFC'}</button>
-            <button type="button" class="btn-soft" style="background:rgba(255,255,255,0.14);color:#fff;border-color:rgba(255,255,255,0.35);" onclick="switchTab('library')">${isZh ? '📋 探索标准化心理量表' : '📋 Trải nghiệm Thang đo Tâm lý'}</button>
+        <!-- Editorial Essay (Centered Single Reading Column — No Awkward Empty Space) -->
+        <div class="card" style="padding:40px 32px;background:#FFFFFF;border:1px solid #EAE0EE;">
+          <div style="max-width:740px;margin:0 auto;">
+            <div style="text-align:center;margin-bottom:26px;padding-bottom:20px;border-bottom:1px solid #EFE7F2;">
+              <div class="text-xs font-bold" style="letter-spacing:0.16em;color:#C08497;text-transform:uppercase;">${isZh ? '初心与历程' : 'HÀNH TRÌNH & ĐỘNG LỰC'}</div>
+              <h2 class="font-serif" style="font-size:clamp(26px, 3vw, 34px);font-weight:700;color:#3B2B42;margin-top:6px;">${isZh ? '为什么创立 Win My Mind？' : 'Vì sao Win My Mind được tạo nên?'}</h2>
+            </div>
+            <div style="font-size:15.5px;color:#44374F;line-height:1.9;">
+              ${storyParagraphs}
+            </div>
+          </div>
+        </div>
+
+        <!-- Refined 4-Stage Timeline -->
+        <div class="card space-y-5" style="padding:32px;border:1px solid #EAE0EE;">
+          <div style="text-align:center;">
+            <div class="text-xs font-bold" style="letter-spacing:0.16em;color:#C08497;text-transform:uppercase;">${isZh ? '发展里程碑' : 'CỘT MỐC PHÁT TRIỂN'}</div>
+            <h2 class="font-serif text-2xl font-bold mt-1" style="color:#3B2B42;">${isZh ? 'Win My Mind 的成长足迹' : 'Những bước đi kiến tạo Win My Mind'}</h2>
+          </div>
+          <div class="grid-4" style="gap:14px;">
+            ${timeline.map((it, i) => `
+              <div style="background:linear-gradient(180deg,#FAF8FB 0%,#FFFFFF 100%);border:1px solid #EAE0EE;border-top:3px solid ${i % 2 === 0 ? '#6E5A7A' : '#C08497'};border-radius:14px;padding:18px 16px;">
+                <span style="display:inline-block;background:#FFFFFF;border:1px solid #E5D9EA;color:#6E5A7A;font-size:11px;font-weight:800;padding:3px 10px;border-radius:999px;margin-bottom:10px;">${it.s}</span>
+                <div class="font-serif text-lg font-bold" style="color:#3B2B42;">${it.t}</div>
+                <div class="text-xs text-muted mt-1.5" style="line-height:1.6;">${it.d}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <!-- Luxury Plum Signature Letter -->
+        <div class="card" style="background:linear-gradient(135deg,#3B2B42 0%,#584663 55%,#6E5A7A 100%);color:#fff;border:none;padding:38px 34px;box-shadow:0 20px 44px rgba(59,43,66,0.18);">
+          <div style="max-width:740px;margin:0 auto;">
+            <div style="font-size:11px;font-weight:800;letter-spacing:0.16em;color:#E9C5D0;text-transform:uppercase;margin-bottom:6px;">${isZh ? '来自创始人' : 'THƯ NGỎ'}</div>
+            <h3 class="font-serif" style="font-size:28px;font-weight:700;">${isZh ? '来自创始人的寄语' : 'Lời nhắn gửi từ Nhà sáng lập'}</h3>
+            <div class="text-base mt-3" style="line-height:1.85;opacity:0.94;">${letter}</div>
+            <div class="font-serif" style="font-style:italic;font-size:18px;color:#F3DCE3;margin-top:14px;">— ${name}</div>
+            <div class="flex flex-wrap gap-3 mt-6">
+              <button type="button" class="btn-soft" style="background:#fff;color:#3B2B42;border:none;font-weight:800;padding:11px 22px;" onclick="switchTab('pfc')">${isZh ? '🧠 体验 PFC 实验室' : '🧠 Khám phá Phòng lab PFC'}</button>
+              <button type="button" class="btn-soft" style="background:rgba(255,255,255,0.12);color:#fff;border-color:rgba(255,255,255,0.32);padding:11px 22px;" onclick="switchTab('library')">${isZh ? '📋 探索标准化心理量表' : '📋 Trải nghiệm Thang đo Tâm lý'}</button>
+            </div>
           </div>
         </div>
       `;
