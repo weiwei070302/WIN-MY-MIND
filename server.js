@@ -294,7 +294,20 @@ function fetchFirestoreArticles() {
       if (!parsed || !parsed.fields) return cachedArticles;
       if (parsed.fields.siteConfig) {
         const sc = decodeFirestoreVal(parsed.fields.siteConfig);
-        if (sc && typeof sc === 'object') cachedSiteConfig = sc;
+        if (sc && typeof sc === 'object') {
+          cachedSiteConfig = { ...(cachedSiteConfig || {}), ...sc };
+        }
+      }
+      if (decodeFirestoreVal(parsed.fields.hasExtraSiteConfig)) {
+        try {
+          const exDoc = await fetchJsonGet(`${FIRESTORE_BASE_URL}/site_extra_config`, 2500);
+          const exSc = exDoc && exDoc.fields && exDoc.fields.extraSiteConfig
+            ? decodeFirestoreVal(exDoc.fields.extraSiteConfig)
+            : null;
+          if (exSc && typeof exSc === 'object') {
+            cachedSiteConfig = { ...(cachedSiteConfig || {}), ...exSc };
+          }
+        } catch (exErr) {}
       }
       const listVal = parsed.fields.articlesList;
       const decoded = decodeFirestoreVal(listVal);
@@ -316,6 +329,30 @@ function fetchFirestoreArticles() {
           if (Array.isArray(items)) merged.push(...items);
         });
         if (merged.length) {
+          await Promise.all(merged.map(async (art) => {
+            try {
+              if (art && art.__bodyChunks > 0 && art.__bodyChunkKey) {
+                const partDocs = await Promise.all(
+                  Array.from({ length: art.__bodyChunks }, (_, cIdx) =>
+                    fetchJsonGet(`${FIRESTORE_BASE_URL}/article_body_${art.__bodyChunkKey}_${cIdx}`, 2500)
+                  )
+                );
+                art.body = partDocs.map(p => (p && p.fields && p.fields.part ? (decodeFirestoreVal(p.fields.part) || '') : '')).join('');
+                delete art.__bodyChunks;
+                delete art.__bodyChunkKey;
+              }
+              if (art && art.__bodyZhChunks > 0 && art.__bodyZhChunkKey) {
+                const zhDocs = await Promise.all(
+                  Array.from({ length: art.__bodyZhChunks }, (_, cIdx) =>
+                    fetchJsonGet(`${FIRESTORE_BASE_URL}/article_bodyzh_${art.__bodyZhChunkKey}_${cIdx}`, 2500)
+                  )
+                );
+                art.bodyZh = zhDocs.map(p => (p && p.fields && p.fields.part ? (decodeFirestoreVal(p.fields.part) || '') : '')).join('');
+                delete art.__bodyZhChunks;
+                delete art.__bodyZhChunkKey;
+              }
+            } catch (chunkErr) {}
+          }));
           cachedArticles = merged;
           lastArticlesFetchTs = Date.now();
         }

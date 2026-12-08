@@ -12915,46 +12915,8 @@
         }
         if (idx >= 0 && idx < articlesList.length) {
           window.openBlogPostPage(idx, true);
-          return;
         }
-        // Fallback: fetch directly from Firestore REST API if WebSocket onSnapshot hasn't loaded yet
-        if (!window.__restArticleFetchTried) {
-          window.__restArticleFetchTried = true;
-          fetch('https://firestore.googleapis.com/v1/projects/win-my-mind/databases/(default)/documents/public_site/main_config')
-            .then(r => r.ok ? r.json() : null)
-            .then(data => {
-              const vals = data && data.fields && data.fields.articlesList && data.fields.articlesList.arrayValue && data.fields.articlesList.arrayValue.values;
-              if (!Array.isArray(vals)) return;
-              const decodeVal = (v) => {
-                if (!v || typeof v !== 'object') return undefined;
-                if ('stringValue' in v) return v.stringValue;
-                if ('integerValue' in v) return Number(v.integerValue);
-                if ('doubleValue' in v) return Number(v.doubleValue);
-                if ('booleanValue' in v) return Boolean(v.booleanValue);
-                if ('nullValue' in v) return null;
-                if ('arrayValue' in v) return (v.arrayValue.values || []).map(decodeVal);
-                if ('mapValue' in v) {
-                  const o = {};
-                  const f = v.mapValue.fields || {};
-                  Object.keys(f).forEach(k => { o[k] = decodeVal(f[k]); });
-                  return o;
-                }
-                return undefined;
-              };
-              const fetched = vals.map(decodeVal).filter(Boolean);
-              if (fetched.length) {
-                articlesList = fetched;
-                const matchIdx = articlesList.findIndex((a, i) => {
-                  const s = getArticleSlug(a, i);
-                  return s === slug || s === normSlug;
-                });
-                if (matchIdx >= 0) {
-                  window.openBlogPostPage(matchIdx, true);
-                }
-              }
-            })
-            .catch(() => {});
-        }
+        return;
       }
       if (pathname === '/bai-viet') {
         window.switchTab('library', true);
