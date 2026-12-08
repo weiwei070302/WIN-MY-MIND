@@ -5808,7 +5808,7 @@
       activeScaleId = found ? found.id : scalesData[0].id;
       const sc = scalesData.find(s => s.id === activeScaleId) || scalesData[0];
       currentTab = 'scale-detail';
-      ['home', 'library', 'blog-post', 'scale-detail', 'pfc', 'store', 'profile', 'admin'].forEach(t => {
+      ['home', 'library', 'blog-post', 'scale-detail', 'pfc', 'minigames', 'store', 'founder', 'profile', 'admin'].forEach(t => {
         const sec = document.getElementById(`tab-${t}`);
         if (sec) sec.classList.toggle('hidden', t !== 'scale-detail');
       });
@@ -6421,7 +6421,8 @@
       if (!art) return;
       const isZh = currentLang === 'zh';
       const container = document.getElementById('blog-post-container');
-      const rawText = (isZh ? (art.bodyZh || art.body) : art.body).replace(/<[^>]+>/g, ' ');
+      const rawBody = (isZh ? (art.bodyZh || art.body) : art.body) || '';
+      const rawText = String(rawBody).replace(/<[^>]+>/g, ' ');
       const words = rawText.trim().split(/\s+/).filter(Boolean).length;
       const readMins = Math.max(2, Math.ceil(words / 180));
       const previewBanner = isPreview ? `<div style="background:#FEF3C7;border:1px solid #F59E0B;color:#78350F;padding:8px 14px;border-radius:10px;font-size:12.5px;font-weight:700;margin-bottom:14px;">👁️ Chế độ Xem trước (bài viết chưa lưu/chưa xuất bản công khai)</div>` : '';
@@ -6444,7 +6445,7 @@
           ${isZh ? (art.summaryZh || art.summary) : art.summary}
         </div>
         <div class="blog-prose mt-6">
-          ${isZh ? (art.bodyZh || art.body) : art.body}
+          ${rawBody}
         </div>
       `;
 
@@ -6495,7 +6496,7 @@
         });
       }
       currentTab = 'blog-post';
-      ['home', 'library', 'blog-post', 'scale-detail', 'pfc', 'store', 'profile', 'admin'].forEach(t => {
+      ['home', 'library', 'blog-post', 'scale-detail', 'pfc', 'minigames', 'store', 'founder', 'profile', 'admin'].forEach(t => {
         const sec = document.getElementById(`tab-${t}`);
         if (sec) sec.classList.toggle('hidden', t !== 'blog-post');
       });
@@ -12760,6 +12761,45 @@
     }
 
     async function loadPublicDataViaRest(force = false) {
+      const applyLoadedPublicData = (sc, loadedArts, prods, markLoaded) => {
+        if ((!force && window.__cloudDataLoaded) || isSyncingPublicData) return false;
+        if (sc && typeof sc === 'object') siteConfig = { ...siteConfig, ...sc };
+        if (Array.isArray(loadedArts) && loadedArts.length) articlesList = loadedArts;
+        if (Array.isArray(prods) && prods.length) productsList = prods;
+
+        if (markLoaded) window.__cloudDataLoaded = true;
+        applySiteConfigToUI();
+        renderArticles();
+        renderStore();
+        if (currentTab === 'blog-post' && !previewArticleObj) {
+          if (window.location.pathname.startsWith('/bai-viet/')) {
+            applyRouteFromUrl();
+          } else if (typeof renderActiveBlogPost === 'function') {
+            renderActiveBlogPost();
+          }
+        }
+        initRichEditors();
+        renderAdminLists();
+        if (window.location.pathname.startsWith('/bai-viet/') && currentTab !== 'blog-post') {
+          applyRouteFromUrl();
+        }
+        return true;
+      };
+
+      // Fast path: fetch from server-cached /api/public-data when running on Node server
+      try {
+        if (!force && window.location.protocol.startsWith('http')) {
+          const apiRes = await fetch('/api/public-data', { cache: 'no-store' });
+          if (apiRes.ok) {
+            const apiJson = await apiRes.json();
+            if (apiJson && Array.isArray(apiJson.articlesList) && apiJson.articlesList.length) {
+              if (applyLoadedPublicData(apiJson.siteConfig, apiJson.articlesList, apiJson.productsList, true)) {
+                return true;
+              }
+            }
+          }
+        }
+      } catch (e) {}
       const base = 'https://firestore.googleapis.com/v1/projects/win-my-mind/databases/(default)/documents/public_site';
       const decodeVal = (v) => {
         if (!v || typeof v !== 'object') return undefined;
@@ -12784,15 +12824,14 @@
         const fields = docJson && docJson.fields;
         if (!fields || (!force && window.__cloudDataLoaded) || isSyncingPublicData) return false;
 
-        const sc = decodeVal(fields.siteConfig);
-        if (sc && typeof sc === 'object') siteConfig = { ...siteConfig, ...sc };
+        let sc = decodeVal(fields.siteConfig);
         if (decodeVal(fields.hasExtraSiteConfig)) {
           try {
             const exRes = await fetch(`${base}/site_extra_config`, { cache: 'no-store' });
             if (exRes.ok) {
               const exJson = await exRes.json();
               const exSc = exJson?.fields?.extraSiteConfig ? decodeVal(exJson.fields.extraSiteConfig) : null;
-              if (exSc && typeof exSc === 'object') siteConfig = { ...siteConfig, ...exSc };
+              if (exSc && typeof exSc === 'object') sc = { ...(sc || {}), ...exSc };
             }
           } catch (e) {}
         }
@@ -12840,28 +12879,9 @@
           }));
           if (merged.length) loadedArticles = merged;
         }
-        if ((!force && window.__cloudDataLoaded) || isSyncingPublicData) return false;
-        if (loadedArticles) articlesList = loadedArticles;
         const prods = decodeVal(fields.productsList);
-        if (Array.isArray(prods) && prods.length) productsList = prods;
-
-        window.__cloudDataLoaded = true;
-        applySiteConfigToUI();
-        renderArticles();
-        renderStore();
-        if (currentTab === 'blog-post' && !previewArticleObj) {
-          if (window.location.pathname.startsWith('/bai-viet/')) {
-            applyRouteFromUrl();
-          } else if (typeof renderActiveBlogPost === 'function') {
-            renderActiveBlogPost();
-          }
-        }
-        initRichEditors();
-        renderAdminLists();
-        if (window.location.pathname.startsWith('/bai-viet/') && currentTab !== 'blog-post') {
-          applyRouteFromUrl();
-        }
-        return true;
+        const markLoaded = Boolean(loadedArticles || shardCount === 0);
+        return applyLoadedPublicData(sc, loadedArticles, prods, markLoaded);
       } catch (e) {
         return false;
       }

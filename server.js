@@ -259,6 +259,7 @@ const FIRESTORE_BASE_URL = 'https://firestore.googleapis.com/v1/projects/win-my-
 const FIRESTORE_DOC_URL = `${FIRESTORE_BASE_URL}/main_config`;
 let cachedArticles = [];
 let cachedSiteConfig = null;
+let cachedProducts = [];
 let lastArticlesFetchTs = 0;
 let inflightArticlesPromise = null;
 
@@ -296,6 +297,12 @@ function fetchFirestoreArticles() {
         const sc = decodeFirestoreVal(parsed.fields.siteConfig);
         if (sc && typeof sc === 'object') {
           cachedSiteConfig = { ...(cachedSiteConfig || {}), ...sc };
+        }
+      }
+      if (parsed.fields.productsList) {
+        const prods = decodeFirestoreVal(parsed.fields.productsList);
+        if (Array.isArray(prods) && prods.length) {
+          cachedProducts = prods;
         }
       }
       if (decodeFirestoreVal(parsed.fields.hasExtraSiteConfig)) {
@@ -624,6 +631,37 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  if (pathname === '/api/public-data' && req.method === 'GET') {
+    await getArticlesCached();
+    const payload = Buffer.from(JSON.stringify({
+      siteConfig: cachedSiteConfig || null,
+      articlesList: cachedArticles || [],
+      productsList: cachedProducts || []
+    }), 'utf8');
+    const acceptEnc = String(req.headers['accept-encoding'] || '');
+    const headers = {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'no-cache, no-store, must-revalidate'
+    };
+    if (/\bgzip\b/i.test(acceptEnc)) {
+      zlib.gzip(payload, (gzErr, gzBuf) => {
+        if (!gzErr) {
+          headers['Content-Encoding'] = 'gzip';
+          headers['Vary'] = 'Accept-Encoding';
+          res.writeHead(200, headers);
+          res.end(gzBuf);
+          return;
+        }
+        res.writeHead(200, headers);
+        res.end(payload);
+      });
+    } else {
+      res.writeHead(200, headers);
+      res.end(payload);
+    }
+    return;
+  }
+
   if (pathname === '/api/translate-zh' && req.method === 'POST') {
     let body = '';
     req.on('data', chunk => {
@@ -741,7 +779,7 @@ const server = http.createServer(async (req, res) => {
       headers['Cache-Control'] = 'public, max-age=86400';
     }
     const normPath = pathname === '/' ? '/' : pathname.replace(/\/+$/, '');
-    if (filePath === INDEX_PATH && (normPath === '/founder' || normPath === '/')) {
+    if (filePath === INDEX_PATH && (normPath === '/founder' || normPath === '/' || normPath === '/bai-viet' || normPath === '/thu-vien')) {
       await getArticlesCached();
     }
     let matchedArticle = null;
