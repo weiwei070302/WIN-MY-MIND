@@ -632,7 +632,12 @@ const server = http.createServer(async (req, res) => {
   }
 
   if (pathname === '/api/public-data' && req.method === 'GET') {
-    await getArticlesCached();
+    const forceRefresh = /[?&]refresh=1\b/.test(req.url || '');
+    if (forceRefresh) {
+      await fetchFirestoreArticles();
+    } else {
+      await getArticlesCached();
+    }
     const payload = Buffer.from(JSON.stringify({
       siteConfig: cachedSiteConfig || null,
       articlesList: cachedArticles || [],

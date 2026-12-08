@@ -12897,6 +12897,17 @@
         const markLoaded = Boolean(loadedArticles || shardCount === 0);
         return applyLoadedPublicData(sc, loadedArticles, prods, markLoaded);
       } catch (e) {
+        if (force && window.location.protocol.startsWith('http')) {
+          try {
+            const apiRes = await fetch('/api/public-data?refresh=1', { cache: 'no-store' });
+            if (apiRes.ok) {
+              const apiJson = await apiRes.json();
+              if (apiJson && Array.isArray(apiJson.articlesList)) {
+                return applyLoadedPublicData(apiJson.siteConfig, apiJson.articlesList, apiJson.productsList, true);
+              }
+            }
+          } catch (e2) {}
+        }
         return false;
       }
     }
@@ -12926,7 +12937,11 @@
         fbFirestoreMod = firestoreMod;
         const app = appMod.initializeApp(firebaseConfig);
         auth = authMod.getAuth(app);
-        db = firestoreMod.getFirestore(app);
+        try {
+          db = firestoreMod.initializeFirestore(app, { experimentalAutoDetectLongPolling: true });
+        } catch (fsInitErr) {
+          db = firestoreMod.getFirestore(app);
+        }
         authMod.getRedirectResult(auth).catch(() => {});
         setupFirebaseListeners();
       } catch (e) {
