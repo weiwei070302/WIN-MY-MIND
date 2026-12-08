@@ -2335,6 +2335,7 @@
             <p class="text-xs sm:text-sm text-muted mt-1">Tạo, chỉnh sửa, lưu nháp, hẹn giờ xuất bản và theo dõi lượt xem bài viết của bạn.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
+            <button type="button" class="btn-soft" style="padding:8px 14px;" onclick="forceReloadFromCloud()">🔄 Tải lại từ Cloud</button>
             <button type="button" class="btn-primary" style="background:#6E5A7A;padding:8px 16px;" onclick="startNewArticleForm()">+ Viết bài mới</button>
             <button type="button" class="btn-soft" style="padding:8px 14px;" onclick="document.getElementById('admin-art-guide').classList.toggle('hidden')">? Hướng dẫn</button>
           </div>
@@ -7609,15 +7610,18 @@
         }
         const fullBytes = utf8ByteLen({ siteConfig: syncSiteConfig, productsList }) + utf8ByteLen(cleanedArticles);
         if (fullBytes <= 550000) {
+          const payload = {
+            siteConfig: syncSiteConfig,
+            hasExtraSiteConfig,
+            productsList,
+            updatedAt: Date.now()
+          };
+          if (cleanedArticles.length > 0 || window.__allowEmptyArticlesSync) {
+            payload.articlesList = cleanedArticles;
+            payload.articlesShardCount = 0;
+          }
           await Promise.race([
-            setDoc(doc(db, 'public_site', 'main_config'), {
-              siteConfig: syncSiteConfig,
-              hasExtraSiteConfig,
-              articlesList: cleanedArticles,
-              articlesShardCount: 0,
-              productsList,
-              updatedAt: Date.now()
-            }, { merge: true }),
+            setDoc(doc(db, 'public_site', 'main_config'), payload, { merge: true }),
             new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 25000))
           ]);
         } else {
@@ -12754,7 +12758,7 @@
       }
     }
 
-    async function loadPublicDataViaRest() {
+    async function loadPublicDataViaRest(force = false) {
       const base = 'https://firestore.googleapis.com/v1/projects/win-my-mind/databases/(default)/documents/public_site';
       const decodeVal = (v) => {
         if (!v || typeof v !== 'object') return undefined;
@@ -12774,10 +12778,10 @@
       };
       try {
         const res = await fetch(`${base}/main_config`, { cache: 'no-store' });
-        if (!res.ok) return;
+        if (!res.ok) return false;
         const docJson = await res.json();
         const fields = docJson && docJson.fields;
-        if (!fields || window.__cloudDataLoaded || isSyncingPublicData) return;
+        if (!fields || (!force && window.__cloudDataLoaded) || isSyncingPublicData) return false;
 
         const sc = decodeVal(fields.siteConfig);
         if (sc && typeof sc === 'object') siteConfig = { ...siteConfig, ...sc };
@@ -12797,9 +12801,10 @@
         let loadedArticles = null;
         if (Array.isArray(directList) && directList.length) {
           loadedArticles = directList;
-        } else if (shardCount > 0) {
+        } else {
+          const probeCount = shardCount > 0 ? shardCount : 10;
           const shardJsons = await Promise.all(
-            Array.from({ length: shardCount }, (_, idx) =>
+            Array.from({ length: probeCount }, (_, idx) =>
               fetch(`${base}/articles_shard_${idx}`, { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null)
             )
           );
@@ -12834,7 +12839,7 @@
           }));
           if (merged.length) loadedArticles = merged;
         }
-        if (window.__cloudDataLoaded || isSyncingPublicData) return;
+        if ((!force && window.__cloudDataLoaded) || isSyncingPublicData) return false;
         if (loadedArticles) articlesList = loadedArticles;
         const prods = decodeVal(fields.productsList);
         if (Array.isArray(prods) && prods.length) productsList = prods;
@@ -12855,8 +12860,23 @@
         if (window.location.pathname.startsWith('/bai-viet/') && currentTab !== 'blog-post') {
           applyRouteFromUrl();
         }
-      } catch (e) {}
+        return true;
+      } catch (e) {
+        return false;
+      }
     }
+
+    window.forceReloadFromCloud = async () => {
+      showAdminNotice('Đang tải lại dữ liệu từ Cloud Firestore...');
+      const ok = await loadPublicDataViaRest(true);
+      if (ok && articlesList.length > 0) {
+        showAdminNotice(`Đã tải lại ${articlesList.length} bài viết từ Cloud!`);
+      } else if (ok) {
+        showAdminNotice('Đã kết nối Cloud nhưng chưa thấy bài viết nào.', { isError: true });
+      } else {
+        showAdminNotice('Không thể kết nối Cloud Firestore. Hãy kiểm tra mạng.', { isError: true });
+      }
+    };
 
     async function initFirebaseAsync() {
       loadPublicDataViaRest();
@@ -13092,6 +13112,7 @@
     renderScalesSection();
     renderHomeGreeting();
     renderAdminLists();
+    renderArticles();
     renderStore();
     renderPFCMap();
     renderSubGamePills();
