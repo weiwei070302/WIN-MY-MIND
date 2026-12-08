@@ -12677,16 +12677,17 @@
             }
             if (Array.isArray(d.articlesList) && d.articlesList.length) {
               articlesList = d.articlesList;
-            } else if (d.articlesShardCount > 0) {
+            } else {
               try {
+                const probeCount = d.articlesShardCount > 0 ? d.articlesShardCount : 10;
                 const shardSnaps = await Promise.all(
-                  Array.from({ length: d.articlesShardCount }, (_, idx) =>
-                    getDoc(doc(db, 'public_site', `articles_shard_${idx}`))
+                  Array.from({ length: probeCount }, (_, idx) =>
+                    getDoc(doc(db, 'public_site', `articles_shard_${idx}`)).catch(() => null)
                   )
                 );
                 const merged = [];
                 shardSnaps.forEach(s => {
-                  if (s.exists() && Array.isArray(s.data().items)) {
+                  if (s && s.exists() && Array.isArray(s.data().items)) {
                     merged.push(...s.data().items);
                   }
                 });
@@ -13107,20 +13108,22 @@
     }
 
     // ==================== INIT ====================
-    initRichEditors();
-    applySiteConfigToUI();
-    renderScalesSection();
-    renderHomeGreeting();
-    renderAdminLists();
-    renderArticles();
-    renderStore();
-    renderPFCMap();
-    renderSubGamePills();
-    renderGameIntroScreen(true);
-    renderProfileHistory();
-    applyRouteFromUrl();
-    initScrollReveal();
-    initFirebaseAsync();
+    [
+      () => initRichEditors(),
+      () => applySiteConfigToUI(),
+      () => renderScalesSection(),
+      () => renderHomeGreeting(),
+      () => renderAdminLists(),
+      () => renderArticles(),
+      () => renderStore(),
+      () => renderPFCMap(),
+      () => renderSubGamePills(),
+      () => renderGameIntroScreen(true),
+      () => renderProfileHistory(),
+      () => applyRouteFromUrl(),
+      () => initScrollReveal(),
+      () => initFirebaseAsync()
+    ].forEach(fn => { try { fn(); } catch (initErr) { console.error('Init warning:', initErr); } });
     if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('/sw.js').catch(() => {});
