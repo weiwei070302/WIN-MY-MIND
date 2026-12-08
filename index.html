@@ -2515,11 +2515,11 @@
           <div class="flex flex-wrap items-end gap-2 p-3" style="background:#F8FAFC;border:1px solid var(--border-soft);border-radius:14px;">
             <div style="flex:1;min-width:200px;">
               <label class="text-xs font-bold text-muted" style="display:block;margin-bottom:4px;">Tìm kiếm</label>
-              <input id="admin-art-search" type="text" class="input-field" style="padding:8px 12px;font-size:13px;" placeholder="Tìm bài viết theo tiêu đề, chuyên mục..." oninput="renderAdminLists()" />
+              <input id="admin-art-search" name="wmm-admin-art-search" type="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" readonly onfocus="this.removeAttribute('readonly')" class="input-field" style="padding:8px 12px;font-size:13px;" placeholder="Tìm bài viết theo tiêu đề, chuyên mục..." oninput="renderAdminLists()" />
             </div>
             <div style="min-width:175px;">
               <label class="text-xs font-bold text-muted" style="display:block;margin-bottom:4px;">Trạng thái</label>
-              <select id="admin-art-status-filter" class="input-field" style="padding:8px 10px;font-size:13px;" onchange="renderAdminLists()">
+              <select id="admin-art-status-filter" autocomplete="off" class="input-field" style="padding:8px 10px;font-size:13px;" onchange="renderAdminLists()">
                 <option value="all">Tất cả trạng thái</option>
                 <option value="published">Đã xuất bản</option>
                 <option value="draft">Bản nháp</option>
@@ -6989,6 +6989,9 @@
       if (tabName === 'library') {
         renderArticles();
         renderScalesSection();
+      }
+      if (tabName === 'admin') {
+        renderAdminLists();
       }
       if (tabName === 'pfc') {
         renderPFCMap();
@@ -13133,7 +13136,7 @@
       () => applySiteConfigToUI(),
       () => renderScalesSection(),
       () => renderHomeGreeting(),
-      () => renderAdminLists(),
+      () => resetAdminArticleFilters(),
       () => renderArticles(),
       () => renderStore(),
       () => renderPFCMap(),
@@ -13144,8 +13147,20 @@
       () => initScrollReveal(),
       () => initFirebaseAsync()
     ].forEach(fn => { try { fn(); } catch (initErr) { console.error('Init warning:', initErr); } });
+    window.addEventListener('pageshow', () => {
+      const s = document.getElementById('admin-art-search');
+      if (s && document.activeElement !== s && s.value) {
+        resetAdminArticleFilters();
+      }
+    });
     if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
       window.addEventListener('load', () => {
+        setTimeout(() => {
+          const s = document.getElementById('admin-art-search');
+          if (s && document.activeElement !== s && s.value) {
+            resetAdminArticleFilters();
+          }
+        }, 200);
         navigator.serviceWorker.register('/sw.js').catch(() => {});
       });
     }
