@@ -12802,8 +12802,9 @@
 
       // Fast path: fetch from server-cached /api/public-data when running on Node server
       try {
-        if (!force && window.location.protocol.startsWith('http')) {
-          const apiRes = await fetch('/api/public-data', { cache: 'no-store' });
+        if (window.location.protocol.startsWith('http')) {
+          const apiUrl = force ? '/api/public-data?refresh=1' : '/api/public-data';
+          const apiRes = await fetch(apiUrl, { cache: 'no-store' });
           if (apiRes.ok) {
             const apiJson = await apiRes.json();
             if (apiJson && Array.isArray(apiJson.articlesList) && apiJson.articlesList.length) {
@@ -12915,7 +12916,12 @@
     window.forceReloadFromCloud = async () => {
       showAdminNotice('Đang tải lại dữ liệu từ Cloud Firestore...');
       const ok = await loadPublicDataViaRest(true);
+      const statusEl = document.getElementById('cloud-sync-status');
       if (ok && articlesList.length > 0) {
+        if (statusEl) {
+          statusEl.style.color = '#6EE7B7';
+          statusEl.textContent = 'Cloud Firestore: Đã kết nối & đồng bộ trực tiếp lên máy tính & điện thoại.';
+        }
         showAdminNotice(`Đã tải lại ${articlesList.length} bài viết từ Cloud!`);
       } else if (ok) {
         showAdminNotice('Đã kết nối Cloud nhưng chưa thấy bài viết nào.', { isError: true });

@@ -291,7 +291,7 @@ function fetchFirestoreArticles() {
   if (inflightArticlesPromise) return inflightArticlesPromise;
   inflightArticlesPromise = (async () => {
     try {
-      const parsed = await fetchJsonGet(FIRESTORE_DOC_URL, 4000);
+      const parsed = await fetchJsonGet(FIRESTORE_DOC_URL, 12000);
       if (!parsed || !parsed.fields) return cachedArticles;
       if (parsed.fields.siteConfig) {
         const sc = decodeFirestoreVal(parsed.fields.siteConfig);
@@ -307,7 +307,7 @@ function fetchFirestoreArticles() {
       }
       if (decodeFirestoreVal(parsed.fields.hasExtraSiteConfig)) {
         try {
-          const exDoc = await fetchJsonGet(`${FIRESTORE_BASE_URL}/site_extra_config`, 2500);
+          const exDoc = await fetchJsonGet(`${FIRESTORE_BASE_URL}/site_extra_config`, 8000);
           const exSc = exDoc && exDoc.fields && exDoc.fields.extraSiteConfig
             ? decodeFirestoreVal(exDoc.fields.extraSiteConfig)
             : null;
@@ -327,7 +327,7 @@ function fetchFirestoreArticles() {
       if (shardCount > 0) {
         const shardDocs = await Promise.all(
           Array.from({ length: shardCount }, (_, idx) =>
-            fetchJsonGet(`${FIRESTORE_BASE_URL}/articles_shard_${idx}`, 2500)
+            fetchJsonGet(`${FIRESTORE_BASE_URL}/articles_shard_${idx}`, 8000)
           )
         );
         const merged = [];
@@ -341,7 +341,7 @@ function fetchFirestoreArticles() {
               if (art && art.__bodyChunks > 0 && art.__bodyChunkKey) {
                 const partDocs = await Promise.all(
                   Array.from({ length: art.__bodyChunks }, (_, cIdx) =>
-                    fetchJsonGet(`${FIRESTORE_BASE_URL}/article_body_${art.__bodyChunkKey}_${cIdx}`, 2500)
+                    fetchJsonGet(`${FIRESTORE_BASE_URL}/article_body_${art.__bodyChunkKey}_${cIdx}`, 8000)
                   )
                 );
                 art.body = partDocs.map(p => (p && p.fields && p.fields.part ? (decodeFirestoreVal(p.fields.part) || '') : '')).join('');
@@ -351,7 +351,7 @@ function fetchFirestoreArticles() {
               if (art && art.__bodyZhChunks > 0 && art.__bodyZhChunkKey) {
                 const zhDocs = await Promise.all(
                   Array.from({ length: art.__bodyZhChunks }, (_, cIdx) =>
-                    fetchJsonGet(`${FIRESTORE_BASE_URL}/article_bodyzh_${art.__bodyZhChunkKey}_${cIdx}`, 2500)
+                    fetchJsonGet(`${FIRESTORE_BASE_URL}/article_bodyzh_${art.__bodyZhChunkKey}_${cIdx}`, 8000)
                   )
                 );
                 art.bodyZh = zhDocs.map(p => (p && p.fields && p.fields.part ? (decodeFirestoreVal(p.fields.part) || '') : '')).join('');
@@ -838,4 +838,5 @@ const server = http.createServer(async (req, res) => {
 
 server.listen(PORT, '0.0.0.0', () => {
   console.log(`Win My Mind server listening on http://0.0.0.0:${PORT}`);
+  getArticlesCached().catch(() => {});
 });
