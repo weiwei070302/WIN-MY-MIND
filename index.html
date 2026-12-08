@@ -6991,6 +6991,10 @@
         renderScalesSection();
       }
       if (tabName === 'admin') {
+        try {
+          const savedSub = sessionStorage.getItem('wmm_admin_sub');
+          if (savedSub && typeof switchAdminSubTab === 'function') switchAdminSubTab(savedSub);
+        } catch (e) {}
         renderAdminLists();
       }
       if (tabName === 'pfc') {
@@ -7803,6 +7807,7 @@
     };
 
     window.switchAdminSubTab = (sub) => {
+      try { sessionStorage.setItem('wmm_admin_sub', sub); } catch (e) {}
       ['cms', 'articles', 'scales', 'minigames', 'products', 'security'].forEach(s => {
         const el = document.getElementById(`admin-sub-${s}`);
         if (el) el.classList.toggle('hidden', s !== sub);
@@ -7810,6 +7815,9 @@
       document.querySelectorAll('.admin-sub-btn').forEach(b => {
         b.classList.toggle('active', b.dataset.sub === sub);
       });
+      if (sub === 'articles' && typeof renderAdminLists === 'function') {
+        renderAdminLists();
+      }
       if (sub === 'minigames' && typeof renderAdminMiniGamesEditor === 'function') {
         renderAdminMiniGamesEditor();
       }
@@ -12732,7 +12740,9 @@
             } catch (cacheErr) {
               try { localStorage.removeItem('wmm_articles'); } catch (e2) {}
             }
-            window.__cloudDataLoaded = true;
+            if (articlesList.length > 0 || !(d.articlesShardCount > 0)) {
+              window.__cloudDataLoaded = true;
+            }
             applySiteConfigToUI();
             renderArticles();
             renderStore();
@@ -12765,7 +12775,8 @@
 
     async function loadPublicDataViaRest(force = false) {
       const applyLoadedPublicData = (sc, loadedArts, prods, markLoaded) => {
-        if ((!force && window.__cloudDataLoaded) || isSyncingPublicData) return false;
+        const needsArticles = articlesList.length === 0 && Array.isArray(loadedArts) && loadedArts.length > 0;
+        if ((!force && !needsArticles && window.__cloudDataLoaded) || isSyncingPublicData) return false;
         if (sc && typeof sc === 'object') siteConfig = { ...siteConfig, ...sc };
         if (Array.isArray(loadedArts) && loadedArts.length) articlesList = loadedArts;
         if (Array.isArray(prods) && prods.length) productsList = prods;
@@ -13128,6 +13139,12 @@
       };
       window.addEventListener('scroll', onScrollCheck, { passive: true });
       window.refreshScrollReveal = onScrollCheck;
+      setTimeout(() => {
+        targets.forEach((el) => {
+          el.classList.add('is-visible');
+          io.unobserve(el);
+        });
+      }, 450);
     }
 
     // ==================== INIT ====================

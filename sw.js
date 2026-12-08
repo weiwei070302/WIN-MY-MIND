@@ -1,4 +1,4 @@
-const CACHE_NAME = 'wmm-shell-v2';
+const CACHE_NAME = 'wmm-shell-v3';
 const CORE_ASSETS = [
   '/gamesConfig.json',
   '/favicon.ico',
