@@ -12743,21 +12743,25 @@
             if (articlesList.length > 0 || !(d.articlesShardCount > 0)) {
               window.__cloudDataLoaded = true;
             }
-            applySiteConfigToUI();
-            renderArticles();
-            renderStore();
-            if (currentTab === 'blog-post' && !previewArticleObj) {
-              if (window.location.pathname.startsWith('/bai-viet/')) {
-                applyRouteFromUrl();
-              } else if (typeof renderActiveBlogPost === 'function') {
-                renderActiveBlogPost();
+            try { renderArticles(); } catch (e) {}
+            try { applySiteConfigToUI(); } catch (e) {}
+            try { renderStore(); } catch (e) {}
+            try {
+              if (currentTab === 'blog-post' && !previewArticleObj) {
+                if (window.location.pathname.startsWith('/bai-viet/')) {
+                  applyRouteFromUrl();
+                } else if (typeof renderActiveBlogPost === 'function') {
+                  renderActiveBlogPost();
+                }
               }
-            }
-            initRichEditors();
-            renderAdminLists();
-            if (window.location.pathname.startsWith('/bai-viet/') && currentTab !== 'blog-post') {
-              applyRouteFromUrl();
-            }
+            } catch (e) {}
+            try { initRichEditors(); } catch (e) {}
+            try { renderAdminLists(); } catch (e) {}
+            try {
+              if (window.location.pathname.startsWith('/bai-viet/') && currentTab !== 'blog-post') {
+                applyRouteFromUrl();
+              }
+            } catch (e) {}
             if (statusEl) {
               statusEl.style.color = '#6EE7B7';
               statusEl.textContent = 'Cloud Firestore: Đã kết nối & đồng bộ trực tiếp lên máy tính & điện thoại.';
@@ -12782,21 +12786,25 @@
         if (Array.isArray(prods) && prods.length) productsList = prods;
 
         if (markLoaded) window.__cloudDataLoaded = true;
-        applySiteConfigToUI();
-        renderArticles();
-        renderStore();
-        if (currentTab === 'blog-post' && !previewArticleObj) {
-          if (window.location.pathname.startsWith('/bai-viet/')) {
-            applyRouteFromUrl();
-          } else if (typeof renderActiveBlogPost === 'function') {
-            renderActiveBlogPost();
+        try { renderArticles(); } catch (e) {}
+        try { applySiteConfigToUI(); } catch (e) {}
+        try { renderStore(); } catch (e) {}
+        try {
+          if (currentTab === 'blog-post' && !previewArticleObj) {
+            if (window.location.pathname.startsWith('/bai-viet/')) {
+              applyRouteFromUrl();
+            } else if (typeof renderActiveBlogPost === 'function') {
+              renderActiveBlogPost();
+            }
           }
-        }
-        initRichEditors();
-        renderAdminLists();
-        if (window.location.pathname.startsWith('/bai-viet/') && currentTab !== 'blog-post') {
-          applyRouteFromUrl();
-        }
+        } catch (e) {}
+        try { initRichEditors(); } catch (e) {}
+        try { renderAdminLists(); } catch (e) {}
+        try {
+          if (window.location.pathname.startsWith('/bai-viet/') && currentTab !== 'blog-post') {
+            applyRouteFromUrl();
+          }
+        } catch (e) {}
         return true;
       };
 
@@ -13193,13 +13201,18 @@
     });
     if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
       window.addEventListener('load', () => {
+        navigator.serviceWorker.getRegistrations().then((regs) => {
+          regs.forEach((r) => r.unregister().catch(() => {}));
+        }).catch(() => {});
+        if ('caches' in window) {
+          caches.keys().then((keys) => keys.forEach((k) => caches.delete(k).catch(() => {}))).catch(() => {});
+        }
         setTimeout(() => {
           const s = document.getElementById('admin-art-search');
           if (s && document.activeElement !== s && s.value) {
             resetAdminArticleFilters();
           }
         }, 200);
-        navigator.serviceWorker.register('/sw.js').catch(() => {});
       });
     }
   </script>
