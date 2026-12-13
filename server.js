@@ -196,6 +196,10 @@ const PFC_GAME_SEO = {
     title: 'Bảng Schulte (Tìm số Tốc độ) — Phòng lab PFC | Win My Mind',
     desc: 'Mở rộng trường nhìn ngoại vi và tăng tốc độ quét thị giác, xử lý thông tin.'
   },
+  'spd-symbol': {
+    title: 'Mã hóa Ký hiệu Tốc độ (SDMT) — Phòng lab PFC | Win My Mind',
+    desc: 'Rèn luyện tốc độ xử lý thị giác và ánh xạ ký hiệu – con số theo chuẩn thần kinh học.'
+  },
   'flx-tmt': {
     title: 'Nối điểm Số – Chữ (TMT-B) — Phòng lab PFC | Win My Mind',
     desc: 'Rèn luyện khả năng chuyển đổi linh hoạt giữa hai chuỗi tư duy Số và Chữ cái.'
