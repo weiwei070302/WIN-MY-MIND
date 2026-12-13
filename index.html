@@ -9731,7 +9731,6 @@
       box.innerHTML = `
         <div class="space-y-4" style="max-height:80vh;overflow-y:auto;padding-right:4px;">
           <div class="text-center space-y-2">
-            <div style="font-size:40px;">${passed ? '🧠🎉' : '🧠📊'}</div>
             <div class="text-xs font-bold" style="color:var(--accent);letter-spacing:0.08em;text-transform:uppercase;">
               ${isZh ? `Level ${lvl} 前额叶综合评估报告` : `BÁO CÁO ĐÁNH GIÁ NĂNG LỰC PFC · LEVEL ${lvl}`}
             </div>
@@ -9770,7 +9769,7 @@
           </div>
 
           <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:14px;padding:12px 14px;" class="space-y-2">
-            <div class="text-xs font-bold" style="color:#334155;">📚 ${isZh ? '科学文献依据（同行评议研究）' : 'BẰNG CHỨNG KHOA HỌC THAM CHIẾU (PEER-REVIEWED)'}</div>
+            <div class="text-xs font-bold" style="color:#334155;">${isZh ? '科学文献依据（同行评议研究）' : 'BẰNG CHỨNG KHOA HỌC THAM CHIẾU (PEER-REVIEWED)'}</div>
             ${rep.references.map(r => `
               <div style="font-size:11.5px;line-height:1.45;color:#475569;border-left:2px solid #94A3B8;padding-left:8px;">
                 <div><b>${r.cite}</b></div>
@@ -9784,15 +9783,15 @@
 
           <div class="flex flex-wrap justify-center gap-2 pt-2">
             <button type="button" class="btn-primary" onclick="scrollToPFCAnalysisSection()">
-              📊 ${isZh ? '查看更多分析报告 ↓' : 'Xem thêm báo cáo phân tích ↓'}
+              ${isZh ? '查看更多分析报告' : 'Xem thêm báo cáo phân tích'}
             </button>
             ${passed && lvl < 10 ? `
               <button type="button" class="btn-soft" style="border-color:var(--accent);color:var(--accent);font-weight:700;" onclick="closeGenericModal(); selectPFCLevel(${lvl + 1});">
-                ${isZh ? `进入 Level ${lvl + 1} →` : `Sang Level ${lvl + 1} →`}
+                ${isZh ? `进入 Level ${lvl + 1}` : `Sang Level ${lvl + 1}`}
               </button>
             ` : (weakest ? `
               <button type="button" class="btn-soft" onclick="jumpToPFCRound('${weakest.pilKey}','${weakest.sub.id}')">
-                ↻ ${isZh ? '重试薄弱轮次' : 'Thử lại vòng chưa đạt'}
+                ${isZh ? '重试薄弱轮次' : 'Thử lại vòng chưa đạt'}
               </button>
             ` : '')}
             <button type="button" class="btn-soft" onclick="closeGenericModal()">${isZh ? '关闭' : 'Đóng'}</button>
@@ -9881,10 +9880,10 @@
           </div>
           <div class="flex flex-wrap gap-2">
             <button type="button" class="btn-soft" style="padding:7px 14px;font-size:12.5px;" onclick="openPFCCompletionReportModal(${lvl})">
-              📊 ${isZh ? '查看等效年龄报告' : 'Báo cáo Tuổi Năng lực'}
+              ${isZh ? '查看等效年龄报告' : 'Báo cáo Tuổi Năng lực'}
             </button>
             <button type="button" class="btn-soft" style="padding:7px 14px;font-size:12.5px;" onclick="askWinhMyAIPFCLevel(${lvl})">
-              ✨ ${isZh ? '请 Audii AI 制定提升方案' : 'Nhờ Audii phân tích Level ' + lvl}
+              ${isZh ? '请 Audii AI 制定提升方案' : 'Nhờ Audii phân tích Level ' + lvl}
             </button>
           </div>
         </div>
@@ -9929,11 +9928,11 @@
         </div>
         <div style="background:#FAF8FB;border:1px solid #EAE2EE;border-radius:14px;padding:14px 16px;" class="space-y-2">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="text-xs font-bold" style="color:var(--accent);">🧠 ${isZh ? '等效认知年龄评估：' : 'ƯỚC LƯỢNG TUỔI NĂNG LỰC ĐIỀU HÀNH:'} <span style="font-size:14px;">${isZh ? rep.overall.ageZh : rep.overall.ageVi}</span></span>
+            <span class="text-xs font-bold" style="color:var(--accent);">${isZh ? '等效认知年龄评估：' : 'ƯỚC LƯỢNG TUỔI NĂNG LỰC ĐIỀU HÀNH:'} <span style="font-size:14px;">${isZh ? rep.overall.ageZh : rep.overall.ageVi}</span></span>
             <span class="text-xs font-semibold text-muted">${isZh ? rep.overall.stageZh : rep.overall.stageVi}</span>
           </div>
           <div class="text-xs text-muted" style="line-height:1.55;">${rep.overall.descVi}</div>
-          <div class="text-xs font-bold pt-1" style="color:#4A3759;">📚 ${isZh ? '科学参考文献：' : 'Cơ sở Khoa học Tham chiếu:'}</div>
+          <div class="text-xs font-bold pt-1" style="color:#4A3759;">${isZh ? '科学参考文献：' : 'Cơ sở Khoa học Tham chiếu:'}</div>
           <div class="grid-2" style="gap:8px;">
             ${rep.references.map(r => `
               <div style="font-size:11.5px;line-height:1.45;color:#5A4B66;background:#fff;border:1px solid #EAE2EE;border-radius:10px;padding:8px 10px;">
@@ -10555,7 +10554,7 @@
         arena.innerHTML = `
           <div style="width:100%;max-width:460px;">
             ${buildHudHtml(1, total, 0, 0)}
-            ${trialLimitMs ? `<div class="text-center text-xs font-semibold text-subtle mt-1">⏱ Giới hạn mỗi lượt: ${(trialLimitMs / 1000).toFixed(1)}s</div>` : ''}
+            ${trialLimitMs ? `<div class="text-center text-xs font-semibold text-subtle mt-1">Giới hạn mỗi lượt: ${(trialLimitMs / 1000).toFixed(1)}s</div>` : ''}
             <div id="flk-stim" class="text-center font-bold" style="font-size:${flankerWidth >= 4 ? '28px' : '34px'};letter-spacing:${flankerWidth >= 4 ? '3px' : '6px'};padding:26px 0;"></div>
             <div class="flex justify-center gap-4">
               <button type="button" id="flk-left" class="btn-primary" style="padding:14px 28px;font-size:16px;">⬅ ${isZh ? '左' : 'Trái'}</button>
@@ -10619,7 +10618,7 @@
         arena.innerHTML = `
           <div style="width:100%;max-width:480px;">
             ${buildHudHtml(1, total, 0, 0)}
-            ${trialLimitMs ? `<div class="text-center text-xs font-semibold text-subtle mt-1">⏱ Giới hạn mỗi lượt: ${(trialLimitMs / 1000).toFixed(1)}s</div>` : ''}
+            ${trialLimitMs ? `<div class="text-center text-xs font-semibold text-subtle mt-1">Giới hạn mỗi lượt: ${(trialLimitMs / 1000).toFixed(1)}s</div>` : ''}
             <div id="str-word" class="text-center font-bold" style="font-size:38px;padding:24px 0;"></div>
             <div class="grid-2">
               ${colors.map(c => `<button type="button" class="btn-soft str-opt" data-cid="${c.id}" style="padding:12px;font-weight:700;">${isZh ? c.zh : c.vi}</button>`).join('')}
@@ -10673,7 +10672,7 @@
         arena.innerHTML = `
           <div style="width:100%;max-width:420px;text-align:center;">
             ${buildHudHtml(1, total, 0, 0)}
-            <div class="text-xs font-semibold text-subtle mt-1">⏱ Nhịp phản xạ: ${(windowMs / 1000).toFixed(2)}s/lượt</div>
+            <div class="text-xs font-semibold text-subtle mt-1">Nhịp phản xạ: ${(windowMs / 1000).toFixed(2)}s/lượt</div>
             <div id="gng-box" style="width:120px;height:120px;margin:20px auto;border-radius:999px;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:20px;"></div>
             <button type="button" id="gng-tap" class="btn-primary" style="padding:14px 36px;font-size:16px;">${isZh ? '点击反应 (GO)' : 'CHẠM (GO)'}</button>
           </div>
@@ -10773,7 +10772,7 @@
         arena.innerHTML = `
           <div style="width:100%;max-width:460px;text-align:center;">
             ${buildHudHtml(1, total, 0, 0)}
-            ${trialLimitMs ? `<div class="text-xs font-semibold text-subtle mt-1">⏱ Giới hạn mỗi lượt: ${(trialLimitMs / 1000).toFixed(1)}s</div>` : ''}
+            ${trialLimitMs ? `<div class="text-xs font-semibold text-subtle mt-1">Giới hạn mỗi lượt: ${(trialLimitMs / 1000).toFixed(1)}s</div>` : ''}
             <div style="display:grid;grid-template-columns:repeat(${Math.min(pairCount, 5)},1fr);gap:6px;background:#FAF8FB;border:1px solid #E5DFEA;border-radius:12px;padding:8px;margin-top:8px;">
               ${activePairs.map(p => `
                 <div style="background:#fff;border:1px solid #EAE2EE;border-radius:8px;padding:5px 4px;">
@@ -10888,7 +10887,7 @@
         arena.innerHTML = `
           <div style="width:100%;max-width:460px;text-align:center;">
             ${buildHudHtml(1, total, 0, 0)}
-            ${trialLimitMs ? `<div class="text-xs font-semibold text-subtle mt-1">⏱ Giới hạn mỗi lượt: ${(trialLimitMs / 1000).toFixed(1)}s</div>` : ''}
+            ${trialLimitMs ? `<div class="text-xs font-semibold text-subtle mt-1">Giới hạn mỗi lượt: ${(trialLimitMs / 1000).toFixed(1)}s</div>` : ''}
             <div id="sw-rule" class="text-xs font-bold mt-2" style="background:var(--bg-soft);padding:8px 14px;border-radius:999px;display:inline-block;"></div>
             <div id="sw-stim" class="font-bold" style="font-size:38px;padding:22px 0;"></div>
             <div class="flex justify-center gap-4">
